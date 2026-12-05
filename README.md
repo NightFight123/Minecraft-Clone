@@ -21,12 +21,31 @@ python3 -m http.server 8000
 - Biomes: plains, forest, desert, snow, mountains
 - Caves, ores (coal, iron, gold, diamond), bedrock
 - Trees, cacti, flowers, tall grass
-- Day/night cycle with sun, moon, stars, dusk colors, drifting clouds
+- **20 TPS tick loop** — a real game-tick accumulator driving fluids, random ticks and weather,
+  exactly like the Java server's 50 ms tick
+- **Block-light flood fill** — torches/glowstone/lava propagate light 0–15 into cave meshes with
+  smooth per-face lighting (no more point-light hack)
+- **Fluid dynamics** — water and lava spread, level, drain, and mix: lava + water → obsidian or
+  cobblestone, flowing updates scheduled on tick boundaries
+- **Weather** — clear / rain / thunderstorm with rain particles, storm-darkened sky, and
+  lightning strikes that flash the screen and **charge creepers** (bigger explosion)
+- **Farming** — hoe grass/dirt into farmland, plant seeds, watch 4-stage wheat grow via random
+  ticks (needs nearby water or the farmland dries out), harvest into wheat + seeds
+- **Bread** (3 wheat) and iron armor (helmet/chestplate/leggings/boots, craftable and equippable)
+- **XP and levels** — the real Java formula (2L+7 / 5L−38 / 9L−158), gained from mining coal and
+  diamond, killing mobs, and smelting
+- **Hunger/exhaustion simulation** — sprinting, jumping and healing burn saturation exactly like
+  vanilla; starving stops at half a heart
+- **Lava damage** — swim in it and it hurts (and slows you)
+- **Skeletons** — shoot arrows with line-of-sight, strafe and keep their distance, burn at dawn,
+  spawn at night alongside zombies and creepers
+- Day/night cycle on the 24,000-tick clock with sun, moon, stars, dusk colors, drifting clouds
 - Break & place blocks with block outline, hold-to-mine timing in survival
-- 37 block types + items, procedural pixel-art texture atlas (60+ tiles)
+- 40+ block types + items, procedural pixel-art texture atlas (70+ tiles)
 - Tool progression: stick → wooden/stone/iron/diamond pickaxes and swords; ore mining is gated by pick tier (need iron pick for diamonds, etc.)
-- Furnace block with smelting UI (raw iron/gold → ingots, cobble → stone, sand → glass, logs → charcoal)
-- Torches that actually light up caves (dynamic point lights, 8 nearest glow)
+- Furnace block with smelting UI (raw iron/gold → ingots, cobble → stone, sand → glass, logs →
+  charcoal; smelting grants XP)
+- Torches that actually light up caves (flood-fill block light baked into chunk meshes)
 - Beds: right-click to sleep through the night and set your respawn point
 - Falling sand and gravel
 - Drowning with an air meter
@@ -35,12 +54,23 @@ python3 -m http.server 8000
 - Birch trees mixed into forests; mountains get snow caps above y=58
 - Creative mode (flight, instant break, infinite blocks) and Survival mode
   (health, hunger, fall damage, mining drops, eating)
-- Mobs: pigs (drop apples), sheep (drop wool), cows (drop steaks), chickens (drop feathers, glide), zombies (chase at night, burn at dawn) and creepers (chase, hiss, flash and explode up close)
-- Crafting menu with 24 recipes + 6 furnace smelting recipes
+- Mobs: pigs (drop apples), sheep (drop wool), cows (drop steaks), chickens (drop feathers,
+  glide), zombies (chase at night, burn at dawn), creepers (chase, hiss, flash and explode up
+  close — bigger when lightning-charged) and skeletons (ranged archers)
+- Crafting menu with 29 recipes + 6 furnace smelting recipes
+- Armor bar and XP level readout in the HUD; armor reduces incoming damage using the real
+  Java damage formula (armor points + toughness)
 - TNT: punch it to ignite — chain explosions
 - Water with swimming and underwater fog
 - Hotbar, inventory screen, sounds, F3 debug screen
 - World saving to browser localStorage (Continue Saved World)
+
+## Architecture
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) — a complete mechanical specification of Minecraft Java
+Edition's backend: the 20 TPS tick loop, chunk/section/NBT formats, block states, random ticks,
+world-generation noise and ore distributions, fluid and redstone rules, light propagation,
+mob AI and pathfinding, crafting/enchanting/hunger/XP math, weather and dimension logic.
 
 ## Controls
 
