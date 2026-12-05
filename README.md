@@ -23,11 +23,20 @@ python3 -m http.server 8000
 - Trees, cacti, flowers, tall grass
 - Day/night cycle with sun, moon, stars, dusk colors, drifting clouds
 - Break & place blocks with block outline, hold-to-mine timing in survival
-- 31 block types + apple item, procedural pixel-art texture atlas
+- 37 block types + items, procedural pixel-art texture atlas (60+ tiles)
+- Tool progression: stick → wooden/stone/iron/diamond pickaxes and swords; ore mining is gated by pick tier (need iron pick for diamonds, etc.)
+- Furnace block with smelting UI (raw iron/gold → ingots, cobble → stone, sand → glass, logs → charcoal)
+- Torches that actually light up caves (dynamic point lights, 8 nearest glow)
+- Beds: right-click to sleep through the night and set your respawn point
+- Falling sand and gravel
+- Drowning with an air meter
+- Held-item viewmodel with swing animation, block break particles
+- Passive mobs flee when hit; sneak (Shift) won't let you walk off edges
+- Birch trees mixed into forests; mountains get snow caps above y=58
 - Creative mode (flight, instant break, infinite blocks) and Survival mode
   (health, hunger, fall damage, mining drops, eating)
-- Mobs: pigs (wander, drop apples), sheep (wander, drop wool), zombies (chase you at night, burn at dawn) and creepers (chase you, hiss, flash and explode up close)
-- Crafting menu with 13 recipes (planks, glass, stone bricks, bookshelves, TNT, glowstone and more)
+- Mobs: pigs (drop apples), sheep (drop wool), cows (drop steaks), chickens (drop feathers, glide), zombies (chase at night, burn at dawn) and creepers (chase, hiss, flash and explode up close)
+- Crafting menu with 24 recipes + 6 furnace smelting recipes
 - TNT: punch it to ignite — chain explosions
 - Water with swimming and underwater fog
 - Hotbar, inventory screen, sounds, F3 debug screen
