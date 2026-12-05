@@ -149,7 +149,8 @@ function fbm2(x, y, oct) {
 const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LEAVES = 7,
   PLANKS = 8, WATER = 9, GLASS = 10, BEDROCK = 11, SNOWGRASS = 12, COAL = 13, IRON = 14,
   GOLD = 15, DIAMOND = 16, SANDSTONE = 17, CACTUS = 18, BRICK = 19, GLOWSTONE = 20,
-  TNT = 21, FLOWER = 22, TALLGRASS = 23, WOOL = 24, OBSIDIAN = 25, GRAVEL = 26, CRAFT = 27;
+  TNT = 21, FLOWER = 22, TALLGRASS = 23, WOOL = 24, OBSIDIAN = 25, GRAVEL = 26, CRAFT = 27,
+  STONEBRICK = 28, MOSSCOBBLE = 29, PUMPKIN = 30, BOOKSHELF = 31;
 const APPLE = 100;
 
 const DEFS = [null,
@@ -180,6 +181,10 @@ const DEFS = [null,
   { n: 'Obsidian', t: [29, 29, 29], hard: 5 },
   { n: 'Gravel', t: [30, 30, 30], hard: 0.5 },
   { n: 'Crafting Table', t: [31, 7, 32], hard: 0.9 },
+  { n: 'Stone Bricks', t: [34, 34, 34], hard: 1.5 },
+  { n: 'Mossy Cobblestone', t: [35, 35, 35], hard: 1.5 },
+  { n: 'Pumpkin', t: [37, 37, 38], hard: 0.8 },
+  { n: 'Bookshelf', t: [9, 9, 39], hard: 0.9 },
 ];
 DEFS[APPLE] = { n: 'Apple', item: true, t: [33, 33, 33] };
 
@@ -341,6 +346,51 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (y < 4 && x > 6 && x < 9) return [92, 64, 30];
     if (y === 4 && x === 9) return [70, 150, 50];
     return [0, 0, 0, 0];
+  });
+  put(34, (x, y, R) => {
+    const row = Math.floor(y / 8);
+    const mortar = (y % 8 === 7) || ((x + (row % 2) * 4) % 8 === 7);
+    const v = R(x, y, 38) * 12 - 6;
+    return mortar ? [96, 96, 96] : [128 + v, 128 + v, 128 + v];
+  });
+  put(35, (x, y, R) => {
+    const cx = Math.floor(x / 4), cy = Math.floor(y / 4);
+    const v = R(cx, cy, 5) * 30 - 15;
+    const border = (x % 4 === 0 || y % 4 === 0) ? -25 : 0;
+    const moss = R(cx, cy, 39) > 0.55 && border === 0;
+    if (moss) { const m = R(x, y, 40) * 24; return [78 + m, 118 + m, 56 + m]; }
+    const g = 118 + v + border; return [g, g, g];
+  });
+  put(36, (x, y, R) => {
+    const rib = (x % 5 === 2) ? -24 : (x % 5 === 3 ? -10 : 0);
+    const v = R(x, y, 41) * 14 - 7;
+    return [226 + rib + v, 128 + rib * 0.6 + v, 28 + rib * 0.3 + v];
+  });
+  put(37, (x, y, R) => {
+    const dx = x - 7.5, dy = y - 7.5;
+    if (dx * dx + dy * dy < 5) return [92, 74, 40];
+    const v = R(x, y, 41) * 14 - 7;
+    return [218 + v, 124 + v, 26 + v];
+  });
+  put(38, (x, y, R) => {
+    const v = R(x, y, 41) * 14 - 7;
+    const eyeL = x >= 2 && x <= 5 && y >= 3 && y <= 6 && (x + y) % 2 === 0;
+    const eyeR = x >= 10 && x <= 13 && y >= 3 && y <= 6 && (x - y) % 2 === 0;
+    const nose = x >= 6 && x <= 9 && y >= 7 && y <= 9 && (x + y) % 2 === 0;
+    const mouth = y >= 11 && y <= 13 && (x + y) % 3 !== 0 && Math.abs(x - 7.5) < 6;
+    if (eyeL || eyeR || nose || mouth) return [30, 20, 10];
+    return [232 + v, 136 + v, 30 + v];
+  });
+  put(39, (x, y, R) => {
+    if (y < 2 || y > 13) { const v = R(x, y, 10) * 14 - 7; return [162 + v, 131 + v, 79 + v]; }
+    const spine = R(x, 0, 42);
+    const shelfEdge = (y === 2 || y === 7 || y === 8 || y === 13);
+    if (shelfEdge) { const v = R(x, y, 10) * 14 - 7; return [150 + v, 120 + v, 72 + v]; }
+    const cols = [[168, 48, 48], [58, 78, 158], [74, 138, 66], [178, 148, 52], [120, 62, 148], [188, 118, 48]];
+    const c = cols[Math.floor(spine * cols.length) % cols.length];
+    const edge = (x % 4 === 3) ? -28 : 0;
+    const v = R(x, y, 43) * 14 - 7;
+    return [c[0] + edge + v, c[1] + edge + v, c[2] + edge + v];
   });
   ctx.putImageData(img, 0, 0);
 })();
@@ -691,13 +741,47 @@ function makeZombie() {
   }
   return { group: g, legs };
 }
+function makeSheep() {
+  const g = new THREE.Group();
+  const wool = new THREE.MeshLambertMaterial({ color: 0xeeeae2 });
+  const skin = new THREE.MeshLambertMaterial({ color: 0xcbb9a8 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.65, 1.05), wool);
+  body.position.y = 0.75; g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.45), skin);
+  head.position.set(0, 0.95, 0.7); g.add(head);
+  const tuft = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.2, 0.3), wool);
+  tuft.position.set(0, 1.15, 0.6); g.add(tuft);
+  const legs = [];
+  for (const [lx, lz] of [[-0.2, 0.32], [0.2, 0.32], [-0.2, -0.32], [0.2, -0.32]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.42, 0.16), skin);
+    leg.position.set(lx, 0.21, lz); g.add(leg); legs.push(leg);
+  }
+  return { group: g, legs };
+}
+function makeCreeper() {
+  const g = new THREE.Group();
+  const green = new THREE.MeshLambertMaterial({ color: 0x54a044 });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x3c7a30 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.85, 0.3), green);
+  body.position.y = 0.85; g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), green);
+  head.position.y = 1.5; g.add(head);
+  const face = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.3, 0.02), dark);
+  face.position.set(0, 1.48, 0.26); g.add(face);
+  const legs = [];
+  for (const [lx, lz] of [[-0.14, 0.18], [0.14, 0.18], [-0.14, -0.18], [0.14, -0.18]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.42, 0.2), green);
+    leg.position.set(lx, 0.21, lz); g.add(leg); legs.push(leg);
+  }
+  return { group: g, legs };
+}
 function spawnMob(type, x, y, z) {
-  const model = type === 'pig' ? makePig() : makeZombie();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'sheep' ? makeSheep() : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
   mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0 });
 }
-function mobHeight(t) { return t === 'pig' ? 0.9 : 1.9; }
+function mobHeight(t) { return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : 1.9; }
 function entityTest(px, py, pz, w, h) {
   for (let bx = Math.floor(px - w); bx <= Math.floor(px + w); bx++)
     for (let by = Math.floor(py); by <= Math.floor(py + h); by++)
@@ -718,15 +802,33 @@ function updateMob(m, dt, isNight) {
   const distP = m.pos.distanceTo(player.pos);
   if (distP > 70) { removeMob(m); return; }
   let speed = 0;
-  if (m.type === 'zombie' && distP < 24) {
+  const chaser = m.type === 'zombie' || m.type === 'creeper';
+  if (chaser && distP < 24) {
     const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
     m.yaw = Math.atan2(dx, dz);
-    speed = 1.9;
-    if (distP < 1.7 && m.atkT <= 0) { damagePlayer(2, m.pos); m.atkT = 1; }
+    speed = m.type === 'creeper' ? 1.6 : 1.9;
+    if (m.type === 'zombie' && distP < 1.7 && m.atkT <= 0) { damagePlayer(2, m.pos); m.atkT = 1; }
     m.atkT -= dt;
+    if (m.type === 'creeper') {
+      if (distP < 3) {
+        speed = 0;
+        m.fuse = (m.fuse || 0) + dt;
+        const flash = Math.floor(m.fuse * 8) % 2 === 0;
+        m.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(flash ? 0xffffff : 0x000000); });
+        if (m.fuse > 1.5) {
+          const p = m.pos.clone();
+          removeMob(m);
+          explode(Math.floor(p.x), Math.floor(p.y), Math.floor(p.z));
+          return;
+        }
+      } else {
+        m.fuse = Math.max(0, (m.fuse || 0) - dt * 2);
+        if (m.fuse === 0) m.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0); });
+      }
+    }
   } else {
     if (m.timer <= 0) { m.timer = 1.5 + Math.random() * 3; m.walk = Math.random() < 0.6 ? 1 : 0; m.yaw = Math.random() * Math.PI * 2; }
-    speed = m.walk ? (m.type === 'pig' ? 1.0 : 0.9) : 0;
+    speed = m.walk ? (m.type === 'pig' ? 1.0 : m.type === 'sheep' ? 0.9 : 0.8) : 0;
   }
   if (m.hurtT > 0) {
     m.hurtT -= dt;
@@ -757,6 +859,12 @@ function removeMob(m) {
   if (i >= 0) { scene.remove(m.model.group); mobs.splice(i, 1); }
 }
 let spawnTimer = 0;
+function mobDrop(m) {
+  if (player.mode !== 'survival') return;
+  if (m.type === 'sheep') invAdd(WOOL, 1);
+  else if (m.type === 'creeper') invAdd(COAL, 1);
+  else if (m.type === 'pig') invAdd(APPLE, 1);
+}
 function mobSpawning(dt, isNight) {
   spawnTimer -= dt;
   if (spawnTimer > 0) return;
@@ -768,7 +876,10 @@ function mobSpawning(dt, isNight) {
   if (h <= WATER_Y) return;
   const y = h + 1;
   if (getBlock(x, y, z) !== AIR || getBlock(x, y + 1, z) !== AIR) return;
-  const type = isNight ? (Math.random() < 0.75 ? 'zombie' : 'pig') : 'pig';
+  const roll = Math.random();
+  const type = isNight
+    ? (roll < 0.5 ? 'zombie' : roll < 0.78 ? 'creeper' : roll < 0.9 ? 'pig' : 'sheep')
+    : (roll < 0.4 ? 'pig' : roll < 0.75 ? 'sheep' : roll < 0.85 ? 'creeper' : 'zombie');
   spawnMob(type, x + 0.5, y, z + 0.5);
 }
 
@@ -838,7 +949,7 @@ function explode(x, y, z) {
   }
   for (let i = mobs.length - 1; i >= 0; i--) {
     const d = mobs[i].pos.distanceTo(new THREE.Vector3(x, y, z));
-    if (d < 6) { mobs[i].hp -= (6 - d) * 4; if (mobs[i].hp <= 0) { burst(mobs[i].pos, 0xdd3333); removeMob(mobs[i]); } }
+    if (d < 6) { mobs[i].hp -= (6 - d) * 4; if (mobs[i].hp <= 0) { burst(mobs[i].pos, 0xdd3333); mobDrop(mobs[i]); removeMob(mobs[i]); } }
   }
   const pd = player.pos.distanceTo(new THREE.Vector3(x + 0.5, y + 0.5, z + 0.5));
   if (pd < 7) damagePlayer(Math.round((7 - pd) * 2.2), new THREE.Vector3(x, y, z));
@@ -940,7 +1051,7 @@ function attackMob() {
     best.pos.add(kb); best.vel.y = 4;
     best.walk = 1; best.timer = 1;
     noiseBurst(0.08, 0.15);
-    if (best.hp <= 0) { burst(best.pos, 0xdd3333); removeMob(best); }
+    if (best.hp <= 0) { burst(best.pos, 0xdd3333); mobDrop(best); removeMob(best); }
     return true;
   }
   return false;
@@ -1006,6 +1117,10 @@ const RECIPES = [
   { out: GLOWSTONE, n: 1, need: { [GOLD]: 2, [COAL]: 4 } },
   { out: TNT, n: 1, need: { [SAND]: 4, [COAL]: 5 } },
   { out: WOOL, n: 1, need: { [TALLGRASS]: 8 } },
+  { out: STONEBRICK, n: 4, need: { [STONE]: 4 } },
+  { out: MOSSCOBBLE, n: 4, need: { [COBBLE]: 4, [TALLGRASS]: 4 } },
+  { out: BOOKSHELF, n: 1, need: { [PLANKS]: 6, [WOOL]: 3 } },
+  { out: PUMPKIN, n: 1, need: { [SAND]: 2, [TALLGRASS]: 6 } },
 ];
 
 const $ = id => document.getElementById(id);

@@ -23,11 +23,11 @@ python3 -m http.server 8000
 - Trees, cacti, flowers, tall grass
 - Day/night cycle with sun, moon, stars, dusk colors, drifting clouds
 - Break & place blocks with block outline, hold-to-mine timing in survival
-- 27 block types + apple item, procedural pixel-art texture atlas
+- 31 block types + apple item, procedural pixel-art texture atlas
 - Creative mode (flight, instant break, infinite blocks) and Survival mode
   (health, hunger, fall damage, mining drops, eating)
-- Mobs: pigs (wander) and zombies (chase you at night, burn at dawn)
-- Crafting menu with 9 recipes
+- Mobs: pigs (wander, drop apples), sheep (wander, drop wool), zombies (chase you at night, burn at dawn) and creepers (chase you, hiss, flash and explode up close)
+- Crafting menu with 13 recipes (planks, glass, stone bricks, bookshelves, TNT, glowstone and more)
 - TNT: punch it to ignite — chain explosions
 - Water with swimming and underwater fog
 - Hotbar, inventory screen, sounds, F3 debug screen
