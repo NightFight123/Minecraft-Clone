@@ -39,6 +39,23 @@ python3 -m http.server 8000
 - **Lava damage** — swim in it and it hurts (and slows you)
 - **Skeletons** — shoot arrows with line-of-sight, strafe and keep their distance, burn at dawn,
   spawn at night alongside zombies and creepers
+- **Redstone** — levers, redstone wire with real 0–15 power that decays 1 per block and dies
+  after 15, redstone torches (power sources), redstone lamps that light up, and doors that open
+  when powered. Recompute is event-driven (a simplification: Java schedules these on 2-tick delays,
+  so no repeater timing yet), and wire renders without per-level brightness
+- **The Nether** — a full second dimension: netherrack caverns, a real lava sea (about 80% of the
+  floor below y=27 is molten), quartz ore, glowstone ceilings, piglins and nether zombies. Build an
+  obsidian frame (2×3 interior minimum), light it with flint & steel, and step through. Coordinates
+  compress 1:8 exactly like Java, portals come back linked, and dying in the Nether respawns you
+  in the Overworld
+- **Bows & arrows** — hold left-click to charge, release to fire; damage scales 2–8 with charge.
+  Skeletons drop arrows, spiders drop string, gravel sometimes drops flint (craft a bow from
+  3 sticks + 3 string, arrows from flint + stick + feather)
+- **Spiders** — 8-legged, red-eyed, hostile at night, and they climb walls when chasing
+- **Piglins** — neutral until you hit one; then every piglin within 20 blocks joins the fight
+- **Chests** — craftable 27-slot storage with a deposit/withdraw UI; contents persist in saves
+- **Ladders** — climb up with Space, down with Shift
+- **Quartz ore & redstone ore** — new nether/underground ores; redstone ore drops dust + XP
 - Day/night cycle on the 24,000-tick clock with sun, moon, stars, dusk colors, drifting clouds
 - Break & place blocks with block outline, hold-to-mine timing in survival
 - 40+ block types + items, procedural pixel-art texture atlas (70+ tiles)
@@ -56,8 +73,9 @@ python3 -m http.server 8000
   (health, hunger, fall damage, mining drops, eating)
 - Mobs: pigs (drop apples), sheep (drop wool), cows (drop steaks), chickens (drop feathers,
   glide), zombies (chase at night, burn at dawn), creepers (chase, hiss, flash and explode up
-  close — bigger when lightning-charged) and skeletons (ranged archers)
-- Crafting menu with 29 recipes + 6 furnace smelting recipes
+  close — bigger when lightning-charged), skeletons (ranged archers), spiders (night hunters that
+  climb) and piglins (group-aggro guardians of the Nether)
+- Crafting menu with 38 recipes + 6 furnace smelting recipes
 - Armor bar and XP level readout in the HUD; armor reduces incoming damage using the real
   Java damage formula (armor points + toughness)
 - TNT: punch it to ignite — chain explosions
@@ -81,8 +99,8 @@ mob AI and pathfinding, crafting/enchanting/hunger/XP math, weather and dimensio
 | Space | Jump (double-tap: toggle flight in creative) |
 | Shift | Sneak / fly down |
 | W double-tap | Sprint |
-| Left click | Break block / attack mob |
-| Right click | Place block / eat apple |
+| Left click | Break block / attack mob / charge bow (hold, release to fire) |
+| Right click | Place block / eat / use (doors, levers, chests, ignite portals & TNT with flint & steel) |
 | 1–9, mouse wheel | Select hotbar slot |
 | E | Inventory |
 | C | Crafting (survival) |
