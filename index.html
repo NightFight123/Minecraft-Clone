@@ -213,7 +213,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -229,7 +229,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -322,6 +322,8 @@ const DEFS = [null,
   { n: 'Prismarine Bricks', t: [167, 167, 167], hard: 1.5 },
   { n: 'Sea Lantern', t: [168, 168, 168], hard: 0.3 },
   { n: 'Sponge', t: [169, 169, 169], hard: 0.6 },
+  { n: 'Purpur Block', t: [173, 173, 173], hard: 1.5 },
+  { n: 'End City Loot Crate', t: [174, 174, 174], hard: 1.2, drop: 0 },
 ];
 DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
@@ -398,6 +400,7 @@ DEFS[MINECART] = { n: 'Minecart', item: true, t: [159, 159, 159] };
 DEFS[GOLD_NUGGET] = { n: 'Gold Nugget', item: true, t: [160, 160, 160] };
 DEFS[PRISMARINE_SHARD] = { n: 'Prismarine Shard', item: true, t: [170, 170, 170] };
 DEFS[PRISMARINE_CRYSTAL] = { n: 'Prismarine Crystals', item: true, t: [171, 171, 171] };
+DEFS[ELYTRA] = { n: 'Elytra', item: true, armor: { slot: 1, points: 0 }, elytra: true, t: [172, 172, 172] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -422,6 +425,7 @@ const BLOCK_CLASS = {
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
   [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel',
+  [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
 const REQ_LVL = {
@@ -1302,6 +1306,27 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const v = R(x, y, 171) * 24 - 12;
     return [214 + v, 240 + v, 226 + v];
   });
+  put(172, (x, y, R) => {
+    const wing = Math.abs(x - 8) < 5 && y >= 3 && y <= 13 && !(Math.abs(x - 8) < 2 && y > 5 && y < 11);
+    if (!wing) return [0, 0, 0, 0];
+    const v = R(x, y, 172) * 20 - 10;
+    const edge = Math.abs(x - 8) > 3 || y < 5 || y > 11;
+    return edge ? [120 + v, 110 + v, 130 + v] : [190 + v, 185 + v, 200 + v];
+  });
+  put(173, (x, y, R) => {
+    const v = R(x, y, 173) * 16 - 8;
+    const border = x === 0 || x === 15 || y === 0 || y === 15;
+    if (border) return [96 + v, 66 + v, 110 + v];
+    return [140 + v, 100 + v, 155 + v];
+  });
+  put(174, (x, y, R) => {
+    const v = R(x, y, 174) * 14 - 7;
+    const border = x < 2 || x > 13 || y < 2 || y > 13;
+    if (border) return [90 + v, 60 + v, 40 + v];
+    const lock = Math.abs(x - 8) < 2 && Math.abs(y - 8) < 3;
+    if (lock) return [230 + v, 190 + v, 60 + v];
+    return [130 + v, 95 + v, 60 + v];
+  });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
     const v = R(x, y, 148) * 22 - 11;
@@ -1391,6 +1416,31 @@ function endTopAt(wx, wz) {
   const r = Math.sqrt(wx * wx + wz * wz);
   return Math.floor(58 + noise2(wx * 0.05, wz * 0.05) * 8 - r + (fbm2(wx * 0.015 + 900, wz * 0.015 - 900, 2) - 0.5) * 10);
 }
+function outerEndMask(wx, wz) { return noise2(wx * 0.008 - 500, wz * 0.008 + 500) > 0.56; }
+function outerEndTop(wx, wz) { return Math.floor(54 + noise2(wx * 0.03 + 3000, wz * 0.03 - 3000) * 12); }
+function endCityChunkAt(cx, cz) {
+  const wx = cx * CS + 8, wz = cz * CS + 8;
+  return Math.hypot(wx, wz) > 70 && outerEndMask(wx, wz) && outerEndTop(wx, wz) > 30 && ihash(cx, 919, cz) < 0.1;
+}
+function buildEndCity(cx, cz, put) {
+  const wx = cx * CS + 8, wz = cz * CS + 8;
+  if (!outerEndMask(wx, wz)) return;
+  const base = outerEndTop(wx, wz);
+  if (base <= 30 || base + 19 >= CH) return;
+  const bx = cx * CS, bz = cz * CS;
+  for (let x = 4; x <= 10; x++) for (let z = 4; z <= 10; z++) for (let y = Math.max(1, base - 2); y <= base; y++) put(bx + x, y, bz + z, ENDSTONE, true);
+  for (let x = 5; x <= 9; x++) for (let z = 5; z <= 9; z++) {
+    const edge = x === 5 || x === 9 || z === 5 || z === 9;
+    for (let y = base + 1; y <= base + 17; y++) put(bx + x, y, bz + z, edge ? PURPUR : AIR, true);
+  }
+  for (let fy = base + 5; fy <= base + 15; fy += 5) for (let x = 6; x <= 8; x++) for (let z = 6; z <= 8; z++) put(bx + x, fy, bz + z, PURPUR, true);
+  for (let y = base + 1; y <= base + 17; y++) put(bx + 8, y, bz + 8, LADDER, true);
+  put(bx + 7, base + 1, bz + 5, AIR, true);
+  put(bx + 7, base + 2, bz + 5, AIR, true);
+  put(bx + 7, base + 18, bz + 7, LOOTCRATE, true);
+  put(bx + 5, base + 18, bz + 5, GLOWSTONE, true);
+  put(bx + 9, base + 18, bz + 9, GLOWSTONE, true);
+}
 const END_PILLARS = [];
 for (let i = 0; i < 8; i++) {
   const a = i * Math.PI / 4;
@@ -1467,6 +1517,9 @@ function genChunkData(cx, cz) {
       const r = Math.sqrt(wx * wx + wz * wz);
       if (top > 20 && r < 62) {
         for (let y = Math.max(1, top - 7); y <= top; y++) d[(y * CS + lz) * CS + lx] = ENDSTONE;
+      } else if (r > 70 && outerEndMask(wx, wz)) {
+        const ot = outerEndTop(wx, wz);
+        if (ot > 30) for (let y = Math.max(1, ot - 7); y <= ot; y++) d[(y * CS + lz) * CS + lx] = ENDSTONE;
       }
       for (const [px, pz, ph] of END_PILLARS) {
         if (wx >= px - 2 && wx <= px + 2 && wz >= pz - 2 && wz <= pz + 2) {
@@ -1475,6 +1528,7 @@ function genChunkData(cx, cz) {
         }
       }
     }
+    if (endCityChunkAt(cx, cz)) buildEndCity(cx, cz, put);
     const e = edits.get(key(cx, cz));
     if (e) for (const [i, id] of e) d[i] = id;
     return d;
@@ -3094,6 +3148,13 @@ function doBreak(hit) {
     if (player.mode === 'survival' && hit.id === DOOR_LOW) invAdd(DOOR_LOW, 1);
     return;
   }
+  if (hit.id === LOOTCRATE && player.mode === 'survival') {
+    invAdd(ELYTRA, 1);
+    invAdd(DIAMOND_GEM, 2);
+    invAdd(GOLD_INGOT, 3);
+    beaconToast('End City loot: Elytra + diamonds + gold!');
+    tone(900, 0.3, 'sine', 0.15);
+  }
   if (hit.id === CHEST && player.mode === 'survival') {
     const ck = hit.x + ',' + hit.y + ',' + hit.z;
     const slots = chests.get(ck);
@@ -3777,6 +3838,8 @@ const RECIPES = [
   { out: PRISMARINE, n: 1, need: { [PRISMARINE_SHARD]: 4 } },
   { out: PRISMARINE_BRICKS, n: 4, need: { [PRISMARINE]: 4 } },
   { out: SEA_LANTERN, n: 1, need: { [PRISMARINE_SHARD]: 4, [PRISMARINE_CRYSTAL]: 5 } },
+  { out: ELYTRA, n: 1, need: { [STRING]: 5, [SLIMEBALL]: 2 } },
+  { out: PURPUR, n: 4, need: { [ENDSTONE]: 2, [QUARTZ]: 1 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
@@ -4489,11 +4552,30 @@ function updatePlayer(dt) {
   p.vel.x += (mx - p.vel.x) * Math.min(1, accel * dt);
   p.vel.z += (mz - p.vel.z) * Math.min(1, accel * dt);
 
+  if (p.gliding && (p.inWater || onLadder || p.fly || !(p.armor && p.armor[1] === ELYTRA))) { p.gliding = false; p.glideHS = 0; }
+  if (!p.gliding && p.armor && p.armor[1] === ELYTRA && !p.fly && !p.onGround && !p.inWater && !onLadder && keys['Space'] && p.vel.y < -0.2) {
+    p.gliding = true;
+    p.glideHS = Math.max(4, p.vel.length());
+    tone(500, 0.2, 'sine', 0.1);
+  }
   if (p.fly) {
     let vy = 0;
     if (keys['Space']) vy += 8;
     if (keys['ShiftLeft']) vy -= 8;
     p.vel.y += (vy - p.vel.y) * Math.min(1, 14 * dt);
+  } else if (p.gliding) {
+    const dir = new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    const pitch = Math.asin(Math.max(-1, Math.min(1, dir.y)));
+    let hs = p.glideHS || Math.hypot(p.vel.x, p.vel.z);
+    if (pitch < 0) hs += -pitch * 26 * dt;
+    else hs -= pitch * 10 * dt;
+    hs = Math.max(4, Math.min(28, hs));
+    p.glideHS = hs;
+    p.vel.x = dir.x * hs;
+    p.vel.z = dir.z * hs;
+    p.vel.y = dir.y * hs * 0.9 - 1.1;
+    p.fallStart = null;
   } else if (p.inWater || p.inLava) {
     p.vel.y -= 5 * dt;
     p.vel.y = Math.max(p.vel.y, -3);
@@ -4514,16 +4596,22 @@ function updatePlayer(dt) {
     else if (moved > 0.001) addExhaustion(moved * 0.01);
   }
 
+  const glideSpeed = Math.hypot(p.vel.x, p.vel.z);
   const res = playerMove(p.vel.x * dt, p.vel.y * dt, p.vel.z * dt);
   p.onGround = res.ground;
   if (p.fly && res.ground) p.fly = false;
+  if (p.gliding && res.ground) {
+    if (p.mode === 'survival' && glideSpeed > 12) damagePlayer(Math.min(10, Math.round((glideSpeed - 12) / 3)), null);
+    p.gliding = false;
+    p.glideHS = 0;
+  }
   if (p.pos.y < -20) { p.pos.copy(p.spawn); p.vel.set(0, 0, 0); }
 
   if (p.onGround && (Math.abs(p.vel.x) > 0.5 || Math.abs(p.vel.z) > 0.5)) {
     stepTimer -= dt;
     if (stepTimer <= 0) { stepTimer = 0.34; tone(85 + Math.random() * 30, 0.03, 'triangle', 0.045); }
   }
-  const targetFov = p.sprint ? 84 : 75;
+  const targetFov = p.gliding ? 88 : p.sprint ? 84 : 75;
   camera.fov += (targetFov - camera.fov) * Math.min(1, 10 * dt);
   camera.updateProjectionMatrix();
 
