@@ -221,7 +221,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -417,6 +417,7 @@ DEFS[SNOWBALL] = { n: 'Snowball', item: true, t: [179, 179, 179] };
 DEFS[CROSSBOW] = { n: 'Crossbow', item: true, t: [180, 180, 180] };
 DEFS[BEEHIVE] = { n: 'Beehive', t: [182, 182, 182], hard: 0.8 };
 DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183] };
+  DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
 DEFS[SMOKER] = { n: 'Smoker', t: [185, 185, 185], hard: 3.5 };
 DEFS[BARREL] = { n: 'Barrel', t: [186, 186, 186], hard: 2.5 };
@@ -443,7 +444,7 @@ const BLOCK_CLASS = {
   [NETHERRACK]: 'pick', [QUARTZ_ORE]: 'pick', [RSORE]: 'pick', [RSLAMP]: 'pick', [RSLAMP_ON]: 'pick',
   [ENDSTONE]: 'pick', [RSRPT]: 'pick', [RSRPT_ON]: 'pick',
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
-  [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
+  [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
   [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
@@ -1396,6 +1397,14 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (band) return [55 + v, 30 + v, 25 + v];
     return [100 + v, 60 + v, 45 + v];
   });
+  put(188, (x, y, R) => {
+    const v = R(x, y, 188) * 10 - 5;
+    const bar = (x % 4 === 0) || (y % 4 === 0) || x === 15 || y === 15 || x === 0 || y === 0;
+    const core = x >= 5 && x <= 10 && y >= 5 && y <= 10;
+    if (core) return [230 + v, 120 + v, 30 + v];
+    if (bar) return [30 + v, 30 + v, 38 + v];
+    return [0, 0, 0, 0];
+  });
   put(184, (x, y, R) => {
     const v = R(x, y, 184) * 12 - 6;
     const base = x >= 2 && x <= 13 && y >= 2 && y <= 6;
@@ -1633,6 +1642,7 @@ function genChunkData(cx, cz) {
           } else if (y2 > mid && y2 < mid + 5) {
             if (edge && !door) d[idxT] = NETHERBRICK;
             else if (wx2 === ccx && wz2 === ccz && y2 === mid + 1) d[idxT] = FORTCHEST;
+            else if (wx2 === ccx + 2 && wz2 === ccz + 2 && y2 === mid + 1) { d[idxT] = MOBSPAWNER; spawners.set(wx2 + ',' + y2 + ',' + wz2, ihash(cellx, 4248, cellz) < 0.5 ? 'blaze' : 'wskeleton'); }
             else d[idxT] = AIR;
           }
         }
@@ -3809,6 +3819,7 @@ function doBreak(hit) {
     beaconToast('End City loot: Elytra + diamonds + gold!');
     tone(900, 0.3, 'sine', 0.15);
   }
+  if (hit.id === MOBSPAWNER) { spawners.delete(hit.x + ',' + hit.y + ',' + hit.z); addXP(15); beaconToast('Spawner destroyed! +15 XP'); }
   if ((hit.id === CHEST || hit.id === FORTCHEST) && player.mode === 'survival') {
     const ck = hit.x + ',' + hit.y + ',' + hit.z;
     const slots = chests.get(ck);
@@ -4877,6 +4888,8 @@ function updateStats() {
 
 const chests = new Map();
 const hives = new Map();
+const spawners = new Map();
+let spawnerT = 0;
 let chestOpenPos = null;
 function openChest(x, y, z) {
   chestOpenPos = [x, y, z];
@@ -5178,6 +5191,8 @@ function saveWorld() {
   for (const [k, v] of chests) ch[k] = v;
   const hv = {};
   for (const [k, v] of hives) hv[k] = v;
+  const sp = {};
+  for (const [k, v] of spawners) sp[k] = v;
   const data = {
     seed: SEED, dayTime, mode: player.mode,
     pos: [player.pos.x, player.pos.y, player.pos.z], yaw: player.yaw, pitch: player.pitch,
@@ -5187,6 +5202,7 @@ function saveWorld() {
     editsAll: { overworld: serEdits(editsStore.overworld), nether: serEdits(editsStore.nether), end: serEdits(editsStore.end) },
     chests: ch,
     hives: hv,
+    spawners: sp,
     dragonDead,
     effects: player.effects || {},
     enchants,
@@ -5229,6 +5245,8 @@ function loadWorld() {
     for (const k in (d.chests || {})) chests.set(k, d.chests[k]);
     hives.clear();
     for (const k in (d.hives || {})) hives.set(k, d.hives[k]);
+    spawners.clear();
+    for (const k in (d.spawners || {})) spawners.set(k, d.spawners[k]);
     return true;
   } catch (e) { return false; }
 }
@@ -5244,6 +5262,7 @@ function startGame(newWorld) {
     editsStore.end.clear();
     chests.clear();
     hives.clear();
+    spawners.clear();
     dragonDead = false;
     dimension = 'overworld';
     for (const [, c] of chunks) if (c.group) scene.remove(c.group);
@@ -5916,12 +5935,29 @@ function lightningStrike() {
     }
   }
 }
+function spawnerTick() {
+  spawnerT++;
+  if (spawnerT % 40 !== 0) return;
+  for (const [k, type] of spawners) {
+    const parts = k.split(','), sx = +parts[0], sy = +parts[1], sz = +parts[2];
+    const dsp = Math.hypot(player.pos.x - sx - 0.5, player.pos.y - sy, player.pos.z - sz - 0.5);
+    if (dsp > 16 || dsp < 4) continue;
+    let near = 0;
+    for (const m of mobs) if (m.type === type && Math.hypot(m.pos.x - sx - 0.5, m.pos.y - sy, m.pos.z - sz - 0.5) < 9) near++;
+    if (near >= 4) continue;
+    spawnMob(type, sx + 0.5 + (Math.random() * 6 - 3), sy, sz + 0.5 + (Math.random() * 6 - 3));
+    burst(new THREE.Vector3(sx + 0.5, sy + 0.5, sz + 0.5), 0xffa000);
+    tone(120, 0.15, 'sawtooth', 0.1);
+    break;
+  }
+}
 function gameTick() {
   dayTime = (dayTime + 1) % 24000;
   processRptPending();
   processFluidQueue();
   randomTicks();
   weatherTick();
+  spawnerTick();
 }
 
 function xpToNext(lvl) { return lvl < 16 ? 2 * lvl + 7 : lvl < 31 ? 5 * lvl - 38 : 9 * lvl - 158; }
