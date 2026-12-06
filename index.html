@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -454,6 +454,10 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[COMPOSTER] = { n: 'Composter', t: [218, 218, 218], hard: 0.6 };
   DEFS[SCAFFOLDING] = { n: 'Scaffolding', t: [219, 219, 219], cross: true, solid: false, hard: 0.4 };
   DEFS[BONEMEAL] = { n: 'Bone Meal', item: true, t: [220, 220, 220] };
+  DEFS[TURTLE_EGG] = { n: 'Turtle Egg', t: [221, 221, 221], hard: 0.5 };
+  DEFS[BELL] = { n: 'Bell', t: [224, 224, 224], hard: 1 };
+  DEFS[SCUTE] = { n: 'Scute', item: true, t: [222, 222, 222] };
+  DEFS[T_SHELL] = { n: 'Turtle Shell', item: true, armor: { slot: 0, points: 2 }, t: [223, 223, 223] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -496,7 +500,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 28, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 29, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1672,6 +1676,34 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const speck = R(x, y, 221) > 0.5;
     return speck ? [200 + v, 190 + v, 160 + v] : [225 + v, 215 + v, 185 + v];
   });
+  put(221, (x, y, R) => {
+    const v = R(x, y, 221) * 10 - 5;
+    const speck = R(x, y, 222) > 0.7;
+    if (speck) return [90 + v, 130 + v, 80 + v];
+    return [235 + v, 228 + v, 200 + v];
+  });
+  put(222, (x, y, R) => {
+    const v = R(x, y, 222) * 10 - 5;
+    const plate = Math.hypot(x - 7.5, y - 7.5) < 6;
+    if (!plate) return [0, 0, 0, 0];
+    return [100 + v, 150 + v, 85 + v];
+  });
+  put(223, (x, y, R) => {
+    const v = R(x, y, 223) * 10 - 5;
+    const dome = y >= 3 && y <= 12 && Math.hypot((x - 7.5) * 0.8, (y - 12) * 0.9) < 8.5;
+    const brim = y >= 12 && y <= 14 && x >= 1 && x <= 14;
+    if (brim) return [70 + v, 120 + v, 65 + v];
+    if (dome) return [95 + v, 160 + v, 85 + v];
+    return [0, 0, 0, 0];
+  });
+  put(224, (x, y, R) => {
+    const v = R(x, y, 224) * 12 - 6;
+    const bell = y >= 5 && y <= 11 && x >= 3 && x <= 12 && Math.abs(x - 7.5) < (y - 3) * 0.9;
+    if (bell) return [230 + v, 185 + v, 55 + v];
+    const top = y === 4 && x >= 6 && x <= 9;
+    if (top) return [140 + v, 100 + v, 40 + v];
+    return [0, 0, 0, 0];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -2549,6 +2581,22 @@ function makeParrot() {
   wingR.position.x = 0.3; g.add(wingR);
   return { group: g, legs: [], wings: [wingL, wingR] };
 }
+function makeTurtle() {
+  const g = new THREE.Group();
+  const shellM = new THREE.MeshLambertMaterial({ color: 0x3e7a4a });
+  const skinM = new THREE.MeshLambertMaterial({ color: 0x7ab86a });
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.3, 0.85), shellM);
+  shell.position.y = 0.25; g.add(shell);
+  const belly = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.75), skinM);
+  belly.position.y = 0.08; g.add(belly);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.18, 0.25), skinM);
+  head.position.set(0, 0.28, 0.52); g.add(head);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const flip = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.1, 0.28), skinM);
+    flip.position.set(sx * 0.38, 0.12, sz * 0.32); g.add(flip);
+  }
+  return { group: g, legs: [] };
+}
 function makeWitch() {
   const g = new THREE.Group();
   const robe = new THREE.MeshLambertMaterial({ color: 0x5a3d6e });
@@ -3026,10 +3074,10 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'cat' ? makeCat() : type === 'ocelot' ? makeOcelot() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'snowgolem' ? makeSnowGolem() : type === 'stray' ? makeStray() : type === 'witch' ? makeWitch() : type === 'bee' ? makeBee() : type === 'bat' ? makeBat() : type === 'panda' ? makePanda() : type === 'parrot' ? makeParrot() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'cat' ? makeCat() : type === 'ocelot' ? makeOcelot() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'snowgolem' ? makeSnowGolem() : type === 'stray' ? makeStray() : type === 'witch' ? makeWitch() : type === 'bee' ? makeBee() : type === 'bat' ? makeBat() : type === 'panda' ? makePanda() : type === 'parrot' ? makeParrot() : type === 'turtle' ? makeTurtle() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'cat' ? 10 : type === 'ocelot' ? 10 : type === 'stray' ? 20 : type === 'witch' ? 26 : type === 'bee' ? 10 : type === 'bat' ? 6 : type === 'panda' ? 20 : type === 'parrot' ? 6 : type === 'pillager' ? 24 : type === 'snowgolem' ? 4 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false, captain: type === 'pillager' ? pillagerCaptain : false });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'cat' ? 10 : type === 'ocelot' ? 10 : type === 'stray' ? 20 : type === 'witch' ? 26 : type === 'bee' ? 10 : type === 'bat' ? 6 : type === 'panda' ? 20 : type === 'parrot' ? 6 : type === 'turtle' ? 10 : type === 'pillager' ? 24 : type === 'snowgolem' ? 4 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false, captain: type === 'pillager' ? pillagerCaptain : false });
   return mobs[mobs.length - 1];
 }
 let villagerProf = null;
@@ -3066,7 +3114,7 @@ function assignJobNear(x, y, z, id) {
   }
 }
 function mobHeight(t) {
-  return t === 'horse' ? 1.6 : t === 'pillager' ? 1.9 : t === 'snowgolem' ? 1.95 : t === 'stray' ? 2.0 : t === 'witch' ? 2.0 : t === 'bee' ? 0.7 : t === 'bat' ? 0.9 : t === 'panda' ? 1.25 : t === 'parrot' ? 0.9 : t === 'cat' ? 0.8 : t === 'ocelot' ? 0.75 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'horse' ? 1.6 : t === 'pillager' ? 1.9 : t === 'snowgolem' ? 1.95 : t === 'stray' ? 2.0 : t === 'witch' ? 2.0 : t === 'bee' ? 0.7 : t === 'bat' ? 0.9 : t === 'panda' ? 1.25 : t === 'parrot' ? 0.9 : t === 'turtle' ? 0.4 : t === 'cat' ? 0.8 : t === 'ocelot' ? 0.75 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -3637,6 +3685,10 @@ function updateMob(m, dt, isNight) {
   if (m.type === 'blaze') { m.vel.y = Math.sin((m.walkT || 0) * 0.7) * 0.9; m.model.legs.forEach((r, i) => r.rotation.y = (m.walkT || 0) * 0.05 + i); }
   if (m.type === 'bat') { m.vel.y = Math.sin((m.walkT || 0) * 6) * 0.7 + 0.12; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 16 + i * Math.PI) * 0.9); if (Math.random() < 0.03) m.yaw += (Math.random() - 0.5) * 2.4; }
   if (m.type === 'parrot') { m.vel.y = Math.sin((m.walkT || 0) * 4) * 0.5 + 0.08; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 14 + i * Math.PI) * 0.8); if (Math.random() < 0.02) m.yaw += (Math.random() - 0.5) * 2; }
+  if (m.type === 'turtle' && !m.baby && Math.random() < 0.0005) {
+    const bx = Math.floor(m.pos.x), by = Math.floor(m.pos.y), bz = Math.floor(m.pos.z);
+    if (getBlock(bx, by - 1, bz) === SAND && getBlock(bx, by, bz) === AIR) { setBlock(bx, by, bz, TURTLE_EGG); tone(500, 0.1, 'sine', 0.08); }
+  }
   const vx = Math.sin(m.yaw) * speed, vz = Math.cos(m.yaw) * speed;
   const w = 0.3, h = mobHeight(m.type);
   const res = entityTryMove(m, vx * dt, m.vel.y * dt, vz * dt, w, h);
@@ -3697,6 +3749,7 @@ function mobDrop(m) {
   else if (m.type === 'stray') { invAdd(BONE, 1 + ((Math.random() * 2) | 0)); invAdd(ARROW, 1 + ((Math.random() * 2) | 0)); }
   else if (m.type === 'cat') { if (Math.random() < 0.5) invAdd(STRING, 1); }
   else if (m.type === 'panda') invAdd(BAMBOO, 1 + ((Math.random() * 2) | 0));
+  else if (m.type === 'turtle') { if (!m.baby && Math.random() < 0.3) invAdd(SCUTE, 1); }
   else if (m.type === 'parrot') invAdd(FEATHER, 1 + ((Math.random() * 2) | 0));
   else if (m.type === 'witch') { invAdd(GLASSBOTTLE, (Math.random() * 3) | 0); if (Math.random() < 0.5) invAdd(RSDUST, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.4) invAdd(SUGAR, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
@@ -3731,7 +3784,7 @@ function mobSpawning(dt, isNight) {
     }
     if (wy < 0) return;
     const wroll = Math.random();
-    const wtype = isNight ? (wroll < 0.02 ? 'elder' : wroll < 0.27 ? 'drowned' : wroll < 0.34 ? 'guardian' : 'cod') : (wroll < 0.02 ? 'elder' : wroll < 0.12 ? 'guardian' : wroll < 0.55 ? 'cod' : null);
+    const wtype = isNight ? (wroll < 0.02 ? 'elder' : wroll < 0.27 ? 'drowned' : wroll < 0.34 ? 'guardian' : 'cod') : (wroll < 0.02 ? 'elder' : wroll < 0.12 ? 'guardian' : wroll < 0.30 ? 'turtle' : wroll < 0.55 ? 'cod' : null);
     if (!wtype) return;
     spawnMob(wtype, x + 0.5, wy - 1, z + 0.5);
     return;
@@ -4606,6 +4659,7 @@ function doPlace() {
     } else beaconToast('Anchor needs glowstone to charge');
     return;
   }
+  if (hit.id === BELL) { tone(880, 0.5, 'triangle', 0.2); setTimeout(() => tone(660, 0.4, 'triangle', 0.15), 180); beaconToast('The bell rings out!'); return; }
   if (hit.id === COMPOSTER) { useComposter(hit, id); return; }
   if (id === BONEMEAL) { useBonemeal(hit); return; }
   if (hit.id === LODESTONE && id === COMPASS) {
@@ -5111,6 +5165,8 @@ const RECIPES = [
   { out: COMPOSTER, n: 1, need: { [PLANKS]: 7 } },
   { out: SCAFFOLDING, n: 6, need: { [BAMBOO]: 6, [STRING]: 1 } },
   { out: BONEMEAL, n: 3, need: { [BONE]: 1 } },
+  { out: T_SHELL, n: 1, need: { [SCUTE]: 5 } },
+  { out: BELL, n: 1, need: { [GOLD_INGOT]: 6, [STICK]: 1 } },
   { out: NOTE_BLOCK, n: 1, need: { [PLANKS]: 8, [RSDUST]: 1 } },
   { out: TARGET, n: 1, need: { [RSDUST]: 4, [HAY]: 1 } },
   { out: BLAZEPOWDER, n: 2, need: { [BLAZEROD]: 1 } },
@@ -6025,7 +6081,7 @@ function updatePlayer(dt) {
   $('waterfx').style.display = eyeBlock === WATER ? 'block' : eyeBlock === LAVA ? 'block' : 'none';
   if (p.mode === 'survival') {
     conduitCheck(dt);
-    if (eyeBlock === WATER && !conduitNear) {
+    if (eyeBlock === WATER && !conduitNear && player.armor[0] !== T_SHELL) {
       p.air = (p.air === undefined ? 15 : p.air) - dt;
       if (p.air < 0) { p.drownT = (p.drownT || 0) + dt; if (p.drownT > 1) { p.drownT = 0; damagePlayer(2, null); } }
     } else p.air = Math.min(15, (p.air === undefined ? 15 : p.air) + dt * 8);
@@ -6295,6 +6351,12 @@ function randomTickBlock(x, y, z, id) {
     if (Math.random() < 0.25) setBlock(x, y, z, id + 1);
   } else if (id >= CANE0 && id < CANE2) {
     if (Math.random() < 0.3) setBlock(x, y, z, id + 1);
+  } else if (id === TURTLE_EGG && Math.random() < 0.08) {
+    setBlock(x, y, z, AIR);
+    const t = spawnMob('turtle', x + 0.5, y + 0.2, z + 0.5);
+    t.baby = true; t.growT = 300;
+    t.model.group.scale.setScalar(0.5);
+    burst(new THREE.Vector3(x + 0.5, y + 0.5, z + 0.5), 0xd8e8b0);
   } else if (id === BAMBOO && Math.random() < 0.2) {
     if (getBlock(x, y + 1, z) === AIR) {
       let stack = 1;
