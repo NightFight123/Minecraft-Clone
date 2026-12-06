@@ -3688,7 +3688,10 @@ function playerMove(dx, dy, dz) {
       res.ground = true;
       if (player.fallStart !== null && player.mode === 'survival') {
         const fall = player.fallStart - p.y;
-        if (fall > 3.5) damagePlayer(Math.floor(fall - 3), null);
+        let fdmg = fall - 3;
+        const ff = enchLvl(player.armor[3], 'Feather Falling');
+        if (ff > 0) fdmg *= Math.max(0, 1 - 0.25 * ff);
+        if (fdmg >= 1) damagePlayer(Math.floor(fdmg), null);
       }
       player.fallStart = null;
     }
@@ -3712,7 +3715,7 @@ function releaseBow() {
   const vel = dir.clone().multiplyScalar(14 + 22 * pw); vel.y += 1.2;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.5), new THREE.MeshLambertMaterial({ color: 0xd8d8d2 }));
   mesh.position.copy(from); scene.add(mesh);
-  arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, dmg: Math.round((2 + 6 * pw) * (1 + 0.25 * enchLvl(BOW, 'Power'))) });
+  arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, flame: enchLvl(BOW, 'Flame') > 0, dmg: Math.round((2 + 6 * pw) * (1 + 0.25 * enchLvl(BOW, 'Power'))) });
   if (player.mode === 'survival') useTool(sel);
   tone(600, 0.1, 'square', 0.08);
 }
@@ -3792,10 +3795,14 @@ function attackMob() {
     if (best.type !== 'zombie' && best.type !== 'skeleton' && best.type !== 'creeper' && best.type !== 'wskeleton' && best.type !== 'wolf') best.flee = 2.5;
     best.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0x880000); });
     const kb = new THREE.Vector3().subVectors(best.pos, player.pos).setY(0).normalize().multiplyScalar(0.5);
+    const kbLvl = enchLvl(hotbar[sel], 'Knockback');
+    if (kbLvl > 0) best.pos.add(kb.clone().multiplyScalar(1 + 1.2 * kbLvl));
+    const faLvl = enchLvl(hotbar[sel], 'Fire Aspect');
+    if (faLvl > 0) best.burnT = Math.max(best.burnT || 0, 4 * faLvl);
     best.pos.add(kb); best.vel.y = 4;
     best.walk = 1; best.timer = 1;
     noiseBurst(0.08, 0.15);
-    if (best.hp <= 0) { burst(best.pos, 0xdd3333); mobDrop(best); removeMob(best); }
+    if (best.hp <= 0) { burst(best.pos, 0xdd3333); mobDrop(best); const loLvl = enchLvl(hotbar[sel], 'Looting'); if (loLvl > 0 && Math.random() < 0.5 * loLvl) mobDrop(best); removeMob(best); }
     return true;
   }
   return false;
@@ -3814,12 +3821,14 @@ function endermanTeleport(m) {
     return;
   }
 }
-const MAX_DUR = { [W_PICK]: 59, [S_PICK]: 131, [I_PICK]: 250, [D_PICK]: 1561, [W_SWORD]: 59, [S_SWORD]: 131, [I_SWORD]: 250, [D_SWORD]: 1561, [BOW]: 384, [SHEARS]: 238, [FISHING_ROD]: 64 };
+const MAX_DUR = { [W_PICK]: 59, [S_PICK]: 131, [I_PICK]: 250, [D_PICK]: 1561, [N_PICK]: 2031, [W_SWORD]: 59, [S_SWORD]: 131, [I_SWORD]: 250, [D_SWORD]: 1561, [N_SWORD]: 2031, [BOW]: 384, [SHEARS]: 238, [FISHING_ROD]: 64, [CROSSBOW]: 465, [TRIDENT]: 250, [ELYTRA]: 432 };
 function slotDur(i) { return player.dur && player.dur[i] !== undefined ? player.dur[i] : MAX_DUR[hotbar[i]]; }
 function useTool(i) {
   const id = hotbar[i];
   if (id === undefined || id === null || !MAX_DUR[id]) return;
   if (!player.dur) player.dur = {};
+  const ub = enchLvl(id, 'Unbreaking');
+  if (ub > 0 && Math.random() < 1 / (1 + ub)) { updateHotbar(); return; }
   const left = (player.dur[i] !== undefined ? player.dur[i] : MAX_DUR[id]) - 1;
   if (left <= 0) {
     delete player.dur[i];
@@ -3892,6 +3901,7 @@ function doBreak(hit) {
     let dropId = hit.id;
     if (hit.id === STONE) dropId = COBBLE;
     if (hit.id === GRASS || hit.id === SNOWGRASS) dropId = DIRT;
+    if (enchLvl(hotbar[sel], 'Silk Touch') > 0 && (hit.id === STONE || hit.id === GLOWSTONE || hit.id === GLASS)) dropId = hit.id;
     if (hit.id === SNOWGRASS) invAdd(SNOWBALL, 2);
     if (hit.id === SNOWB) { dropId = null; invAdd(SNOWBALL, 4); }
     if (hit.id === BEEHIVE) { hives.delete(hit.x + ',' + hit.y + ',' + hit.z); angerBees(hit.x, hit.y, hit.z); }
@@ -5481,10 +5491,11 @@ function openEnchant(x, y, z) {
   $('enchshelves').textContent = `Bookshelf power: ${shelves} / 15`;
   const grid = $('enchgrid');
   grid.innerHTML = '';
-  const type = held !== undefined && held !== null ? enchForId(held) : null;
+  const pool = held !== undefined && held !== null ? enchPoolFor(held) : null;
+  const type = pool ? pool[Math.floor(Math.random() * pool.length)] : null;
   const already = held !== undefined && held !== null && enchants[held];
   $('enchheld').textContent = held !== undefined && held !== null
-    ? (type ? (already ? `Held: ${enchName(held)} (already enchanted)` : `Held: ${DEFS[held].n} \u2014 will receive ${type}`) : 'Held item cannot be enchanted (hold a sword, pickaxe, bow, or armor)')
+    ? (pool ? (already ? `Held: ${enchName(held)} (already enchanted)` : `Held: ${DEFS[held].n} \u2014 will receive one of: ${pool.join(' / ')}`) : 'Held item cannot be enchanted (hold a sword, pickaxe, bow, or armor)')
     : 'Hold an item to enchant';
   for (const o of ENCH_OPTIONS) {
     const row = document.createElement('div');
@@ -5494,13 +5505,13 @@ function openEnchant(x, y, z) {
     row.appendChild(lbl);
     const btn = document.createElement('button');
     btn.textContent = 'Enchant';
-    const can = type && !already && shelves >= o.shelves && (player.level || 0) >= o.lvls && invCount(LAPIS) >= o.lapis;
+    const can = pool && !already && shelves >= o.shelves && (player.level || 0) >= o.lvls && invCount(LAPIS) >= o.lapis;
     btn.disabled = !can;
     btn.onclick = () => {
-      if (!type || already || shelves < o.shelves || (player.level || 0) < o.lvls || invCount(LAPIS) < o.lapis) return;
+      if (!pool || already || shelves < o.shelves || (player.level || 0) < o.lvls || invCount(LAPIS) < o.lapis) return;
       player.level -= o.lvls;
       invTake(LAPIS, o.lapis);
-      enchants[held] = { type, lvl: o.i };
+      enchants[held] = { type: pool[Math.floor(Math.random() * pool.length)], lvl: o.i };
       unlockAdv('enchant');
       updateHotbar(); updateStats();
       tone(900, 0.2, 'sine', 0.12);
@@ -6110,6 +6121,16 @@ function enchForId(id) {
   if (d.tool) return ENCH_TYPES[d.tool.type] || null;
   return null;
 }
+function enchPoolFor(id) {
+  const d = DEFS[id];
+  if (!d) return null;
+  if (id === BOW) return ['Power', 'Flame'];
+  if (id === IRON_BOOTS) return ['Feather Falling', 'Protection'];
+  if (d.armor) return ['Protection', 'Unbreaking'];
+  if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting'];
+  if (d.tool && d.tool.type === 'pick') return ['Efficiency', 'Silk Touch', 'Unbreaking'];
+  return null;
+}
 function enchLvl(id, type) {
   const e = enchants[id];
   return e && e.type === type ? e.lvl : 0;
@@ -6426,6 +6447,7 @@ function updateArrows(dt) {
         const dx = a.pos.x - m.pos.x, dy = a.pos.y - (m.pos.y + mobHeight(m.type) * 0.5), dz = a.pos.z - m.pos.z;
         if (dx * dx + dy * dy + dz * dz < 0.7) {
           m.hp -= a.dmg; m.hurtT = 0.25; m.angry = true;
+          if (a.flame) m.burnT = Math.max(m.burnT || 0, 5);
           burst(a.pos, 0xdd3333);
           hit = true;
           if (m.hp <= 0) { burst(m.pos, 0xdd3333); mobDrop(m); removeMob(m); }
