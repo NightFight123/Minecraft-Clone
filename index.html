@@ -4309,13 +4309,21 @@ function doPlace() {
     return;
   }
   if (id === CROSSBOW) {
+    if (xbowCd > 0) { beaconToast('Reloading...'); return; }
     if (player.mode === 'survival' && invCount(ARROW) <= 0) { beaconToast('Crossbow needs arrows'); return; }
     if (player.mode === 'survival') { invTake(ARROW, 1); updateHotbar(); }
     const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
     const from = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z).addScaledVector(dir, 0.5);
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.45), new THREE.MeshBasicMaterial({ color: 0xd8cfb8 }));
-    mesh.position.copy(from); scene.add(mesh);
-    arrows.push({ pos: from, vel: dir.clone().multiplyScalar(30), mesh, t: 5, fromPlayer: true, bolt: true, dmg: 7 });
+    const ms = enchLvl(CROSSBOW, 'Multishot');
+    const offs = ms > 0 ? [-0.14, 0, 0.14] : [0];
+    const side = new THREE.Vector3(-dir.z, 0, dir.x).normalize();
+    for (const off of offs) {
+      const vel = dir.clone().addScaledVector(side, off).normalize().multiplyScalar(30);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.45), new THREE.MeshBasicMaterial({ color: 0xd8cfb8 }));
+      mesh.position.copy(from); scene.add(mesh);
+      arrows.push({ pos: from.clone(), vel, mesh, t: 5, fromPlayer: true, bolt: true, dmg: 7, pierce: enchLvl(CROSSBOW, 'Piercing') });
+    }
+    xbowCd = Math.max(0.25, 1.2 - 0.3 * enchLvl(CROSSBOW, 'Quick Charge'));
     tone(220, 0.12, 'square', 0.1);
     return;
   }
@@ -6032,6 +6040,7 @@ let weather = 'clear', weatherT = 4000;
 const fluidQueue = [];
 const flowLevel = new Map();
 const arrows = [];
+let xbowCd = 0;
 let flashEl = null;
 
 function scheduleFluid(x, y, z, delay) { fluidQueue.push({ x, y, z, t: delay }); }
@@ -6261,6 +6270,7 @@ function enchPoolFor(id) {
   const d = DEFS[id];
   if (!d) return null;
   if (id === BOW) return ['Power', 'Flame'];
+  if (id === CROSSBOW) return ['Multishot', 'Piercing', 'Quick Charge'];
   if (id === IRON_BOOTS) return ['Feather Falling', 'Protection'];
   if (d.armor) return ['Protection', 'Unbreaking'];
   if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting'];
@@ -6546,6 +6556,7 @@ function shootFireball(m) {
   tone(220, 0.2, 'sawtooth', 0.1);
 }
 function updateArrows(dt) {
+  if (xbowCd > 0) xbowCd -= dt;
   for (let i = arrows.length - 1; i >= 0; i--) {
     const a = arrows[i];
     a.t -= dt;
@@ -6593,8 +6604,9 @@ function updateArrows(dt) {
           m.hp -= a.dmg; m.hurtT = 0.25; m.angry = true;
           if (a.flame) m.burnT = Math.max(m.burnT || 0, 5);
           burst(a.pos, 0xdd3333);
-          hit = true;
           if (m.hp <= 0) { burst(m.pos, 0xdd3333); mobDrop(m); removeMob(m); }
+          if ((a.pierce || 0) > 0) { a.pierce--; continue; }
+          hit = true;
           break;
         }
       }
