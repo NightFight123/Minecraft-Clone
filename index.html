@@ -2116,6 +2116,34 @@ function makePiglin() {
   }
   return { group: g, legs };
 }
+function makePillager(captain) {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshLambertMaterial({ color: 0xc9a687 });
+  const cloth = new THREE.MeshLambertMaterial({ color: 0x4a4a52 });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x32323a });
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skin);
+  head.position.y = 1.65; g.add(head);
+  const brow = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.1, 0.1), dark);
+  brow.position.set(0, 1.78, 0.22); g.add(brow);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.28), cloth);
+  body.position.y = 1.05; g.add(body);
+  const cross = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.6), dark);
+  cross.position.set(0.34, 1.3, 0.25); g.add(cross);
+  const limbs = [];
+  for (const sx of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, 0.18), skin);
+    arm.position.set(sx * 0.34, 1.35, 0.05); g.add(arm); limbs.push(arm);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), dark);
+    leg.position.set(sx * 0.13, 0.35, 0); g.add(leg); limbs.push(leg);
+  }
+  if (captain) {
+    const pole = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.4, 0.06), dark);
+    pole.position.set(0, 1.6, 0.32); g.add(pole);
+    const banner = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.04), new THREE.MeshLambertMaterial({ color: 0x8a2020 }));
+    banner.position.set(0, 2.2, 0.34); g.add(banner);
+  }
+  return { group: g, legs: limbs.slice(2) };
+}
 function makeEnderman() {
   const g = new THREE.Group();
   const skin = new THREE.MeshLambertMaterial({ color: 0x14101c });
@@ -2488,19 +2516,20 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'pillager' ? 24 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false, captain: type === 'pillager' ? pillagerCaptain : false });
   return mobs[mobs.length - 1];
 }
 let villagerProf = null;
+let pillagerCaptain = false;
 function spawnVillager(x, y, z, prof) {
   villagerProf = prof || Object.keys(VPROFS)[(Math.random() * 5) | 0];
   return spawnMob('villager', x, y, z);
 }
 function mobHeight(t) {
-  return t === 'horse' ? 1.6 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'horse' ? 1.6 : t === 'pillager' ? 1.9 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -2615,6 +2644,34 @@ function updateMob(m, dt, isNight) {
       m.hp -= dt * 2;
       if (m.hp <= 0) { burst(m.pos, 0x99aabb); mobDrop(m); removeMob(m); return; }
     }
+    return;
+  }
+  if (m.type === 'pillager') {
+    m.vel.y -= GRAVITY * dt;
+    if (distP < 28 && player.mode === 'survival' && player.health > 0) {
+      m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+      const d2p = distP;
+      m.atkT -= dt;
+      let moved = 0;
+      if (d2p > 2) {
+        const pspd = d2p < 8 ? 1.4 : 1.9;
+        const pres = entityTryMove(m, Math.sin(m.yaw) * pspd * dt, m.vel.y * dt, Math.cos(m.yaw) * pspd * dt, 0.4, 1.9);
+        if ((pres.x || pres.z) && pres.ground) m.vel.y = JUMP_V * 0.85;
+        moved = pspd;
+      }
+      if (d2p < 20 && d2p > 3 && m.atkT <= 0 && hasLineOfSight(m)) { m.atkT = 2.2; shootArrow(m); }
+      if (d2p < 2.2 && m.atkT <= 0) { m.atkT = 1.1; damagePlayer(3, m.pos); }
+      m.walkT = (m.walkT || 0) + moved * dt * 5;
+    } else {
+      if (m.timer <= 0) { m.timer = 2 + Math.random() * 3; m.walk = Math.random() < 0.5 ? 1 : 0; m.yaw = Math.random() * Math.PI * 2; }
+      const plsp = m.walk ? 0.8 : 0;
+      entityTryMove(m, Math.sin(m.yaw) * plsp * dt, m.vel.y * dt, Math.cos(m.yaw) * plsp * dt, 0.4, 1.9);
+      m.walkT = (m.walkT || 0) + plsp * dt * 5;
+    }
+    m.model.legs.forEach((l, i) => l.rotation.x = Math.sin(m.walkT + (i % 2) * Math.PI) * 0.6);
+    m.model.group.position.copy(m.pos);
+    m.model.group.rotation.y = m.yaw;
+    if (m.hurtT > 0) { m.hurtT -= dt; if (m.hurtT <= 0) m.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0); }); }
     return;
   }
   if (m.type === 'wolf') {
@@ -2934,6 +2991,11 @@ function mobDrop(m) {
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
+  if (m.type === 'pillager') {
+    if (m.captain) { player.effects = player.effects || {}; player.effects.badomen = 300; unlockAdv('exile'); beaconToast('Bad Omen! Enter a village to trigger a raid'); }
+    if (player.mode === 'survival') { invAdd(ARROW, (Math.random() * 3) | 0); if (m.captain) invAdd(EMERALD, 1 + ((Math.random() * 2) | 0)); }
+    return;
+  }
   if (m.type === 'creeper') unlockAdv('creeper');
   addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'drowned' || m.type === 'wskeleton' || m.type === 'guardian' || m.type === 'elder' ? 5 : 1);
 }
@@ -3886,7 +3948,83 @@ function buildStronghold(cx, cz, put) {
   return prefilled;
 }
 function villageChunkAt(cx, cz) { return biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12; }
-let siegeT = 0;
+let patrolT = 45;
+function patrolTick(dt) {
+  if (dimension !== 'overworld') return;
+  patrolT -= dt;
+  if (patrolT > 0) return;
+  patrolT = 90 + Math.random() * 90;
+  if (mobs.length >= 14) return;
+  const n = 2 + ((Math.random() * 2) | 0);
+  const a = Math.random() * Math.PI * 2, d = 26 + Math.random() * 12;
+  const bx = Math.floor(player.pos.x + Math.cos(a) * d), bz = Math.floor(player.pos.z + Math.sin(a) * d);
+  const by = heightAt(bx, bz) + 1;
+  if (by <= WATER_Y || by + 3 >= CH) return;
+  for (let i = 0; i < n; i++) {
+    pillagerCaptain = i === 0 && Math.random() < 0.5;
+    spawnMob('pillager', bx + 0.5 + i * 1.5, by, bz + 0.5);
+  }
+  pillagerCaptain = false;
+}
+let raid = null;
+function raidTick(dt) {
+  if (dimension !== 'overworld' || player.mode !== 'survival') { raid = null; return; }
+  if (!raid) {
+    if ((player.effects || {}).badomen) {
+      const pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
+      for (let dx = -2; dx <= 2 && !raid; dx++) for (let dz = -2; dz <= 2; dz++) {
+        if (villageChunkAt(pcx + dx, pcz + dz)) {
+          raid = { wave: 1, t: 3, spawned: false };
+          setTimeout(() => spawnRaidWave(), 3000);
+          beaconToast('Raid started! Defend the village (' + raid.wave + '/3)');
+          tone(110, 0.8, 'sawtooth', 0.15);
+          delete player.effects.badomen;
+          break;
+        }
+      }
+    }
+    return;
+  }
+  const raiders = mobs.filter(m => m.type === 'pillager' && m.raid);
+  if (raiders.length === 0) {
+    raid.t -= dt;
+    if (raid.t <= 0) {
+      if (raid.wave >= 3) {
+        raid = null;
+        player.effects = player.effects || {};
+        player.effects.herofv = 600;
+        if (player.mode === 'survival') invAdd(EMERALD, 5);
+        unlockAdv('hero');
+        beaconToast('Raid defeated! Hero of the Village + 5 emeralds');
+        tone(880, 0.4, 'sine', 0.14);
+      } else {
+        raid.wave++;
+        raid.t = 6;
+        setTimeout(() => spawnRaidWave(), 6000);
+        beaconToast('Raid wave ' + raid.wave + ' incoming!');
+        tone(130, 0.5, 'sawtooth', 0.12);
+      }
+    }
+    return;
+  }
+  for (const r of raiders) r.raidT = 0;
+}
+function spawnRaidWave() {
+  if (!raid) return 0;
+  const n = 2 + raid.wave;
+  let spawned = 0;
+  for (let i = 0; i < n * 4 && spawned < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 14;
+    const x = Math.floor(player.pos.x + Math.cos(a) * d), z = Math.floor(player.pos.z + Math.sin(a) * d);
+    const y = heightAt(x, z) + 1;
+    if (y <= WATER_Y || y + 3 >= CH) continue;
+    const pm = spawnMob('pillager', x + 0.5, y, z + 0.5);
+    pm.raid = true;
+    spawned++;
+  }
+  return spawned;
+}
+function siegeTick(dt, isNight) {
 function siegeTick(dt, isNight) {
   if (!isNight || dimension !== 'overworld' || player.mode !== 'survival') { siegeT = 0; return; }
   siegeT += dt;
@@ -4414,6 +4552,8 @@ const ADVS = [
   { id: 'nether', name: 'We Need to Go Deeper', desc: 'Enter the Nether', icon: OBSIDIAN },
   { id: 'end', name: 'The End?', desc: 'Enter the End', icon: ENDSTONE },
   { id: 'dragon', name: 'Free the End', desc: 'Defeat the Ender Dragon', icon: EYE },
+  { id: 'exile', name: 'Voluntary Exile', desc: 'Kill a pillager captain', icon: EMERALD },
+  { id: 'hero', name: 'Hero of the Village', desc: 'Win a village raid', icon: EMERALD },
 ];
 function unlockAdv(id) {
   player.advancements = player.advancements || [];
@@ -5308,7 +5448,7 @@ function tickEffects(dt) {
     }
   }
 }
-const EFFECT_META = { speed: '\u26a1 Speed', strength: '\ud83d\udcaa Strength', regen: '\u2764 Regeneration', fire: '\ud83d\udd25 Fire Resistance', haste: '\u26cf Haste', jump: '\ud83e\udeb8 Jump Boost', resistance: '\ud83d\udee1 Resistance' };
+const EFFECT_META = { speed: '\u26a1 Speed', strength: '\ud83d\udcaa Strength', regen: '\u2764 Regeneration', fire: '\ud83d\udd25 Fire Resistance', haste: '\u26cf Haste', jump: '\ud83e\udeb8 Jump Boost', resistance: '\ud83d\udee1 Resistance', badomen: '\ud83d\udc41 Bad Omen', herofv: '\ud83c\udfc5 Hero of the Village' };
 function meleeDamage() {
   const t = TOOL[hotbar[sel]];
   let dmg = t ? t.dmg : 3;
@@ -5874,6 +6014,8 @@ function loop() {
     updateChunks(player.pos.x, player.pos.z);
     mobSpawning(dt, isNight);
     siegeTick(dt, isNight);
+    patrolTick(dt);
+    raidTick(dt);
     updateBobber(dt);
     for (let i = mobs.length - 1; i >= 0; i--) { if (player.ridingHorse === mobs[i]) continue; updateMob(mobs[i], dt, isNight); }
     updateDragon(dt);
