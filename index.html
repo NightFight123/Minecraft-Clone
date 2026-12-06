@@ -210,7 +210,8 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   ENDSTONE = 58, ENDPFRAME = 59, ENDPFRAME_EYE = 60, ENDPORTAL = 61,
   NETHERBRICK = 62, SOULSAND = 63, EMERALD_ORE = 64, SKULL_BLOCK = 65,
   BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71,
-  TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76;
+  TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
+  CANE0 = 77, CANE1 = 78, CANE2 = 79;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -226,7 +227,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -305,6 +306,9 @@ const DEFS = [null,
   { n: 'Yellow Terracotta', t: [146, 146, 146], hard: 1.25 },
   { n: 'Red Terracotta', t: [147, 147, 147], hard: 1.25 },
   { n: 'Red Sand', t: [148, 148, 148], hard: 0.5 },
+  { n: 'Sugar Cane', t: [152, 152, 152], cross: true, solid: false, hard: 0.05 },
+  { n: 'Sugar Cane', t: [153, 153, 153], cross: true, solid: false, hard: 0.05 },
+  { n: 'Sugar Cane', t: [153, 153, 153], cross: true, solid: false, hard: 0.05 },
 ];
 DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
@@ -374,6 +378,8 @@ DEFS[SPLASH_FIRE] = { n: 'Splash Potion of Fire Resistance', item: true, splash:
 DEFS[RAW_COD] = { n: 'Raw Cod', item: true, food: 2, t: [149, 149, 149] };
 DEFS[COOKED_COD] = { n: 'Cooked Cod', item: true, food: 5, t: [150, 150, 150] };
 DEFS[FISHING_ROD] = { n: 'Fishing Rod', item: true, t: [151, 151, 151] };
+DEFS[SUGAR_CANE] = { n: 'Sugar Cane', item: true, t: [154, 154, 154] };
+DEFS[PAPER] = { n: 'Paper', item: true, t: [155, 155, 155] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -404,7 +410,7 @@ const REQ_LVL = {
   [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 19, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 20, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1149,6 +1155,34 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const hook = y >= 11 && x >= 10 && x <= 12;
     return line || hook ? [130, 95, 55] : [0, 0, 0, 0];
   });
+  put(152, (x, y, R) => {
+    const stalk = (x === 5 || x === 10) && y >= 7;
+    const joint = stalk && (y === 9 || y === 13);
+    if (!stalk) return [0, 0, 0, 0];
+    const v = R(x, y, 152) * 20 - 10;
+    return joint ? [90 + v, 130 + v, 50 + v] : [120 + v, 175 + v, 70 + v];
+  });
+  put(153, (x, y, R) => {
+    const stalk = (x === 4 || x === 8 || x === 12) && y >= 3;
+    const joint = stalk && (y === 5 || y === 9 || y === 13);
+    if (!stalk) return [0, 0, 0, 0];
+    const v = R(x, y, 153) * 20 - 10;
+    return joint ? [90 + v, 130 + v, 50 + v] : [120 + v, 175 + v, 70 + v];
+  });
+  put(154, (x, y, R) => {
+    const stalk = x >= 6 && x <= 9 && y >= 2 && y <= 13;
+    const joint = stalk && (y === 5 || y === 9);
+    if (!stalk) return [0, 0, 0, 0];
+    const v = R(x, y, 154) * 20 - 10;
+    return joint ? [90 + v, 130 + v, 50 + v] : [125 + v, 180 + v, 75 + v];
+  });
+  put(155, (x, y, R) => {
+    const sheet = x >= 3 && x <= 12 && y >= 3 && y <= 12;
+    const edge = x === 3 || x === 12 || y === 3 || y === 12;
+    const fold = y === 7 && x >= 4 && x <= 11;
+    if (!sheet) return [0, 0, 0, 0];
+    return edge ? [190, 190, 195] : fold ? [215, 215, 222] : [228 + Math.floor(R(x, y, 155) * 8), 228, 232];
+  });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
     const v = R(x, y, 148) * 22 - 11;
@@ -1359,6 +1393,12 @@ function genChunkData(cx, cz) {
       } else if (top === SAND && biome === 'desert' && r < 0.007) {
         const chh = 2 + Math.floor(ihash(wx, 888, wz) * 2);
         for (let i = 1; i <= chh; i++) put(wx, h + i, wz, CACTUS, true);
+      } else if ((top === SAND || top === GRASS) && r > 0.996) {
+        const nearW = heightAt(wx - 1, wz) <= WATER_Y || heightAt(wx + 1, wz) <= WATER_Y || heightAt(wx, wz - 1) <= WATER_Y || heightAt(wx, wz + 1) <= WATER_Y;
+        if (nearW) {
+          const chh = 1 + Math.floor(ihash(wx, 999, wz) * 3);
+          for (let i = 1; i <= chh; i++) put(wx, h + i, wz, i === chh ? (chh === 1 ? CANE2 : CANE2) : (i === 1 ? CANE0 : CANE1), true);
+        }
       }
     }
   }
@@ -2823,6 +2863,7 @@ function doBreak(hit) {
     if (hit.id === EMERALD_ORE) dropId = EMERALD;
     if (hit.id === LAPIS_ORE) dropId = LAPIS;
     if (hit.id === WART0 || hit.id === WART1) dropId = NETHERWART;
+    if (hit.id >= CANE0 && hit.id <= CANE2) dropId = SUGAR_CANE;
     if (hit.id === WART2) dropId = NETHERWART;
     const req = REQ_LVL[hit.id] || 0;
     const t = TOOL[hotbar[sel]];
@@ -2840,8 +2881,13 @@ function doBreak(hit) {
       invAdd(dropId, hit.id === RSORE ? 1 + ((Math.random() * 4) | 0) : hit.id === LAPIS_ORE ? 2 + ((Math.random() * 3) | 0) : hit.id === WART2 ? 2 + ((Math.random() * 2) | 0) : 1);
     }
   }
-  const above = getBlock(hit.x, hit.y + 1, hit.z);
-  if (CROSS[above]) setBlock(hit.x, hit.y + 1, hit.z, AIR);
+  let aboveY = hit.y + 1;
+  while (CROSS[getBlock(hit.x, aboveY, hit.z)]) {
+    const aid = getBlock(hit.x, aboveY, hit.z);
+    if (aid >= CANE0 && aid <= CANE2 && player.mode === 'survival') invAdd(SUGAR_CANE, 1);
+    setBlock(hit.x, aboveY, hit.z, AIR);
+    aboveY++;
+  }
   checkFalling(hit.x, hit.y + 1, hit.z);
 }
 let golemTarget = null;
@@ -2862,7 +2908,7 @@ function doPlace() {
   if (DEFS[id] && DEFS[id].item) {
     if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
-    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD) return;
+    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE) return;
   }
   const mobHit = mobRaycast(4);
   if (id === SHEARS) {
@@ -2972,6 +3018,27 @@ function doPlace() {
   if (id === WOODEN_HOE && (hit.id === GRASS || hit.id === DIRT) && getBlock(hit.x, hit.y + 1, hit.z) === AIR) {
     setBlock(hit.x, hit.y, hit.z, FARMLAND);
     tone(240, 0.08, 'square', 0.08);
+    return;
+  }
+  if (id === SUGAR_CANE && hit.ny === 1) {
+    const below = getBlock(hit.x, hit.y, hit.z);
+    const isCane = below >= CANE0 && below <= CANE2;
+    if (isCane) {
+      let sh = 1;
+      let b2 = getBlock(hit.x, hit.y - sh, hit.z);
+      while (b2 >= CANE0 && b2 <= CANE2 && sh < 3) { sh++; b2 = getBlock(hit.x, hit.y - sh, hit.z); }
+      if (sh >= 3 || getBlock(hit.x, hit.y + 1, hit.z) !== AIR) return;
+    } else if (below !== SAND && below !== GRASS && below !== DIRT) return;
+    else {
+      const nearW = getBlock(hit.x - 1, hit.y, hit.z) === WATER || getBlock(hit.x + 1, hit.y, hit.z) === WATER
+        || getBlock(hit.x, hit.y, hit.z - 1) === WATER || getBlock(hit.x, hit.y, hit.z + 1) === WATER
+        || getBlock(hit.x - 1, hit.y + 1, hit.z) === WATER || getBlock(hit.x + 1, hit.y + 1, hit.z) === WATER
+        || getBlock(hit.x, hit.y + 1, hit.z - 1) === WATER || getBlock(hit.x, hit.y + 1, hit.z + 1) === WATER;
+      if (!nearW) return;
+    }
+    if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+    setBlock(hit.x, hit.y + 1, hit.z, CANE0);
+    tone(300, 0.06, 'square', 0.08);
     return;
   }
   if (id === SEEDS && hit.id === FARMLAND && hit.ny === 1 && getBlock(hit.x, hit.y + 1, hit.z) === AIR) {
@@ -3209,8 +3276,9 @@ const RECIPES = [
   { out: BREWSTAND, n: 1, need: { [BLAZEROD]: 1, [COBBLE]: 3 } },
   { out: ENCHANTTBL, n: 1, need: { [BOOK]: 1, [DIAMOND_GEM]: 2, [OBSIDIAN]: 4 } },
   { out: GLASSBOTTLE, n: 3, need: { [GLASS]: 3 } },
-  { out: BOOK, n: 1, need: { [WHEAT_ITEM]: 3, [WOOL]: 1 } },
-  { out: SUGAR, n: 1, need: { [WHEAT_ITEM]: 1 } },
+  { out: BOOK, n: 1, need: { [PAPER]: 3, [WOOL]: 1 } },
+  { out: SUGAR, n: 1, need: { [SUGAR_CANE]: 1 } },
+  { out: PAPER, n: 3, need: { [SUGAR_CANE]: 3 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
@@ -4048,6 +4116,13 @@ function randomTickBlock(x, y, z, id) {
     if (Math.random() < 0.35) setBlock(x, y, z, id + 1);
   } else if (id >= WART0 && id < WART2) {
     if (Math.random() < 0.25) setBlock(x, y, z, id + 1);
+  } else if (id >= CANE0 && id < CANE2) {
+    if (Math.random() < 0.3) setBlock(x, y, z, id + 1);
+  } else if (id === CANE2) {
+    let stack = 1;
+    let below = getBlock(x, y - stack, z);
+    while (below >= CANE0 && below <= CANE2 && stack < 3) { stack++; below = getBlock(x, y - stack, z); }
+    if (stack < 3 && getBlock(x, y + 1, z) === AIR && Math.random() < 0.3) setBlock(x, y + 1, z, CANE0);
   } else if (id === FARMLAND) {
     let wet = false;
     for (let dx = -4; dx <= 4 && !wet; dx++) for (let dz = -4; dz <= 4 && !wet; dz++) {
