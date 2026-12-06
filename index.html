@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -443,6 +443,9 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[D_LEGS] = { n: 'Diamond Leggings', item: true, armor: { slot: 2, points: 6 }, t: [205, 205, 205] };
   DEFS[D_BOOTS] = { n: 'Diamond Boots', item: true, armor: { slot: 3, points: 3 }, t: [206, 206, 206] };
   DEFS[ARMORSTAND] = { n: 'Armor Stand', t: [207, 207, 207], hard: 1 };
+  DEFS[DAYLIGHT_SENSOR] = { n: 'Daylight Sensor', t: [208, 209, 209], hard: 0.3 };
+  DEFS[NOTE_BLOCK] = { n: 'Note Block', t: [210, 210, 210], hard: 0.8 };
+  DEFS[TARGET] = { n: 'Target', t: [211, 212, 212], hard: 0.5 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -485,7 +488,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 26, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 27, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1576,6 +1579,37 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (head) return [185 + v, 175 + v, 165 + v];
     if (post || arms || base) return [120 + v, 90 + v, 55 + v];
     return [0, 0, 0, 0];
+  });
+  put(208, (x, y, R) => {
+    const v = R(x, y, 208) * 10 - 5;
+    const border = x === 0 || x === 15 || y === 0 || y === 15;
+    if (border) return [110 + v, 85 + v, 55 + v];
+    const grid = (x + y) % 5 === 0;
+    return grid ? [190 + v, 210 + v, 235 + v] : [140 + v, 180 + v, 220 + v, 230];
+  });
+  put(209, (x, y, R) => {
+    const v = R(x, y, 209) * 12 - 6;
+    const plank = ((y + (x < 8 ? 0 : 4)) >> 2) % 2 === 0;
+    return plank ? [125 + v, 95 + v, 58 + v] : [105 + v, 78 + v, 46 + v];
+  });
+  put(210, (x, y, R) => {
+    const v = R(x, y, 210) * 12 - 6;
+    const edge = x === 0 || x === 15 || y === 0 || y === 15;
+    const hole = x >= 6 && x <= 9 && y >= 6 && y <= 9;
+    if (hole) return [40 + v, 30 + v, 20 + v];
+    return edge ? [95 + v, 70 + v, 42 + v] : [130 + v, 98 + v, 60 + v];
+  });
+  put(211, (x, y, R) => {
+    const v = R(x, y, 211) * 12 - 6;
+    const ring = (Math.abs(x - 7.5) < 2 && Math.abs(y - 7.5) < 2);
+    if (ring) return [235 + v, 70 + v, 60 + v];
+    return [215 + v, 175 + v, 140 + v];
+  });
+  put(212, (x, y, R) => {
+    const v = R(x, y, 212) * 12 - 6;
+    const dot = (x % 5 === 1) && (y % 5 === 1);
+    if (dot) return [235 + v, 70 + v, 60 + v];
+    return [215 + v, 175 + v, 140 + v];
   });
   ctx.putImageData(img, 0, 0);
 })();
@@ -4427,6 +4461,8 @@ function doPlace() {
     return;
   }
   if (hit.id === DOOR_LOW || hit.id === DOOR_HIGH) { toggleDoor(hit); return; }
+  if (hit.id === NOTE_BLOCK) { playNoteAt(hit.x, hit.y, hit.z); return; }
+  if (hit.id === DAYLIGHT_SENSOR) { beaconToast('Daylight sensor: ' + daylightPower() + '/15'); return; }
   if (hit.id === RSRPT || hit.id === RSRPT_ON) {
     const k = hit.x + ',' + hit.y + ',' + hit.z;
     const nd = ((rptDelay.get(k) || 2) + 2) > 8 ? 2 : (rptDelay.get(k) || 2) + 2;
@@ -4907,6 +4943,9 @@ const RECIPES = [
   { out: ARROW, n: 4, need: { [FLINT]: 1, [STICK]: 1, [FEATHER]: 1 } },
   { out: FLINT_STEEL, n: 1, need: { [IRON_INGOT]: 1, [FLINT]: 1 } },
   { out: RSRPT, n: 1, need: { [STONE]: 3, [RSTORCH]: 3, [RSDUST]: 1 } },
+  { out: DAYLIGHT_SENSOR, n: 1, need: { [GLASS]: 3, [QUARTZ]: 3, [PLANKS]: 3 } },
+  { out: NOTE_BLOCK, n: 1, need: { [PLANKS]: 8, [RSDUST]: 1 } },
+  { out: TARGET, n: 1, need: { [RSDUST]: 4, [HAY]: 1 } },
   { out: BLAZEPOWDER, n: 2, need: { [BLAZEROD]: 1 } },
   { out: EYE, n: 1, need: { [EPEARL]: 1, [BLAZEPOWDER]: 1 } },
   { out: GAPPLE, n: 1, need: { [APPLE]: 1, [GOLD_INGOT]: 8 } },
@@ -6173,6 +6212,7 @@ function gameTick() {
   randomTicks();
   weatherTick();
   spawnerTick();
+  targetTick();
   if (dimension === 'overworld') explored.add(Math.floor(player.pos.x / 16) + ',' + Math.floor(player.pos.z / 16));
 }
 
@@ -6513,7 +6553,15 @@ function updateArrows(dt) {
     a.pos.addScaledVector(a.vel, dt);
     a.mesh.position.copy(a.pos);
     a.mesh.lookAt(a.pos.clone().add(a.vel));
-    let hit = SOLID[getBlock(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z))];
+    const abx = Math.floor(a.pos.x), aby = Math.floor(a.pos.y), abz = Math.floor(a.pos.z);
+    let hit = SOLID[getBlock(abx, aby, abz)];
+    if (!hit && getBlock(abx, aby, abz) === TARGET) {
+      targetCharge.set(abx + ',' + aby + ',' + abz, 15);
+      queueRedstone();
+      burst(a.pos, 0xff4444);
+      tone(300, 0.05, 'square', 0.06);
+      hit = true;
+    }
     if (!hit && a.fromPlayer && dragon) {
       const dx = a.pos.x - dragon.pos.x, dy = a.pos.y - dragon.pos.y, dz = a.pos.z - dragon.pos.z;
       if (dx * dx + dy * dy + dz * dz < 9) {
@@ -6576,7 +6624,30 @@ const leverOn = new Set();
 const doorOpenLow = new Set();
 const redstoneComps = new Set();
 let rsRunning = false, rsQueued = false;
-const RS_IDS = [RSWIRE, LEVER, RSLAMP, RSLAMP_ON, RSTORCH, RSRPT, RSRPT_ON, DOOR_LOW, DOOR_HIGH];
+const RS_IDS = [RSWIRE, LEVER, RSLAMP, RSLAMP_ON, RSTORCH, RSRPT, RSRPT_ON, DOOR_LOW, DOOR_HIGH, DAYLIGHT_SENSOR, NOTE_BLOCK, TARGET];
+const notePitch = new Map();
+const notePlayed = new Set();
+const targetCharge = new Map();
+function daylightPower() {
+  if (dayTime < 12000) return 15;
+  if (dayTime < 13500) return Math.max(0, Math.round(15 * (13500 - dayTime) / 1500));
+  if (dayTime >= 22500) return Math.max(0, Math.round(15 * (dayTime - 22500) / 1500));
+  return 0;
+}
+function playNoteAt(x, y, z) {
+  const k = x + ',' + y + ',' + z;
+  const n = notePitch.get(k) || 0;
+  notePitch.set(k, (n + 1) % 25);
+  tone(180 * Math.pow(2, n / 12), 0.3, 'square', 0.12);
+}
+function targetTick() {
+  if (targetCharge.size === 0) return;
+  for (const [k, v] of [...targetCharge]) {
+    const nv = v - 1;
+    if (nv <= 0) { targetCharge.delete(k); queueRedstone(); }
+    else targetCharge.set(k, nv);
+  }
+}
 const isRS = id => RS_IDS.includes(id);
 function queueRedstone() {
   if (rsRunning) { rsQueued = true; return; }
@@ -6593,6 +6664,8 @@ function rsPowerAt(x, y, z) {
     if (id === LEVER) { if (leverOn.has(k)) best = Math.max(best, 15); }
     else if (id === RSTORCH) best = Math.max(best, 15);
     else if (id === RSRPT_ON) best = Math.max(best, 15);
+    else if (id === DAYLIGHT_SENSOR) best = Math.max(best, daylightPower());
+    else if (id === TARGET) best = Math.max(best, targetCharge.get(k) || 0);
     else if (id === RSWIRE) best = Math.max(best, wirePower.get(k) || 0);
   }
   return best;
@@ -6603,7 +6676,10 @@ function bfsWires(includeRpt) {
   for (const k of redstoneComps) {
     const p = k.split(',').map(Number);
     const id = getBlock(p[0], p[1], p[2]);
-    if ((id === LEVER && leverOn.has(k)) || id === RSTORCH || (includeRpt && id === RSRPT_ON)) q.push([p[0], p[1], p[2], 15]);
+    if (id === LEVER && leverOn.has(k)) q.push([p[0], p[1], p[2], 15]);
+    else if (id === RSTORCH || (includeRpt && id === RSRPT_ON)) q.push([p[0], p[1], p[2], 15]);
+    else if (id === DAYLIGHT_SENSOR && daylightPower() > 0) q.push([p[0], p[1], p[2], daylightPower()]);
+    else if (id === TARGET && (targetCharge.get(k) || 0) > 0) q.push([p[0], p[1], p[2], targetCharge.get(k)]);
   }
   while (q.length) {
     const cur = q.shift();
@@ -6639,6 +6715,10 @@ function updateRedstone() {
       const powered = rsPowerAt(p[0], p[1], p[2]) > 0;
       if (powered && id === RSLAMP) changes.push([p[0], p[1], p[2], RSLAMP_ON]);
       else if (!powered && id === RSLAMP_ON) changes.push([p[0], p[1], p[2], RSLAMP]);
+    } else if (id === NOTE_BLOCK) {
+      const powered = rsPowerAt(p[0], p[1], p[2]) > 0;
+      if (powered && !notePlayed.has(k)) { playNoteAt(p[0], p[1], p[2]); notePlayed.add(k); }
+      else if (!powered) notePlayed.delete(k);
     } else if (id === DOOR_LOW || id === DOOR_HIGH) {
       const ly = id === DOOR_HIGH ? p[1] - 1 : p[1];
       const lk = p[0] + ',' + ly + ',' + p[2];
