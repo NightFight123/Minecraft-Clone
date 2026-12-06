@@ -211,7 +211,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   NETHERBRICK = 62, SOULSAND = 63, EMERALD_ORE = 64, SKULL_BLOCK = 65,
   BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71,
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
-  CANE0 = 77, CANE1 = 78, CANE2 = 79;
+  CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -227,7 +227,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -309,6 +309,8 @@ const DEFS = [null,
   { n: 'Sugar Cane', t: [152, 152, 152], cross: true, solid: false, hard: 0.05 },
   { n: 'Sugar Cane', t: [153, 153, 153], cross: true, solid: false, hard: 0.05 },
   { n: 'Sugar Cane', t: [153, 153, 153], cross: true, solid: false, hard: 0.05 },
+  { n: 'Rail', t: [157, 157, 157], cross: true, solid: false, hard: 0.7 },
+  { n: 'Powered Rail', t: [158, 158, 158], cross: true, solid: false, hard: 0.7 },
 ];
 DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
@@ -381,6 +383,8 @@ DEFS[FISHING_ROD] = { n: 'Fishing Rod', item: true, t: [151, 151, 151] };
 DEFS[SUGAR_CANE] = { n: 'Sugar Cane', item: true, t: [154, 154, 154] };
 DEFS[PAPER] = { n: 'Paper', item: true, t: [155, 155, 155] };
 DEFS[BOAT] = { n: 'Boat', item: true, t: [156, 156, 156] };
+DEFS[MINECART] = { n: 'Minecart', item: true, t: [159, 159, 159] };
+DEFS[GOLD_NUGGET] = { n: 'Gold Nugget', item: true, t: [160, 160, 160] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -411,7 +415,7 @@ const REQ_LVL = {
   [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 20, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 21, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1193,6 +1197,35 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (rim) return [104 + v, 76 + v, 44 + v];
     if (inner) return [70 + v, 50 + v, 30 + v];
     return [122 + v, 90 + v, 55 + v];
+  });
+  put(157, (x, y, R) => {
+    const railX = y >= 6 && y <= 9, railZ = x >= 6 && x <= 9;
+    const tie = railX && (x === 2 || x === 13);
+    if (!railX && !railZ) return [0, 0, 0, 0];
+    const v = R(x, y, 157) * 14 - 7;
+    if (tie) return [110 + v, 80 + v, 48 + v];
+    return [150 + v, 150 + v, 155 + v];
+  });
+  put(158, (x, y, R) => {
+    const railX = y >= 6 && y <= 9, railZ = x >= 6 && x <= 9;
+    const tie = railX && (x === 2 || x === 13);
+    if (!railX && !railZ) return [0, 0, 0, 0];
+    const v = R(x, y, 158) * 14 - 7;
+    if (tie) return [110 + v, 80 + v, 48 + v];
+    return [235 + v, 180 + v, 60 + v];
+  });
+  put(159, (x, y, R) => {
+    const body = x >= 3 && x <= 12 && y >= 6 && y <= 12;
+    const rim = y === 6 || y === 12 || x === 3 || x === 12;
+    if (!body) return [0, 0, 0, 0];
+    const v = R(x, y, 159) * 14 - 7;
+    return rim ? [90 + v, 90 + v, 95 + v] : [140 + v, 140 + v, 148 + v];
+  });
+  put(160, (x, y, R) => {
+    const nug = (x - 8) * (x - 8) + (y - 8) * (y - 8) < 22;
+    if (!nug) return [0, 0, 0, 0];
+    const v = R(x, y, 160) * 30 - 15;
+    return [235 + v, 185 + v, 70 + v];
   });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
@@ -2762,6 +2795,14 @@ function attackMob() {
       useTool(sel);
       return true;
     }
+    const c = cartRaycast(3.6);
+    if (c) {
+      c.hp -= meleeDamage();
+      burst(c.pos, 0x8c8c94);
+      noiseBurst(0.08, 0.15);
+      useTool(sel);
+      return true;
+    }
   }
   if (best) {
     best.hp -= meleeDamage();
@@ -2913,6 +2954,98 @@ function doBreak(hit) {
 }
 let golemTarget = null;
 const boats = [];
+const carts = [];
+function leverNear(x, y, z) {
+  for (const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]) {
+    if (leverOn.has((x + d[0]) + ',' + (y + d[1]) + ',' + (z + d[2]))) return true;
+  }
+  return false;
+}
+function makeCartModel() {
+  const g = new THREE.Group();
+  const m = new THREE.MeshLambertMaterial({ color: 0x8c8c94 });
+  const d = new THREE.MeshLambertMaterial({ color: 0x3a3a40 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.6), m);
+  base.position.y = 0.2; g.add(base);
+  for (const s of [-1, 1]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.08), m);
+    side.position.set(0, 0.4, s * 0.3); g.add(side);
+  }
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.1, 0.4), d);
+  seat.position.set(0, 0.3, 0); g.add(seat);
+  return g;
+}
+function railDir(x, y, z) {
+  const n = getBlock(x, y, z - 1), s = getBlock(x, y, z + 1), w = getBlock(x - 1, y, z), e = getBlock(x + 1, y, z);
+  if (n === RAIL || n === POWERED_RAIL || s === RAIL || s === POWERED_RAIL) return { dx: 0, dz: n === RAIL || n === POWERED_RAIL ? -1 : 1 };
+  if (w === RAIL || w === POWERED_RAIL || e === RAIL || e === POWERED_RAIL) return { dx: w === RAIL || w === POWERED_RAIL ? -1 : 1, dz: 0 };
+  return { dx: 1, dz: 0 };
+}
+function spawnCart(x, y, z) {
+  const m = makeCartModel();
+  m.position.set(x, y, z);
+  scene.add(m);
+  carts.push({ mesh: m, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: 0, hp: 10 });
+  return carts[carts.length - 1];
+}
+function cartRaycast(maxD) {
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const eye = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z);
+  let best = null, bestD = maxD;
+  for (const c of carts) {
+    const to = new THREE.Vector3(c.pos.x, c.pos.y + 0.4, c.pos.z).sub(eye);
+    const d = to.length();
+    if (d < bestD && to.normalize().dot(dir) > 0.9) { best = c; bestD = d; }
+  }
+  return best;
+}
+function updateCarts(dt) {
+  for (let i = carts.length - 1; i >= 0; i--) {
+    const c = carts[i];
+    if (c.hp <= 0) {
+      burst(c.pos, 0x8c8c94);
+      if (player.mode === 'survival') invAdd(MINECART, 1);
+      if (player.ridingCart === c) { player.ridingCart = null; player.pos.set(c.pos.x, c.pos.y + 0.6, c.pos.z); }
+      scene.remove(c.mesh);
+      carts.splice(i, 1);
+      continue;
+    }
+    const bx = Math.floor(c.pos.x), by = Math.floor(c.pos.y), bz = Math.floor(c.pos.z);
+    const rid = getBlock(bx, by, bz);
+    const onRail = rid === RAIL || rid === POWERED_RAIL;
+    let ridY = by;
+    if (!onRail && (getBlock(bx, by - 1, bz) === RAIL || getBlock(bx, by - 1, bz) === POWERED_RAIL)) { ridY = by - 1; }
+    const onRailFinal = rid === RAIL || rid === POWERED_RAIL || getBlock(bx, ridY, bz) === RAIL || getBlock(bx, ridY, bz) === POWERED_RAIL;
+    if (onRailFinal) {
+      const dir = railDir(bx, ridY, bz);
+      const speed = Math.hypot(c.vel.x, c.vel.z);
+      let sx, sz;
+      if (speed > 0.05) { sx = c.vel.x / speed; sz = c.vel.z / speed; }
+      else { sx = dir.dx; sz = dir.dz; }
+      if (Math.abs(sx) >= Math.abs(sz)) { sx = Math.sign(sx) || dir.dx; sz = 0; } else { sx = 0; sz = Math.sign(sz) || dir.dz; }
+      let boost = 0;
+      if (rid === POWERED_RAIL) { const powered = leverOn.has(bx + ',' + ridY + ',' + bz) || leverNear(bx, ridY, bz); boost = powered ? Math.sign(sx * dir.dx + sz * dir.dz) * 4.5 : 0; }
+      c.vel.x += (sx * (3.5 + boost) - c.vel.x) * Math.min(1, 5 * dt);
+      c.vel.z += (sz * (3.5 + boost) - c.vel.z) * Math.min(1, 5 * dt);
+      c.pos.y += (ridY + 0.35 - c.pos.y) * Math.min(1, 10 * dt);
+    } else {
+      c.vel.y -= GRAVITY * dt;
+      c.pos.y += c.vel.y * dt;
+      if (SOLID[getBlock(Math.floor(c.pos.x), Math.floor(c.pos.y), Math.floor(c.pos.z))]) { c.pos.y -= c.vel.y * dt; c.vel.y = 0; c.vel.x *= Math.pow(0.05, dt); c.vel.z *= Math.pow(0.05, dt); }
+    }
+    const nx = c.pos.x + c.vel.x * dt;
+    const nz = c.pos.z + c.vel.z * dt;
+    const blocked = (x, z) => SOLID[getBlock(Math.floor(x), Math.floor(c.pos.y), Math.floor(z))];
+    if (!blocked(nx, c.pos.z)) c.pos.x = nx; else c.vel.x = 0;
+    if (!blocked(c.pos.x, nz)) c.pos.z = nz; else c.vel.z = 0;
+    if (Math.abs(c.vel.x) > 0.1 || Math.abs(c.vel.z) > 0.1) c.yaw = Math.atan2(c.vel.x, c.vel.z);
+    c.mesh.position.copy(c.pos);
+    c.mesh.rotation.y = c.yaw;
+    if (player.ridingCart === c) {
+      player.pos.set(c.pos.x, c.pos.y + 0.2, c.pos.z);
+    } else if (c.pos.distanceTo(player.pos) > 90) { scene.remove(c.mesh); carts.splice(i, 1); }
+  }
+}
 function makeBoatModel() {
   const g = new THREE.Group();
   const woodM = new THREE.MeshLambertMaterial({ color: 0x7a5a34 });
@@ -3016,14 +3149,16 @@ function mobRaycast(maxD) {
 function doPlace() {
   const id = hotbar[sel];
   if (id === undefined || id === null) return;
-  if (!player.riding) {
+  if (!player.riding && !player.ridingCart) {
     const boatHit = boatRaycast(4.5);
     if (boatHit) { mountBoat(boatHit); return; }
+    const cartHit = cartRaycast(4.5);
+    if (cartHit) { player.ridingCart = cartHit; player.vel.set(0, 0, 0); tone(320, 0.1, 'sine', 0.1); return; }
   }
   if (DEFS[id] && DEFS[id].item) {
     if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
-    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT) return;
+    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT && id !== MINECART && id !== RAIL && id !== POWERED_RAIL) return;
   }
   const mobHit = mobRaycast(4);
   if (id === SHEARS) {
@@ -3133,6 +3268,23 @@ function doPlace() {
   if (id === WOODEN_HOE && (hit.id === GRASS || hit.id === DIRT) && getBlock(hit.x, hit.y + 1, hit.z) === AIR) {
     setBlock(hit.x, hit.y, hit.z, FARMLAND);
     tone(240, 0.08, 'square', 0.08);
+    return;
+  }
+  if (id === RAIL || id === POWERED_RAIL) {
+    if (!hit) return;
+    const px = hit.x + hit.nx, py = hit.y + hit.ny, pz = hit.z + hit.nz;
+    if (!SOLID[getBlock(hit.x, hit.y, hit.z)] || getBlock(px, py, pz) !== AIR) return;
+    if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+    setBlock(px, py, pz, id);
+    tone(300, 0.06, 'square', 0.08);
+    return;
+  }
+  if (id === MINECART) {
+    if (!hit) return;
+    const px = hit.x + hit.nx, py = hit.y + hit.ny, pz = hit.z + hit.nz;
+    spawnCart(px + 0.5, py + 0.1, pz + 0.5);
+    if (player.mode === 'survival') { invTake(id, 1); updateHotbar(); }
+    tone(300, 0.12, 'sine', 0.1);
     return;
   }
   if (id === BOAT) {
@@ -3405,6 +3557,10 @@ const RECIPES = [
   { out: SUGAR, n: 1, need: { [SUGAR_CANE]: 1 } },
   { out: PAPER, n: 3, need: { [SUGAR_CANE]: 3 } },
   { out: BOAT, n: 1, need: { [PLANKS]: 5 } },
+  { out: MINECART, n: 1, need: { [IRON_INGOT]: 5 } },
+  { out: RAIL, n: 16, need: { [IRON_INGOT]: 6, [STICK]: 1 } },
+  { out: POWERED_RAIL, n: 6, need: { [GOLD_INGOT]: 6, [STICK]: 1, [RSDUST]: 1 } },
+  { out: GOLD_INGOT, n: 1, need: { [GOLD_NUGGET]: 9 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
@@ -3982,6 +4138,20 @@ function tryInstantBreak() {
 
 function updatePlayer(dt) {
   const p = player;
+  if (p.ridingCart) {
+    if (keys['ShiftLeft']) {
+      p.ridingCart = null;
+      p.pos.set(p.ridingCart ? p.pos.x : p.pos.x, p.pos.y + 0.4, p.pos.z);
+      p.vel.set(0, 0, 0);
+      p.fallStart = null;
+    } else {
+      p.vel.set(0, 0, 0);
+      p.onGround = false;
+      p.fallStart = null;
+      p.sprint = false;
+      return;
+    }
+  }
   if (p.riding) {
     p.pos.x = p.riding.pos.x;
     p.pos.z = p.riding.pos.z;
@@ -4945,6 +5115,7 @@ function loop() {
     updateTNT(dt);
     updateFalling(dt);
     updateBoats(dt);
+    updateCarts(dt);
     updateRain(dt);
     if (bowCharging && mouse.right) bowCharge = Math.min(1, bowCharge + dt);
     updateHeld();
