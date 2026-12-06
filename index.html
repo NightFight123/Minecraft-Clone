@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230, RED_WOOL = 236, GREEN_WOOL = 237, BLUE_WOOL = 238, YELLOW_WOOL = 239, BLACK_WOOL = 240;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230, RED_WOOL = 236, GREEN_WOOL = 237, BLUE_WOOL = 238, YELLOW_WOOL = 239, BLACK_WOOL = 240, LOOM = 241, WHITE_BANNER = 242, RED_BANNER = 243, BLUE_BANNER = 244, YELLOW_BANNER = 245, BLACK_BANNER = 246;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -468,6 +468,12 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[BLUE_WOOL] = { n: 'Blue Wool', t: [232, 232, 232], hard: 0.4 };
   DEFS[YELLOW_WOOL] = { n: 'Yellow Wool', t: [233, 233, 233], hard: 0.4 };
   DEFS[BLACK_WOOL] = { n: 'Black Wool', t: [234, 234, 234], hard: 0.4 };
+  DEFS[LOOM] = { n: 'Loom', t: [235, 235, 235], hard: 1 };
+  DEFS[WHITE_BANNER] = { n: 'White Banner', t: [236, 236, 236], cross: true, solid: false, hard: 0.8 };
+  DEFS[RED_BANNER] = { n: 'Red Banner', t: [237, 237, 237], cross: true, solid: false, hard: 0.8 };
+  DEFS[BLUE_BANNER] = { n: 'Blue Banner', t: [238, 238, 238], cross: true, solid: false, hard: 0.8 };
+  DEFS[YELLOW_BANNER] = { n: 'Yellow Banner', t: [239, 239, 239], cross: true, solid: false, hard: 0.8 };
+  DEFS[BLACK_BANNER] = { n: 'Black Banner', t: [240, 240, 240], cross: true, solid: false, hard: 0.8 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -498,7 +504,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -510,7 +516,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 30, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 31, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1808,6 +1814,52 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const v = R(x, y, 249) * 10 - 5;
     const tuft = R(Math.floor(x / 2), Math.floor(y / 2), 250) > 0.6 ? 8 : 0;
     return [35 + v + tuft, 35 + v + tuft, 40 + v + tuft];
+  });
+  put(235, (x, y, R) => {
+    const v = R(x, y, 251) * 10 - 5;
+    if (y <= 2 || y >= 13 || x <= 1 || x >= 14) return [130 + v, 95 + v, 55 + v];
+    const thread = y % 3 === 1;
+    return thread ? [200 + v, 190 + v, 170 + v] : [160 + v, 120 + v, 70 + v];
+  });
+  put(236, (x, y, R) => {
+    const v = R(x, y, 252) * 12 - 6;
+    if (x === 2 && y >= 1 && y <= 14) return [110 + v, 80 + v, 45 + v];
+    const cloth = x >= 3 && x <= 13 && y >= 2 && y <= 13 && !(y > 10 && (x < 5 || x > 11));
+    if (!cloth) return [0, 0, 0, 0];
+    const shade = y === 4 || y === 9 ? -20 : 0;
+    return [228 + v + shade, 228 + v + shade, 228 + v + shade];
+  });
+  put(237, (x, y, R) => {
+    const v = R(x, y, 253) * 12 - 6;
+    if (x === 2 && y >= 1 && y <= 14) return [110 + v, 80 + v, 45 + v];
+    const cloth = x >= 3 && x <= 13 && y >= 2 && y <= 13 && !(y > 10 && (x < 5 || x > 11));
+    if (!cloth) return [0, 0, 0, 0];
+    const shade = y === 4 || y === 9 ? -25 : 0;
+    return [185 + v + shade, 40 + v * 0.4, 40 + v * 0.4];
+  });
+  put(238, (x, y, R) => {
+    const v = R(x, y, 254) * 12 - 6;
+    if (x === 2 && y >= 1 && y <= 14) return [110 + v, 80 + v, 45 + v];
+    const cloth = x >= 3 && x <= 13 && y >= 2 && y <= 13 && !(y > 10 && (x < 5 || x > 11));
+    if (!cloth) return [0, 0, 0, 0];
+    const shade = y === 4 || y === 9 ? -25 : 0;
+    return [45 + v * 0.4, 70 + v * 0.6, 180 + v + shade];
+  });
+  put(239, (x, y, R) => {
+    const v = R(x, y, 255) * 12 - 6;
+    if (x === 2 && y >= 1 && y <= 14) return [110 + v, 80 + v, 45 + v];
+    const cloth = x >= 3 && x <= 13 && y >= 2 && y <= 13 && !(y > 10 && (x < 5 || x > 11));
+    if (!cloth) return [0, 0, 0, 0];
+    const shade = y === 4 || y === 9 ? -25 : 0;
+    return [220 + v + shade, 190 + v + shade, 50 + v * 0.4];
+  });
+  put(240, (x, y, R) => {
+    const v = R(x, y, 256) * 8 - 4;
+    if (x === 2 && y >= 1 && y <= 14) return [110 + v, 80 + v, 45 + v];
+    const cloth = x >= 3 && x <= 13 && y >= 2 && y <= 13 && !(y > 10 && (x < 5 || x > 11));
+    if (!cloth) return [0, 0, 0, 0];
+    const shade = y === 4 || y === 9 ? 12 : 0;
+    return [35 + v + shade, 35 + v + shade, 40 + v + shade];
   });
   ctx.putImageData(img, 0, 0);
 })();
@@ -4765,6 +4817,7 @@ function doPlace() {
     return;
   }
   if (hit.id === BELL) { tone(880, 0.5, 'triangle', 0.2); setTimeout(() => tone(660, 0.4, 'triangle', 0.15), 180); beaconToast('The bell rings out!'); return; }
+  if (hit.id === LOOM) { useLoom(hit, id); return; }
   if (hit.id === COMPOSTER) { useComposter(hit, id); return; }
   if (id === BONEMEAL) { useBonemeal(hit); return; }
   if (hit.id === LODESTONE && id === COMPASS) {
@@ -5276,6 +5329,12 @@ const RECIPES = [
   { out: BLUE_WOOL, n: 1, need: { [WOOL]: 1, [BLUE_DYE]: 1 } },
   { out: YELLOW_WOOL, n: 1, need: { [WOOL]: 1, [FLOWER]: 1 } },
   { out: BLACK_WOOL, n: 1, need: { [WOOL]: 1, [BLACK_DYE]: 1 } },
+  { out: LOOM, n: 1, need: { [STRING]: 2, [PLANKS]: 2 } },
+  { out: WHITE_BANNER, n: 1, need: { [WOOL]: 6, [STICK]: 1 } },
+  { out: RED_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [RED_DYE]: 1 } },
+  { out: BLUE_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [BLUE_DYE]: 1 } },
+  { out: YELLOW_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [FLOWER]: 1 } },
+  { out: BLACK_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [BLACK_DYE]: 1 } },
   { out: CONDUIT, n: 1, need: { [PRISMARINE_CRYSTAL]: 1, [PRISMARINE_SHARD]: 8 } },
   { out: COMPOSTER, n: 1, need: { [PLANKS]: 7 } },
   { out: SCAFFOLDING, n: 6, need: { [BAMBOO]: 6, [STRING]: 1 } },
@@ -7010,6 +7069,23 @@ function conduitCheck(dt) {
   }
 }
 const COMPOSTABLES = [SEEDS, WHEAT_ITEM, LEAVES, BIRCH_LEAVES, JUNGLE_LEAVES, TALLGRASS, FLOWER, BAMBOO, MELON_SLICE];
+const LOOM_DYES = new Map([[RED_DYE, RED_BANNER], [BLUE_DYE, BLUE_BANNER], [BLACK_DYE, BLACK_BANNER], [WHITE_DYE, WHITE_BANNER]]);
+function useLoom(hit, heldId) {
+  if (LOOM_DYES.has(heldId)) {
+    if (player.mode === 'survival') {
+      if (invCount(WHITE_BANNER) <= 0) { beaconToast('Need a white banner to dye'); return; }
+      invTake(WHITE_BANNER, 1);
+      invAdd(LOOM_DYES.get(heldId), 1);
+      invTake(heldId, 1);
+      updateHotbar();
+    }
+    burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5), 0xd8d8d8);
+    tone(520, 0.12, 'triangle', 0.08);
+    beaconToast('Loom dyed a banner!');
+    return;
+  }
+  beaconToast('Loom: use a dye on a white banner');
+}
 function useComposter(hit, heldId) {
   const ck = hit.x + ',' + hit.y + ',' + hit.z;
   if (COMPOSTABLES.includes(heldId)) {
