@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230, RED_WOOL = 236, GREEN_WOOL = 237, BLUE_WOOL = 238, YELLOW_WOOL = 239, BLACK_WOOL = 240;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -458,6 +458,16 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[BELL] = { n: 'Bell', t: [224, 224, 224], hard: 1 };
   DEFS[SCUTE] = { n: 'Scute', item: true, t: [222, 222, 222] };
   DEFS[T_SHELL] = { n: 'Turtle Shell', item: true, armor: { slot: 0, points: 2 }, t: [223, 223, 223] };
+  DEFS[RED_DYE] = { n: 'Red Dye', item: true, t: [225, 225, 225] };
+  DEFS[GREEN_DYE] = { n: 'Green Dye', item: true, t: [226, 226, 226] };
+  DEFS[BLUE_DYE] = { n: 'Blue Dye', item: true, t: [227, 227, 227] };
+  DEFS[BLACK_DYE] = { n: 'Black Dye', item: true, t: [228, 228, 228] };
+  DEFS[WHITE_DYE] = { n: 'White Dye', item: true, t: [229, 229, 229] };
+  DEFS[RED_WOOL] = { n: 'Red Wool', t: [230, 230, 230], hard: 0.4 };
+  DEFS[GREEN_WOOL] = { n: 'Green Wool', t: [231, 231, 231], hard: 0.4 };
+  DEFS[BLUE_WOOL] = { n: 'Blue Wool', t: [232, 232, 232], hard: 0.4 };
+  DEFS[YELLOW_WOOL] = { n: 'Yellow Wool', t: [233, 233, 233], hard: 0.4 };
+  DEFS[BLACK_WOOL] = { n: 'Black Wool', t: [234, 234, 234], hard: 0.4 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -500,7 +510,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 29, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 30, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1738,6 +1748,66 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const top = y === 4 && x >= 6 && x <= 9;
     if (top) return [140 + v, 100 + v, 40 + v];
     return [0, 0, 0, 0];
+  });
+  put(225, (x, y, R) => {
+    const v = R(x, y, 231) * 10 - 5;
+    const pile = Math.hypot((x - 7.5) * 0.9, (y - 10.5) * 1.4) < 4.5;
+    if (!pile) return [0, 0, 0, 0];
+    const speck = R(x, y, 232) > 0.5;
+    return speck ? [150 + v, 25 + v, 25 + v] : [205 + v, 45 + v, 45 + v];
+  });
+  put(226, (x, y, R) => {
+    const v = R(x, y, 233) * 10 - 5;
+    const pile = Math.hypot((x - 7.5) * 0.9, (y - 10.5) * 1.4) < 4.5;
+    if (!pile) return [0, 0, 0, 0];
+    const speck = R(x, y, 234) > 0.5;
+    return speck ? [35 + v, 100 + v, 30 + v] : [55 + v, 145 + v, 50 + v];
+  });
+  put(227, (x, y, R) => {
+    const v = R(x, y, 235) * 10 - 5;
+    const pile = Math.hypot((x - 7.5) * 0.9, (y - 10.5) * 1.4) < 4.5;
+    if (!pile) return [0, 0, 0, 0];
+    const speck = R(x, y, 236) > 0.5;
+    return speck ? [30 + v, 50 + v, 140 + v] : [50 + v, 75 + v, 185 + v];
+  });
+  put(228, (x, y, R) => {
+    const v = R(x, y, 237) * 10 - 5;
+    const pile = Math.hypot((x - 7.5) * 0.9, (y - 10.5) * 1.4) < 4.5;
+    if (!pile) return [0, 0, 0, 0];
+    const speck = R(x, y, 238) > 0.5;
+    return speck ? [15 + v, 15 + v, 20 + v] : [32 + v, 32 + v, 38 + v];
+  });
+  put(229, (x, y, R) => {
+    const v = R(x, y, 239) * 10 - 5;
+    const pile = Math.hypot((x - 7.5) * 0.9, (y - 10.5) * 1.4) < 4.5;
+    if (!pile) return [0, 0, 0, 0];
+    const speck = R(x, y, 240) > 0.5;
+    return speck ? [205 + v, 205 + v, 205 + v] : [235 + v, 235 + v, 235 + v];
+  });
+  put(230, (x, y, R) => {
+    const v = R(x, y, 241) * 14 - 7;
+    const tuft = R(Math.floor(x / 2), Math.floor(y / 2), 242) > 0.6 ? 14 : 0;
+    return [180 + v + tuft, 45 + v * 0.4, 45 + v * 0.4];
+  });
+  put(231, (x, y, R) => {
+    const v = R(x, y, 243) * 14 - 7;
+    const tuft = R(Math.floor(x / 2), Math.floor(y / 2), 244) > 0.6 ? 14 : 0;
+    return [60 + v * 0.4, 130 + v + tuft, 55 + v * 0.4];
+  });
+  put(232, (x, y, R) => {
+    const v = R(x, y, 245) * 14 - 7;
+    const tuft = R(Math.floor(x / 2), Math.floor(y / 2), 246) > 0.6 ? 14 : 0;
+    return [55 + v * 0.4, 80 + v * 0.6, 175 + v + tuft];
+  });
+  put(233, (x, y, R) => {
+    const v = R(x, y, 247) * 14 - 7;
+    const tuft = R(Math.floor(x / 2), Math.floor(y / 2), 248) > 0.6 ? 14 : 0;
+    return [220 + v + tuft, 190 + v + tuft, 50 + v * 0.4];
+  });
+  put(234, (x, y, R) => {
+    const v = R(x, y, 249) * 10 - 5;
+    const tuft = R(Math.floor(x / 2), Math.floor(y / 2), 250) > 0.6 ? 8 : 0;
+    return [35 + v + tuft, 35 + v + tuft, 40 + v + tuft];
   });
   ctx.putImageData(img, 0, 0);
 })();
@@ -5196,6 +5266,16 @@ const RECIPES = [
   { out: RESPAWN_ANCHOR, n: 1, need: { [OBSIDIAN]: 6, [GLOWSTONE]: 3 } },
   { out: LODESTONE, n: 1, need: { [STONEBRICK]: 8, [IRON_INGOT]: 1 } },
   { out: COMPASS, n: 1, need: { [IRON_INGOT]: 4, [RSDUST]: 1 } },
+  { out: RED_DYE, n: 2, need: { [FLOWER]: 1 } },
+  { out: GREEN_DYE, n: 1, need: { [CACTUS]: 1 } },
+  { out: BLUE_DYE, n: 2, need: { [LAPIS]: 1 } },
+  { out: BLACK_DYE, n: 2, need: { [COAL]: 1 } },
+  { out: WHITE_DYE, n: 2, need: { [BONEMEAL]: 1 } },
+  { out: RED_WOOL, n: 1, need: { [WOOL]: 1, [RED_DYE]: 1 } },
+  { out: GREEN_WOOL, n: 1, need: { [WOOL]: 1, [GREEN_DYE]: 1 } },
+  { out: BLUE_WOOL, n: 1, need: { [WOOL]: 1, [BLUE_DYE]: 1 } },
+  { out: YELLOW_WOOL, n: 1, need: { [WOOL]: 1, [FLOWER]: 1 } },
+  { out: BLACK_WOOL, n: 1, need: { [WOOL]: 1, [BLACK_DYE]: 1 } },
   { out: CONDUIT, n: 1, need: { [PRISMARINE_CRYSTAL]: 1, [PRISMARINE_SHARD]: 8 } },
   { out: COMPOSTER, n: 1, need: { [PLANKS]: 7 } },
   { out: SCAFFOLDING, n: 6, need: { [BAMBOO]: 6, [STRING]: 1 } },
