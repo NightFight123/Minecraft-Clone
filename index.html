@@ -3049,7 +3049,10 @@ const VPROFS = {
   librarian: { robe: 0xe8e8e8, hat: 0xd4d4d4, trades: [[BOOK, 4, EMERALD, 1], [EMERALD, 4, ENCHANTTBL, 1], [EMERALD, 10, BOOK, 5], [EMERALD, 6, GLASSBOTTLE, 4]] },
   armorer:   { robe: 0x3a3a3a, hat: 0x181818, trades: [[IRON_INGOT, 12, EMERALD, 1], [EMERALD, 5, IRON_HELM, 1], [EMERALD, 9, IRON_CHEST, 1], [EMERALD, 7, IRON_LEGS, 1], [EMERALD, 5, IRON_BOOTS, 1], [DIAMOND_GEM, 4, D_HELM, 1], [DIAMOND_GEM, 6, D_CHEST, 1], [DIAMOND_GEM, 5, D_LEGS, 1], [DIAMOND_GEM, 3, D_BOOTS, 1]] },
   cleric:    { robe: 0x6b3fa0, hat: 0x3d2270, trades: [[GUNPOWDER, 15, EMERALD, 1], [EMERALD, 3, WATER_BOTTLE, 1], [EMERALD, 7, POTION_REGEN, 1], [EMERALD, 5, POTION_FIRE, 1], [EMERALD, 4, EPEARL, 1]] },
-  butcher:   { robe: 0xa8552f, hat: 0xe4ddd3, trades: [[RAW_PORK, 10, EMERALD, 1], [RAW_BEEF, 10, EMERALD, 1], [EMERALD, 6, SADDLE, 1], [EMERALD, 1, COOKED_PORK, 5], [EMERALD, 1, COOKED_BEEF, 5]] }
+  butcher:   { robe: 0xa8552f, hat: 0xe4ddd3, trades: [[RAW_PORK, 10, EMERALD, 1], [RAW_BEEF, 10, EMERALD, 1], [EMERALD, 6, SADDLE, 1], [EMERALD, 1, COOKED_PORK, 5], [EMERALD, 1, COOKED_BEEF, 5]] },
+  fisherman: { robe: 0x3f6b8a, hat: 0x2a4a5f, trades: [[RAW_COD, 8, EMERALD, 1], [EMERALD, 1, COOKED_COD, 5], [EMERALD, 4, FISHING_ROD, 1], [EMERALD, 3, PRISMARINE_SHARD, 2]] },
+  toolsmith: { robe: 0x5a5a4a, hat: 0x3a3a2a, trades: [[IRON_INGOT, 10, EMERALD, 1], [COAL, 15, EMERALD, 1], [EMERALD, 5, I_PICK, 1], [EMERALD, 8, I_SWORD, 1], [DIAMOND_GEM, 6, D_PICK, 1], [DIAMOND_GEM, 6, D_SWORD, 1]] },
+  wanderer:  { robe: 0x3a5fc0, hat: 0xd8b23a, trades: [[EMERALD, 3, KELP, 4], [EMERALD, 2, SEA_PICKLE, 2], [EMERALD, 5, ICE, 2], [EMERALD, 8, SLIMEBALL, 2], [EMERALD, 6, GLOWSTONE, 1], [EMERALD, 4, BAMBOO, 3], [EMERALD, 9, SPONGE, 1]] }
 };
 function makeVillager(prof) {
   const p = VPROFS[prof] || { robe: 0x7a5b3a };
@@ -3385,7 +3388,7 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'cat' ? makeCat() : type === 'ocelot' ? makeOcelot() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'snowgolem' ? makeSnowGolem() : type === 'stray' ? makeStray() : type === 'witch' ? makeWitch() : type === 'bee' ? makeBee() : type === 'bat' ? makeBat() : type === 'panda' ? makePanda() : type === 'parrot' ? makeParrot() : type === 'turtle' ? makeTurtle() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'wanderer' ? makeVillager('wanderer') : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'cat' ? makeCat() : type === 'ocelot' ? makeOcelot() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'snowgolem' ? makeSnowGolem() : type === 'stray' ? makeStray() : type === 'witch' ? makeWitch() : type === 'bee' ? makeBee() : type === 'bat' ? makeBat() : type === 'panda' ? makePanda() : type === 'parrot' ? makeParrot() : type === 'turtle' ? makeTurtle() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
   mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'cat' ? 10 : type === 'ocelot' ? 10 : type === 'stray' ? 20 : type === 'witch' ? 26 : type === 'bee' ? 10 : type === 'bat' ? 6 : type === 'panda' ? 20 : type === 'parrot' ? 6 : type === 'turtle' ? 10 : type === 'pillager' ? 24 : type === 'snowgolem' ? 4 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false, captain: type === 'pillager' ? pillagerCaptain : false });
@@ -3394,7 +3397,8 @@ function spawnMob(type, x, y, z) {
 let villagerProf = null;
 let pillagerCaptain = false;
 function spawnVillager(x, y, z, prof) {
-  villagerProf = prof || Object.keys(VPROFS)[(Math.random() * 5) | 0];
+  const profKeys = Object.keys(VPROFS);
+  villagerProf = prof || profKeys[(Math.random() * profKeys.length) | 0];
   return spawnMob('villager', x, y, z);
 }
 function angerBees(x, y, z) {
@@ -3996,6 +4000,7 @@ function updateMob(m, dt, isNight) {
   if (m.type === 'blaze') { m.vel.y = Math.sin((m.walkT || 0) * 0.7) * 0.9; m.model.legs.forEach((r, i) => r.rotation.y = (m.walkT || 0) * 0.05 + i); }
   if (m.type === 'bat') { m.vel.y = Math.sin((m.walkT || 0) * 6) * 0.7 + 0.12; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 16 + i * Math.PI) * 0.9); if (Math.random() < 0.03) m.yaw += (Math.random() - 0.5) * 2.4; }
   if (m.type === 'parrot') { if (m.tamed && distP > 3) { m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z); m.vel.y = Math.max(0.02, Math.min(0.5, (player.pos.y + 1.5 - m.pos.y) * 0.25)); } else m.vel.y = Math.sin((m.walkT || 0) * 4) * 0.5 + 0.08; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 14 + i * Math.PI) * 0.8); if (Math.random() < 0.02 && !(m.tamed && distP > 3)) m.yaw += (Math.random() - 0.5) * 2; }
+  if (m.type === 'wanderer') { m.despawnT = (m.despawnT || 240) - dt; if (m.despawnT <= 0) { burst(m.pos, 0x8888ff); removeMob(m); return; } }
   if (m.type === 'turtle' && !m.baby && Math.random() < 0.0005) {
     const bx = Math.floor(m.pos.x), by = Math.floor(m.pos.y), bz = Math.floor(m.pos.z);
     if (getBlock(bx, by - 1, bz) === SAND && getBlock(bx, by, bz) === AIR) { setBlock(bx, by, bz, TURTLE_EGG); tone(500, 0.1, 'sine', 0.08); }
@@ -4120,7 +4125,7 @@ function mobSpawning(dt, isNight) {
   else if (isNight && biomeAt(x, z) === 'snow' && roll < 0.3) type = 'stray';
   else if (isNight && biomeAt(x, z) === 'swamp' && roll < 0.25) type = roll < 0.12 ? 'witch' : 'slime';
   else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? 'zombie' : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
-  else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.94 ? 'irongolem' : biomeAt(x, z) === 'jungle' && roll < 0.962 ? 'panda' : biomeAt(x, z) === 'jungle' && roll < 0.97 ? 'parrot' : (biomeAt(x, z) === 'forest' || biomeAt(x, z) === 'jungle') && roll < 0.97 ? 'ocelot' : villageChunkAt(x >> 4, z >> 4) && roll < 0.97 ? 'cat' : null;
+  else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.925 ? 'irongolem' : roll < 0.94 ? 'wanderer' : biomeAt(x, z) === 'jungle' && roll < 0.962 ? 'panda' : biomeAt(x, z) === 'jungle' && roll < 0.97 ? 'parrot' : (biomeAt(x, z) === 'forest' || biomeAt(x, z) === 'jungle') && roll < 0.97 ? 'ocelot' : villageChunkAt(x >> 4, z >> 4) && roll < 0.97 ? 'cat' : null;
   if (!type) return;
   if (type === 'villager') { spawnVillager(x + 0.5, y, z + 0.5); return; }
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -4847,7 +4852,7 @@ function doPlace() {
     }
     return;
   }
-  if (mobHit && mobHit.type === 'villager' && !mobHit.baby) {
+  if (mobHit && (mobHit.type === 'villager' || mobHit.type === 'wanderer') && !mobHit.baby) {
     openTrade(mobHit);
     return;
   }
@@ -6163,7 +6168,7 @@ function renderTrades(m) {
   const prof = m && m.profession && VPROFS[m.profession] ? m.profession : 'farmer';
   const list = VPROFS[prof].trades;
   const h2 = document.querySelector('#tradescreen h2');
-  if (h2) h2.textContent = 'Villager \u00b7 ' + prof.charAt(0).toUpperCase() + prof.slice(1);
+  if (h2) h2.textContent = (m && m.type === 'wanderer' ? 'Wandering Trader' : 'Villager \u00b7 ' + prof.charAt(0).toUpperCase() + prof.slice(1));
   for (const t of list) {
     const row = document.createElement('div');
     row.className = 'traderow';
