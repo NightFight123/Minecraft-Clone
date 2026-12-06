@@ -3480,6 +3480,21 @@ const BARTER = [
   { id: OBSIDIAN, n: 1, w: 8 }, { id: GLOWSTONE, n: 1, w: 8 }, { id: STRING, n: 6, w: 8 }
 ];
 const BARTER_W = BARTER.reduce((a, b) => a + b.w, 0);
+function endermanTeleport(m) {
+  const tx = m.pos.x + (Math.random() * 16 - 8), tz = m.pos.z + (Math.random() * 16 - 8);
+  m.pos.set(tx, heightAt(Math.floor(tx), Math.floor(tz)) + 1, tz);
+  burst(m.pos, 0x7b2fbe);
+  tone(1200, 0.15, 'sine', 0.08);
+}
+function endermanHurt(m, dt, inWater) {
+  if (m.type !== 'enderman') return false;
+  const wet = inWater || (weather !== 'clear' && dimension === 'overworld');
+  if (!wet) return false;
+  m.hp -= dt * 2;
+  if (Math.random() < dt * 0.5) endermanTeleport(m);
+  if (m.hp <= 0) { burst(m.pos, 0x7b2fbe); mobDrop(m); removeMob(m); return true; }
+  return false;
+}
 function updateMob(m, dt, isNight) {
   m.timer -= dt;
   const distP = m.pos.distanceTo(player.pos);
@@ -3537,6 +3552,7 @@ function updateMob(m, dt, isNight) {
     if (m.regrowT <= 0) { m.sheared = false; m.model.woolMats.forEach(mm => mm.color.setHex(0xeeeae2)); }
   }
   const inWater = getBlock(Math.floor(m.pos.x), Math.floor(m.pos.y + 0.1), Math.floor(m.pos.z)) === WATER;
+  if (endermanHurt(m, dt, inWater)) return;
   if (m.type === 'cod') {
     if (inWater) {
       m.vel.y = 0;
@@ -7300,6 +7316,12 @@ function updateArrows(dt) {
         const m = mobs[mi];
         const dx = a.pos.x - m.pos.x, dy = a.pos.y - (m.pos.y + mobHeight(m.type) * 0.5), dz = a.pos.z - m.pos.z;
         if (dx * dx + dy * dy + dz * dz < 0.7) {
+          if (m.type === 'enderman') {
+            endermanTeleport(m);
+            if ((a.pierce || 0) > 0) { a.pierce--; continue; }
+            hit = true;
+            break;
+          }
           m.hp -= a.dmg; m.hurtT = 0.25; m.angry = true;
           if (a.flame) m.burnT = Math.max(m.burnT || 0, 5);
           if ((a.punch || 0) > 0) { const kn = 2.2 * a.punch; const al = Math.hypot(a.vel.x, a.vel.z) || 1; m.vel.x += (a.vel.x / al) * kn; m.vel.z += (a.vel.z / al) * kn; m.vel.y = Math.max(m.vel.y, 4); }
