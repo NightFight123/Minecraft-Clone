@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -484,6 +484,14 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[COPPER_BLOCK] = { n: 'Block of Copper', t: [248, 248, 248], hard: 2 };
   DEFS[RAW_COPPER] = { n: 'Raw Copper', item: true, t: [249, 249, 249] };
   DEFS[COPPER_INGOT] = { n: 'Copper Ingot', item: true, t: [250, 250, 250] };
+  DEFS[POTION_NVIS] = { n: 'Potion of Night Vision', item: true, potion: 'nvis', t: [251, 251, 251] };
+  DEFS[POTION_WBREATH] = { n: 'Potion of Water Breathing', item: true, potion: 'wbreath', t: [252, 252, 252] };
+  DEFS[POTION_SFALL] = { n: 'Potion of Slow Falling', item: true, potion: 'sfall', t: [253, 253, 253] };
+  DEFS[POTION_LEAP] = { n: 'Potion of Leaping', item: true, potion: 'leap', t: [254, 254, 254] };
+  DEFS[SPLASH_NVIS] = { n: 'Splash Potion of Night Vision', item: true, splash: 'nvis', t: [255, 255, 255] };
+  DEFS[SPLASH_WBREATH] = { n: 'Splash Potion of Water Breathing', item: true, splash: 'wbreath', t: [256, 256, 256] };
+  DEFS[SPLASH_SFALL] = { n: 'Splash Potion of Slow Falling', item: true, splash: 'sfall', t: [257, 257, 257] };
+  DEFS[SPLASH_LEAP] = { n: 'Splash Potion of Leaping', item: true, splash: 'leap', t: [258, 258, 258] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -526,7 +534,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 32, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 33, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1936,6 +1944,25 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const shine = (x + y) % 5 === 0 ? 18 : 0;
     return [205 + v + shine, 130 + v * 0.7 + shine * 0.7, 75 + v * 0.4 + shine * 0.4];
   });
+  const potionTile = (tile, sx, sy, sb, splash) => {
+    put(tile, (x, y, R) => {
+      const v = R(x, y, tile * 3) * 10 - 5;
+      const bottle = (x >= 5 && x <= 10 && y >= 4 && y <= 13) || (x >= 6 && x <= 9 && y >= 2 && y <= 4) || (y >= 12 && x >= 4 && x <= 11);
+      if (!bottle) return [0, 0, 0, 0];
+      if (splash && y === 5) return [sx - 30, sy - 30, sb - 30];
+      const fluid = y >= 7 && x >= 6 && x <= 9;
+      const shine = (x === 6 && y >= 5 && y <= 9) ? 22 : 0;
+      return fluid ? [sx + v + shine, sy + v + shine, sb + v + shine] : [190 + v + shine, 195 + v + shine, 205 + v + shine];
+    });
+  };
+  potionTile(251, 60, 60, 140, false);
+  potionTile(252, 40, 110, 190, false);
+  potionTile(253, 150, 150, 165, false);
+  potionTile(254, 110, 200, 70, false);
+  potionTile(255, 60, 60, 140, true);
+  potionTile(256, 40, 110, 190, true);
+  potionTile(257, 150, 150, 165, true);
+  potionTile(258, 110, 200, 70, true);
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -2408,7 +2435,8 @@ function buildChunkMesh(c) {
     if (px < 0 || px >= PW || pz < 0 || pz >= PW || py < 0 || py >= PH) return 0;
     return light[(py * PW + pz) * PW + px] / 15;
   };
-  const lightF = (lx, y, lz) => 0.22 + 0.78 * lightAt(lx, y, lz);
+  const nvf = eff('nvis') > 0 ? 0.8 : 0.22;
+  const lightF = (lx, y, lz) => nvf + (1 - nvf) * lightAt(lx, y, lz);
   for (let y = 0; y < CH; y++) for (let lz = 0; lz < CS; lz++) for (let lx = 0; lx < CS; lx++) {
     const id = base[(y * CS + lz) * CS + lx];
     if (id === AIR) continue;
@@ -4213,6 +4241,7 @@ function playerMove(dx, dy, dz) {
       if (player.fallStart !== null && player.mode === 'survival') {
         const fall = player.fallStart - p.y;
         let fdmg = fall - 3;
+        if (eff('sfall') > 0) fdmg = 0;
         const ff = enchLvl(player.armor[3], 'Feather Falling');
         if (ff > 0) fdmg *= Math.max(0, 1 - 0.25 * ff);
         if (fdmg >= 1) damagePlayer(Math.floor(fdmg), null);
@@ -5266,7 +5295,7 @@ function throwSplash() {
 }
 function splashImpact(name, p) {
   const R = 4.5;
-  const effDur = { speed: 68, strength: 68, regen: 34, fire: 135 }[name];
+  const effDur = { speed: 68, strength: 68, regen: 34, fire: 135, nvis: 135, wbreath: 135, sfall: 68, leap: 68 }[name];
   if (player.pos.distanceTo(p) < R + 1) addEffect(name, effDur);
   for (const m of mobs) if (m.pos.distanceTo(p) < R + 1) m.angry = m.type === 'zombie' || m.type === 'spider' || m.type === 'piglin' ? true : m.angry;
   burst(p, 0xaaddff);
@@ -5351,7 +5380,7 @@ function eat() {
       invAdd(GLASSBOTTLE, 1);
       updateHotbar();
     }
-    const dur = { speed: 90, strength: 90, regen: 45, fire: 180 }[def.potion];
+    const dur = { speed: 90, strength: 90, regen: 45, fire: 180, nvis: 180, wbreath: 180, sfall: 90, leap: 90 }[def.potion];
     addEffect(def.potion, dur);
     tone(400, 0.15, 'sine', 0.1);
     setTimeout(() => tone(300, 0.22, 'sine', 0.1), 130);
@@ -5487,6 +5516,10 @@ const RECIPES = [
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_REGEN, n: 1, need: { [POTION_REGEN]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_FIRE, n: 1, need: { [POTION_FIRE]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_NVIS, n: 1, need: { [POTION_NVIS]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_WBREATH, n: 1, need: { [POTION_WBREATH]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_SFALL, n: 1, need: { [POTION_SFALL]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_LEAP, n: 1, need: { [POTION_LEAP]: 1, [GUNPOWDER]: 1 } },
   { out: FISHING_ROD, n: 1, need: { [STICK]: 3, [STRING]: 2 } },
 ];
 const SMELT = [
@@ -6099,6 +6132,10 @@ const BREW = [
   { ing: BLAZEPOWDER, out: POTION_STRENGTH },
   { ing: APPLE, out: POTION_REGEN },
   { ing: MAGMA_CREAM, out: POTION_FIRE },
+  { ing: GLOWSTONE, out: POTION_NVIS },
+  { ing: PRISMARINE_SHARD, out: POTION_WBREATH },
+  { ing: SLIMEBALL, out: POTION_SFALL },
+  { ing: HONEYBOTTLE, out: POTION_LEAP },
 ];
 function openBrew() {
   document.exitPointerLock();
@@ -6371,7 +6408,7 @@ function updatePlayer(dt) {
   $('waterfx').style.display = eyeBlock === WATER ? 'block' : eyeBlock === LAVA ? 'block' : 'none';
   if (p.mode === 'survival') {
     conduitCheck(dt);
-    if (eyeBlock === WATER && !conduitNear && player.armor[0] !== T_SHELL) {
+    if (eyeBlock === WATER && !conduitNear && player.armor[0] !== T_SHELL && eff('wbreath') <= 0) {
       p.air = (p.air === undefined ? 15 : p.air) - dt;
       if (p.air < 0) { p.drownT = (p.drownT || 0) + dt; if (p.drownT > 1) { p.drownT = 0; damagePlayer(2, null); } }
     } else p.air = Math.min(15, (p.air === undefined ? 15 : p.air) + dt * 8);
@@ -6432,7 +6469,8 @@ function updatePlayer(dt) {
     p.fallStart = null;
   } else {
     p.vel.y -= GRAVITY * dt;
-    if (keys['Space'] && p.onGround) { p.vel.y = eff('jump') > 0 ? JUMP_V * 1.4 : JUMP_V; p.onGround = false; addExhaustion(p.sprint ? 0.2 : 0.05); }
+    if (eff('sfall') > 0) p.vel.y = Math.max(p.vel.y, -2.5);
+    if (keys['Space'] && p.onGround) { p.vel.y = eff('leap') > 0 ? JUMP_V * 1.6 : eff('jump') > 0 ? JUMP_V * 1.4 : JUMP_V; p.onGround = false; addExhaustion(p.sprint ? 0.2 : 0.05); }
   }
   if (!p.fly && p.vel.y < 0 && p.fallStart === null && !p.inWater && !p.inLava) p.fallStart = p.pos.y;
 
