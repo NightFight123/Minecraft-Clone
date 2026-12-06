@@ -221,7 +221,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -417,6 +417,9 @@ DEFS[SNOWBALL] = { n: 'Snowball', item: true, t: [179, 179, 179] };
 DEFS[CROSSBOW] = { n: 'Crossbow', item: true, t: [180, 180, 180] };
 DEFS[BEEHIVE] = { n: 'Beehive', t: [182, 182, 182], hard: 0.8 };
 DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183] };
+DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
+DEFS[SMOKER] = { n: 'Smoker', t: [185, 185, 185], hard: 3.5 };
+DEFS[BARREL] = { n: 'Barrel', t: [186, 186, 186], hard: 2.5 };
 DEFS[TRIDENT] = { n: 'Trident', item: true, t: [181, 181, 181] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
@@ -441,7 +444,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -453,7 +456,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 23, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 24, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1381,6 +1384,35 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (!stock && !limbL && !limbR && !grip) return [0, 0, 0, 0];
     if (stock || grip) return [120 + v, 85 + v, 45 + v];
     return [175 + v, 165 + v, 150 + v];
+  });
+  put(184, (x, y, R) => {
+    const v = R(x, y, 184) * 12 - 6;
+    const base = x >= 2 && x <= 13 && y >= 2 && y <= 6;
+    const post = x >= 6 && x <= 9 && y >= 6 && y <= 9;
+    const top = x >= 3 && x <= 12 && y >= 9 && y <= 12;
+    if (!base && !post && !top) return [0, 0, 0, 0];
+    if (post) return [120 + v, 85 + v, 50 + v];
+    return [165 + v, 125 + v, 70 + v];
+  });
+  put(185, (x, y, R) => {
+    const v = R(x, y, 185) * 14 - 7;
+    const body = x >= 1 && x <= 14 && y >= 1 && y <= 14;
+    const slot = x >= 4 && x <= 11 && y >= 4 && y <= 8;
+    const rim = (x <= 1 || x >= 14 || y <= 1 || y >= 14) && body;
+    if (!body) return [0, 0, 0, 0];
+    if (slot) return [60 + v, 30 + v, 20 + v];
+    if (rim) return [95 + v, 95 + v, 100 + v];
+    return [130 + v, 70 + v, 45 + v];
+  });
+  put(186, (x, y, R) => {
+    const v = R(x, y, 186) * 12 - 6;
+    const body = x >= 1 && x <= 14 && y >= 1 && y <= 14;
+    const hoop = (y === 4 || y === 11) && body;
+    const lid = y >= 12 && body;
+    if (!body) return [0, 0, 0, 0];
+    if (lid) return [140 + v, 105 + v, 60 + v];
+    if (hoop) return [90 + v, 70 + v, 40 + v];
+    return [160 + v, 125 + v, 75 + v];
   });
   put(182, (x, y, R) => {
     const v = R(x, y, 182) * 12 - 6;
@@ -2702,6 +2734,29 @@ function spawnVillager(x, y, z, prof) {
 function angerBees(x, y, z) {
   const p = new THREE.Vector3(x, y, z);
   for (const b of mobs) if (b.type === 'bee' && b.pos.distanceTo(p) < 16) { b.angry = true; b.tgt = null; }
+}
+function assignJobNear(x, y, z, id) {
+  const map = {};
+  map[LECTERN] = 'librarian';
+  map[SMOKER] = 'butcher';
+  map[BREWSTAND] = 'cleric';
+  map[FURNACE] = 'armorer';
+  map[CRAFT] = 'farmer';
+  const prof = map[id];
+  if (!prof) return;
+  let best = null, bd = 9;
+  for (const m of mobs) {
+    if (m.type !== 'villager' || m.baby || m.profession === prof) continue;
+    const d = m.pos.distanceTo(new THREE.Vector3(x, y, z));
+    if (d < bd) { bd = d; best = m; }
+  }
+  if (best) {
+    best.profession = prof;
+    burst(new THREE.Vector3(best.pos.x, best.pos.y + 1.5, best.pos.z), 0xffe08a);
+    beaconToast('Villager hired as ' + prof + '!');
+    tone(650, 0.15, 'sine', 0.1);
+    setTimeout(() => tone(800, 0.12, 'sine', 0.09), 120);
+  }
 }
 function mobHeight(t) {
   return t === 'horse' ? 1.6 : t === 'pillager' ? 1.9 : t === 'snowgolem' ? 1.95 : t === 'stray' ? 2.0 : t === 'witch' ? 2.0 : t === 'bee' ? 0.7 : t === 'cat' ? 0.8 : t === 'ocelot' ? 0.75 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
@@ -4155,6 +4210,9 @@ function doPlace() {
   if (hit.id === CRAFT) { openMenu('craft'); return; }
   if (hit.id === BED) { useBed(hit); return; }
   if (hit.id === CHEST) { openChest(hit.x, hit.y, hit.z); return; }
+  if (hit.id === SMOKER) { openMenu('smelt'); return; }
+  if (hit.id === BARREL) { openChest(hit.x, hit.y, hit.z); return; }
+  if (hit.id === LECTERN) { beaconToast('Place near an unemployed villager to hire a librarian'); return; }
   if (hit.id === BEEHIVE && id === GLASSBOTTLE) {
     const hk = hit.x + ',' + hit.y + ',' + hit.z;
     if ((hives.get(hk) || 0) >= 3) {
@@ -4319,6 +4377,7 @@ function doPlace() {
   setBlock(px, py, pz, id);
   tone(320, 0.06, 'square', 0.1);
   if (id === PUMPKIN) checkGolemBuild(px, py, pz);
+  assignJobNear(px, py, pz, id);
 }
 function checkGolemBuild(x, y, z) {
   const iron = getBlock(x, y - 1, z) === IRONBLOCK && getBlock(x, y - 2, z) === IRONBLOCK
@@ -4622,6 +4681,9 @@ const RECIPES = [
   { out: SNOWB, n: 1, need: { [SNOWBALL]: 4 } },
   { out: CROSSBOW, n: 1, need: { [STICK]: 3, [STRING]: 2, [IRON_INGOT]: 1 } },
   { out: BEEHIVE, n: 1, need: { [PLANKS]: 6 } },
+  { out: LECTERN, n: 1, need: { [PLANKS]: 4, [BOOK]: 1 } },
+  { out: SMOKER, n: 1, need: { [LOG]: 4, [IRON_INGOT]: 1 } },
+  { out: BARREL, n: 1, need: { [PLANKS]: 7 } },
   { out: SNOWBALL, n: 4, need: { [SNOWB]: 1 } },
   { out: W_PICK, n: 1, need: { [PLANKS]: 3, [STICK]: 2 } },
   { out: S_PICK, n: 1, need: { [COBBLE]: 3, [STICK]: 2 } },
