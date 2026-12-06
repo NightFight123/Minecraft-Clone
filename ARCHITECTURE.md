@@ -678,3 +678,50 @@ Blocks added
  SOULSAND: nether floor patches, movement multiplier 0.4 for entities standing on it
  SKULL_BLOCK: placeable; placement runs the wither-pattern check
  WITHER_SKELETON: nether-fortress mob, drops coal + 33% wither skull
+
+Potions, effects & brewing
+ GLASSBOTTLE: right-click aimed at water within reach fills to WATER_BOTTLE (camera-ray block scan)
+ BREW list (direct brewing, a deliberate simplification of the 3-step awkward/potion base tree):
+   sugar -> POTION_SPEED | blaze powder -> POTION_STRENGTH | apple -> POTION_REGEN
+   magma cream -> POTION_FIRE
+ brew cost: 1 blaze powder fuel per operation; drink consumes potion, returns GLASSBOTTLE
+ effect durations (seconds): speed 90, strength 90, regen 45, fire 180
+ addEffect(name, t) stacks onto player.effects {name: remaining}; tickEffects(dt) decrements each
+   frame; regen heals 1 HP per 2.5 s; fire>0 gates lava damage; speed multiplies move speed 1.2;
+   strength adds +3 melee damage inside meleeDamage()
+ effects + durations render as live mm:ss icons in the HUD stats row
+
+Enchanting
+ storage: `enchants[itemId] = {type, lvl}` — per item id, not per instance (all copies share the
+   enchant; documented simplification of Java's per-stack NBT)
+ auto-type by item: sword -> Sharpness, pickaxe -> Efficiency, bow -> Power, armor -> Protection
+ table power: count BOOKSHELF blocks with |dx|<=2, |dz|<=2, dy in 0..1, capped at 15 (Java rule)
+ options: {lvls 5, lapis 1, needs 0 shelves} | {lvls 10, lapis 2, needs 7} | {lvls 15, lapis 3,
+   needs 14}; the UI only enables options whose shelf requirement is met
+ effects:
+   Sharpness: meleeDamage() += lvl (flat, matching Java's simplified pre-1.9 bonus)
+   Efficiency: mineTime denominator becomes tool.mult * (1 + 0.3 * lvl)
+   Power: arrow damage *(1 + 0.25 * lvl)
+   Protection: damageAfterArmor() subtracts lvl per equipped armor piece
+ enchanted hotbar slots render a gold ✦ badge; selected-slot label reads "Iron Sword Sharpness III"
+
+Slimes
+ sizes 0..2 with radii [0.45, 0.75, 1.1] and hp [4, 8, 16]; hostiles that hop toward the player
+   (hop timer, jump velocity 0.8x zombie jump) with squash-stretch scaling on landing
+ split rule: on death, if slimeSize > 0 spawn 2 children of slimeSize-1 at the parent position
+   (offset +0.3/-0.3 XZ) — Java's 2-4 roll collapsed to a deterministic 2 for testability
+ drops: size 0 -> 1-2 slimeballs; sizes 1-2 -> 40% slimeball
+ night spawn table entry at 6% weight (roll < 0.06)
+
+Village generation upgrade
+ terrain flattening pass over the village footprint before placement; second 5x5 two-story house
+   variant via house(x, z, w, d, tall); one bookshelf per house interior; gravel path strips
+   connecting well, farm and houses; well + wheat farm retained from the earlier layout
+
+Worldgen additions
+ LAPIS_ORE: overworld, y < 24, hash band r in (0.0265, 0.0285), drops 2-4 LAPIS + XP
+ Wart gardens: on fortress corridor center lines, gated by ihash(wx>>3, 4245, cell) < 0.5;
+   soul sand at floor+1 with WART2/WART1 stalks above (two of three columns planted)
+ SOULSAND: extended into netherrack ore-patch bands (r > 0.985 && r <= 0.99)
+ WART0-2 crop blocks: right-click NETHERWART onto SOULSAND plants WART0; breaking stage 2 drops
+   2-3 NETHERWART, stages 0-1 drop 1

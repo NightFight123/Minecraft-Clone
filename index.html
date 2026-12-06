@@ -56,9 +56,10 @@
   .recipe button { font-size:13px; padding:5px 14px; margin:0; }
   .recipe button:disabled { opacity:.4; cursor:default; }
   .row { display:flex; gap:10px; align-items:center; justify-content:center; }
-  #tradegrid { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
+  #tradegrid, #brewgrid, #enchgrid { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
   .traderow { display:flex; align-items:center; gap:10px; background:#2a2a2a; border:1px solid #555; padding:5px 10px; cursor:pointer; color:#eee; font-size:13px; }
   .traderow:hover { background:#3a4a3a; }
+  #effects { margin-left:10px; color:#aaf; font-size:12px; }
   #deathscreen { background:rgba(120,10,10,.55); }
   .seedrow { margin:12px 0 18px; }
 </style>
@@ -69,7 +70,7 @@
 <div id="waterfx"></div>
 <div id="vignette"></div>
 <div id="breakbar"><div id="breakfill"></div></div>
-<div id="stats" class="hidden"><span id="hearts"></span><span id="armor"></span><span id="air"></span><span id="hunger"></span><span id="xp"></span></div>
+<div id="stats" class="hidden"><span id="hearts"></span><span id="armor"></span><span id="air"></span><span id="hunger"></span><span id="xp"></span><span id="effects"></span></div>
 <div id="bossbar" class="hidden"><div id="bossfill"></div></div>
 <div id="flash"></div>
 <div id="hotbar" class="hidden"></div>
@@ -138,6 +139,25 @@
   </div>
 </div>
 
+<div id="brewscreen" class="overlay hidden">
+  <div class="panel" style="width:560px">
+    <h2>Brewing Stand</h2>
+    <div style="color:#999;font-size:13px">Water bottle + ingredient + 1 blaze powder (fuel)</div>
+    <div id="brewgrid"></div>
+    <button id="btn-closebrew" style="margin-top:12px">Close (E)</button>
+  </div>
+</div>
+
+<div id="enchscreen" class="overlay hidden">
+  <div class="panel" style="width:560px">
+    <h2>Enchanting Table</h2>
+    <div id="enchheld" style="color:#ccc;font-size:14px"></div>
+    <div style="color:#999;font-size:13px" id="enchshelves"></div>
+    <div id="enchgrid"></div>
+    <button id="btn-closeench" style="margin-top:12px">Close (E)</button>
+  </div>
+</div>
+
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -188,7 +208,8 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   DOOR_LOW = 48, DOOR_HIGH = 49, NETHERRACK = 50, QUARTZ_ORE = 51, PORTAL = 52,
   CHEST = 53, LADDER = 54, RSORE = 55, RSRPT = 56, RSRPT_ON = 57,
   ENDSTONE = 58, ENDPFRAME = 59, ENDPFRAME_EYE = 60, ENDPORTAL = 61,
-  NETHERBRICK = 62, SOULSAND = 63, EMERALD_ORE = 64, SKULL_BLOCK = 65;
+  NETHERBRICK = 62, SOULSAND = 63, EMERALD_ORE = 64, SKULL_BLOCK = 65,
+  BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -198,7 +219,10 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   BOW = 140, ARROW = 141, STRING = 142, FLINT = 143, FLINT_STEEL = 144, QUARTZ = 145, RSDUST = 146,
   EPEARL = 147, BLAZEROD = 148, BLAZEPOWDER = 149, EYE = 150,
   RAW_BEEF = 151, RAW_PORK = 152, RAW_CHICK = 153, GAPPLE = 154, COOKED_PORK = 155, COOKED_CHICK = 156,
-  EMERALD = 157, SHEARS = 158, WSKULL = 159, NETHER_STAR = 160;
+  EMERALD = 157, SHEARS = 158, WSKULL = 159, NETHER_STAR = 160,
+  GLASSBOTTLE = 161, WATER_BOTTLE = 162, POTION_SPEED = 163, POTION_STRENGTH = 164,
+  POTION_REGEN = 165, POTION_FIRE = 166, SUGAR = 167, MAGMA_CREAM = 168, SLIMEBALL = 169,
+  LAPIS = 170, BOOK = 171, NETHERWART = 172;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -266,6 +290,12 @@ const DEFS = [null,
   { n: 'Soul Sand', t: [115, 115, 115], hard: 0.5 },
   { n: 'Emerald Ore', t: [118, 118, 118], hard: 2 },
   { n: 'Wither Skull', t: [116, 116, 116], hard: 0.5 },
+  { n: 'Brewing Stand', t: [119, 119, 119], hard: 0.8 },
+  { n: 'Enchanting Table', t: [120, 121, 29], hard: 5 },
+  { n: 'Nether Wart', t: [122, 122, 122], cross: true, solid: false, hard: 0.05 },
+  { n: 'Nether Wart', t: [123, 123, 123], cross: true, solid: false, hard: 0.05 },
+  { n: 'Nether Wart', t: [124, 124, 124], cross: true, solid: false, hard: 0.05 },
+  { n: 'Lapis Ore', t: [135, 135, 135], hard: 2 },
 ];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
 DEFS[STICK] = { n: 'Stick', item: true, t: [47, 47, 47] };
@@ -313,6 +343,18 @@ DEFS[EMERALD] = { n: 'Emerald', item: true, t: [112, 112, 112] };
 DEFS[SHEARS] = { n: 'Shears', item: true, t: [113, 113, 113] };
 DEFS[WSKULL] = { n: 'Wither Skeleton Skull', item: true, t: [116, 116, 116] };
 DEFS[NETHER_STAR] = { n: 'Nether Star', item: true, t: [117, 117, 117] };
+DEFS[GLASSBOTTLE] = { n: 'Glass Bottle', item: true, t: [125, 125, 125] };
+DEFS[WATER_BOTTLE] = { n: 'Water Bottle', item: true, t: [126, 126, 126] };
+DEFS[POTION_SPEED] = { n: 'Potion of Speed', item: true, potion: 'speed', t: [127, 127, 127] };
+DEFS[POTION_STRENGTH] = { n: 'Potion of Strength', item: true, potion: 'strength', t: [128, 128, 128] };
+DEFS[POTION_REGEN] = { n: 'Potion of Regeneration', item: true, potion: 'regen', t: [129, 129, 129] };
+DEFS[POTION_FIRE] = { n: 'Potion of Fire Resistance', item: true, potion: 'fire', t: [130, 130, 130] };
+DEFS[SUGAR] = { n: 'Sugar', item: true, t: [131, 131, 131] };
+DEFS[MAGMA_CREAM] = { n: 'Magma Cream', item: true, t: [132, 132, 132] };
+DEFS[SLIMEBALL] = { n: 'Slimeball', item: true, t: [133, 133, 133] };
+DEFS[LAPIS] = { n: 'Lapis Lazuli', item: true, t: [134, 134, 134] };
+DEFS[BOOK] = { n: 'Book', item: true, t: [136, 136, 136] };
+DEFS[NETHERWART] = { n: 'Nether Wart', item: true, plantable: true, t: [137, 137, 137] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -334,14 +376,15 @@ const BLOCK_CLASS = {
   [NETHERRACK]: 'pick', [QUARTZ_ORE]: 'pick', [RSORE]: 'pick', [RSLAMP]: 'pick', [RSLAMP_ON]: 'pick',
   [ENDSTONE]: 'pick', [RSRPT]: 'pick', [RSRPT_ON]: 'pick',
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
+  [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
 };
 const REQ_LVL = {
   [STONE]: 1, [COBBLE]: 1, [COAL]: 1, [SANDSTONE]: 1, [STONEBRICK]: 1, [MOSSCOBBLE]: 1, [BRICK]: 1, [FURNACE]: 1,
   [IRON]: 2, [GOLD]: 3, [DIAMOND]: 3, [OBSIDIAN]: 4, [RSORE]: 2, [QUARTZ_ORE]: 1, [ENDSTONE]: 1,
-  [NETHERBRICK]: 1, [EMERALD_ORE]: 2,
+  [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 15, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 18, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -948,6 +991,99 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     for (const [cx, cy] of cells) if (Math.abs(x - cx) + Math.abs(y - cy) < 2) return [40, 190 + v, 110];
     return [122 + v, 122 + v, 122 + v];
   });
+  put(119, (x, y, R) => {
+    const v = R(x, y, 119) * 16 - 8;
+    if (y < 3) return [0, 0, 0, 0];
+    if (y < 5 && x > 3 && x < 12) return [190 + v, 140 + v, 60 + v];
+    if (x === 7 && y < 12 && y > 2) return [160 + v, 120 + v, 50 + v];
+    if (y >= 12) return [100 + v, 100 + v, 105 + v];
+    if ((x === 3 || x === 12) && y > 4 && y < 12) return [200 + v, 160 + v, 80 + v];
+    return [0, 0, 0, 0];
+  });
+  put(120, (x, y, R) => {
+    const v = R(x, y, 120) * 16 - 8;
+    if (x > 4 && x < 11 && y > 3 && y < 8) return [180 + v, 60 + v, 45 + v];
+    if (x > 3 && x < 12 && y > 1 && y < 10) return [220 + v, 225 + v, 230 + v];
+    return [26 + v, 22 + v, 30 + v];
+  });
+  put(121, (x, y, R) => {
+    const v = R(x, y, 121) * 16 - 8;
+    const dia = Math.abs(x - 7.5) + Math.abs(y - 7.5) < 4.5;
+    return dia ? [230 + v, 235 + v, 240 + v] : [26 + v, 22 + v, 30 + v];
+  });
+  put(122, (x, y, R) => {
+    const v = R(x, y, 122) * 20 - 10;
+    if (y % 4 === 2 && x % 5 > 1) return [90 + v, 40 + v, 100 + v];
+    return [0, 0, 0, 0];
+  });
+  put(123, (x, y, R) => {
+    const v = R(x, y, 123) * 20 - 10;
+    if (y % 3 === 1 && x % 4 > 0) return [140 + v, 60 + v, 140 + v];
+    return [0, 0, 0, 0];
+  });
+  put(124, (x, y, R) => {
+    const v = R(x, y, 124) * 20 - 10;
+    if (y < 5) return [90 + v, 40 + v, 100 + v];
+    return [170 + v, 80 + v, 170 + v];
+  });
+  put(125, (x, y, R) => {
+    const edge = x < 2 || x > 13 || y < 2 || y > 13;
+    if (!edge) return [0, 0, 0, 0];
+    const v = R(x, y, 125) * 16 - 8;
+    return [205 + v, 230 + v, 235 + v, 160];
+  });
+  const bottle = (tile, liquid) => put(tile, (x, y, R) => {
+    if (x > 6 && x < 9 && y < 4) return [205, 230, 235, 160];
+    const body = x > 3 && x < 12 && y > 3 && y < 14;
+    if (!body) return [0, 0, 0, 0];
+    if (y > 11) return liquid;
+    if (x < 5 || x > 10) return [205, 230, 235, 160];
+    return [0, 0, 0, 0];
+  });
+  bottle(126, [70, 120, 220]);
+  bottle(127, [90, 200, 255]);
+  bottle(128, [190, 70, 60]);
+  bottle(129, [240, 110, 160]);
+  bottle(130, [250, 160, 40]);
+  put(131, (x, y, R) => {
+    const v = R(x, y, 131) * 24 - 12;
+    const g = Math.abs(x - 7.5) + Math.abs(y - 7.5) < 5.5;
+    return g ? [245 + v, 245 + v, 250] : [0, 0, 0, 0];
+  });
+  put(132, (x, y, R) => {
+    const v = R(x, y, 132) * 24 - 12;
+    const g = Math.abs(x - 7.5) + Math.abs(y - 7.5) < 5.5;
+    if (!g) return [0, 0, 0, 0];
+    return (x + y) % 3 < 1 ? [250, 140 + v, 30] : [200 + v, 80, 20];
+  });
+  put(133, (x, y, R) => {
+    const v = R(x, y, 133) * 24 - 12;
+    const g = Math.abs(x - 7.5) + Math.abs(y - 7.5) < 5.5;
+    return g ? [110 + v, 210 + v, 100 + v, 230] : [0, 0, 0, 0];
+  });
+  put(134, (x, y, R) => {
+    const v = R(x, y, 134) * 24 - 12;
+    const chunks = [[5, 5], [9, 6], [7, 9], [11, 10], [4, 10]];
+    for (const [cx, cy] of chunks) if (Math.abs(x - cx) + Math.abs(y - cy) < 2) return [40 + v, 70 + v, 200 + v];
+    return [0, 0, 0, 0];
+  });
+  put(135, (x, y, R) => {
+    const v = R(x, y, 4); const g = 122 + v * 24;
+    const cell = R(Math.floor(x / 4), Math.floor(y / 4), 135);
+    const inCell = (x % 4 > 0 && x % 4 < 3 && y % 4 > 0 && y % 4 < 3);
+    if (cell > 0.62 && inCell) return [38, 78, 190];
+    return [g, g, g];
+  });
+  put(136, (x, y, R) => {
+    const v = R(x, y, 136) * 20 - 10;
+    if (x > 2 && x < 13 && y > 2 && y < 13) return (x + y) % 4 < 1 ? [225 + v, 220 + v, 200 + v] : [245 + v, 240 + v, 225 + v];
+    return [150 + v, 110 + v, 70 + v];
+  });
+  put(137, (x, y, R) => {
+    const v = R(x, y, 137) * 20 - 10;
+    if (y < 3) return [90 + v, 40 + v, 100 + v];
+    return [170 + v, 80 + v, 170 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -1056,6 +1192,7 @@ function genChunkData(cx, cz) {
           if (id === NETHERRACK) {
             const r = ihash(wx * 3 + 11, y * 7 + 5, wz * 5 + 3);
             if (r < 0.02) id = QUARTZ_ORE;
+            else if (r > 0.985 && r <= 0.99) id = SOULSAND;
             else if (r > 0.996) id = GLOWSTONE;
           } else if (id === AIR && y > 60 && y < CH - 3 && noise3(wx * 0.11 + 80, y * 0.11, wz * 0.11 - 80) > 0.64) id = GLOWSTONE;
         }
@@ -1077,6 +1214,19 @@ function genChunkData(cx, cz) {
         }
         if (onX && wz2 % 5 === 0) d[((mid + 1) * CS + lz2) * CS + lx2] = NETHERBRICK;
         if (onZ && wx2 % 5 === 0) d[((mid + 1) * CS + lz2) * CS + lx2] = NETHERBRICK;
+        if (onX && wz2 === cellz * 64 + 32 && ihash(wx2 >> 3, 4245, cellz) < 0.5) { d[((mid + 1) * CS + lz2) * CS + lx2] = SOULSAND; d[((mid + 2) * CS + lz2) * CS + lx2] = ihash(wx2, 4244, wz2) < 0.7 ? WART2 : WART1; }
+        if (onZ && wx2 === cellx * 64 + 32 && ihash(wx2, 4245, cellz >> 3) < 0.5) { d[((mid + 1) * CS + lz2) * CS + lx2] = SOULSAND; d[((mid + 2) * CS + lz2) * CS + lx2] = ihash(wx2, 4244, wz2) < 0.7 ? WART2 : WART1; }
+      }
+      for (let lx2 = 0; lx2 < CS; lx2++) for (let lz2 = 0; lz2 < CS; lz2++) {
+        const wx2 = cx * CS + lx2, wz2 = cz * CS + lz2;
+        if (ihash(wx2, 4243, wz2) < 0.006) {
+          const y2 = mid + 1, idx2 = (y2 * CS + lz2) * CS + lx2;
+          const below = d[idx2 - CS];
+          if (d[idx2] === AIR && (below === NETHERRACK || below === NETHERBRICK)) {
+            d[idx2] = SOULSAND;
+            if (ihash(wx2, 4244, wz2) < 0.5) d[idx2 + CS] = WART2;
+          }
+        }
       }
     }
     const e = edits.get(key(cx, cz));
@@ -1117,6 +1267,7 @@ function genChunkData(cx, cz) {
           else if (y < 34 && r < 0.02 && r > 0.013) id = IRON;
           else if (y < 20 && r < 0.024 && r > 0.021) id = GOLD;
           else if (y < 14 && r < 0.0265 && r > 0.0245) id = DIAMOND;
+          else if (y < 24 && r < 0.0285 && r > 0.0265) id = LAPIS_ORE;
         }
       }
       else if (y <= h - 1) id = h >= 58 ? STONE : biome === 'desert' ? SAND : (h <= WATER_Y + 1 ? SAND : DIRT);
@@ -1173,21 +1324,29 @@ function buildVillage(cx, cz, put) {
   const bx = cx * CS + 2, bz = cz * CS + 2;
   const g = heightAt(bx + 4, bz + 4);
   if (g <= WATER_Y || g + 9 >= CH) return;
-  for (let x = -1; x < 14; x++) for (let z = -1; z < 14; z++) for (let y = 1; y <= 6; y++) put(bx + x, g + y, bz + z, AIR, true);
-  for (let x = 0; x < 6; x++) for (let z = 0; z < 6; z++) {
-    put(bx + x, g, bz + z, PLANKS, true);
-    const edge = x === 0 || z === 0 || x === 5 || z === 5;
-    const corner = (x === 0 || x === 5) && (z === 0 || z === 5);
-    for (let dy = 1; dy <= 2; dy++) put(bx + x, g + dy, bz + z, edge ? (corner ? LOG : PLANKS) : AIR, true);
-    put(bx + x, g + 3, bz + z, PLANKS, true);
+  for (let x = -1; x < 18; x++) for (let z = -1; z < 18; z++) {
+    const hh = heightAt(bx + x, bz + z);
+    if (hh > g && hh <= g + 3) for (let y = hh + 1; y <= g + 6; y++) put(bx + x, y, bz + z, AIR, true);
+    for (let y = 1; y <= 6; y++) put(bx + x, g + y, bz + z, AIR, true);
+    if (hh > g && hh <= g + 3) put(bx + x, hh, bz + z, hh === g + 1 ? GRASS : DIRT, true);
   }
-  put(bx + 3, g + 1, bz, AIR, true);
-  put(bx + 3, g + 2, bz, AIR, true);
-  put(bx + 1, g + 2, bz + 5, GLASS, true);
-  put(bx + 4, g + 2, bz + 5, GLASS, true);
-  put(bx + 1, g + 1, bz + 1, CRAFT, true);
-  put(bx + 4, g + 1, bz + 1, FURNACE, true);
-  put(bx + 2, g + 1, bz + 4, TORCH, true);
+  const house = (hx, hz, w, dp, tall) => {
+    for (let x = 0; x < w; x++) for (let z = 0; z < dp; z++) {
+      put(hx + x, g, hz + z, PLANKS, true);
+      const edge = x === 0 || z === 0 || x === w - 1 || z === dp - 1;
+      const corner = (x === 0 || x === w - 1) && (z === 0 || z === dp - 1);
+      for (let dy = 1; dy <= (tall ? 3 : 2); dy++) put(hx + x, g + dy, hz + z, edge ? (corner ? LOG : (dy === 2 && !corner ? GLASS : PLANKS)) : AIR, true);
+      put(hx + x, g + (tall ? 4 : 3), hz + z, PLANKS, true);
+    }
+    put(hx + (w >> 1), g + 1, hz, AIR, true);
+    put(hx + (w >> 1), g + 2, hz, AIR, true);
+    put(hx + 1, g + 1, hz + 1, CRAFT, true);
+    put(hx + w - 2, g + 1, hz + 1, FURNACE, true);
+    put(hx + (w >> 1), g + 1, hz + dp - 2, TORCH, true);
+    put(hx + w - 2, g + 2, hz + dp - 2, BOOKSHELF, true);
+  };
+  house(bx, bz, 6, 6, false);
+  house(bx + 9, bz + 9, 5, 5, true);
   for (let x = 0; x < 3; x++) for (let z = 0; z < 3; z++) {
     put(bx + 9 + x, g, bz + 1 + z, x === 1 && z === 1 ? WATER : COBBLE, true);
     put(bx + 9 + x, g + 1, bz + 1 + z, x === 1 && z === 1 ? AIR : COBBLE, true);
@@ -1196,6 +1355,8 @@ function buildVillage(cx, cz, put) {
     put(bx + 9 + x, g, bz + 6 + z, FARMLAND, true);
     put(bx + 9 + x, g + 1, bz + 6 + z, (x + z) % 3 === 0 ? WHEAT2 : WHEAT1, true);
   }
+  for (let x = 6; x < 9; x++) put(bx + x, g, bz + 3, GRAVEL, true);
+  for (let z = 4; z < 9; z++) put(bx + 7, g, bz + z, GRAVEL, true);
 }
 function getBlock(x, y, z) {
   if (y < 0) return BEDROCK;
@@ -1513,6 +1674,22 @@ function makeZombie() {
   }
   return { group: g, legs };
 }
+const SLIME_SIZES = [0.45, 0.75, 1.1];
+function makeSlime(sizeIdx) {
+  const s = SLIME_SIZES[sizeIdx];
+  const g = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({ color: 0x6cc44a, transparent: true, opacity: 0.78 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), mat);
+  body.position.y = s / 2; g.add(body);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x1d1508 });
+  for (const ex of [-s * 0.18, s * 0.18]) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(s * 0.13, s * 0.18, s * 0.06), eyeM);
+    e.position.set(ex, s * 0.62, s * 0.48); g.add(e);
+  }
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(s * 0.16, s * 0.08, s * 0.06), eyeM);
+  mouth.position.set(0, s * 0.34, s * 0.48); g.add(mouth);
+  return { group: g, legs: [], body };
+}
 function makeSkeleton() {
   const g = new THREE.Group();
   const bone = new THREE.MeshLambertMaterial({ color: 0xd6d6d0 });
@@ -1788,14 +1965,15 @@ function makeCreeper() {
   return { group: g, legs };
 }
 function spawnMob(type, x, y, z) {
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'villager' ? makeVillager() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : makeCreeper();
+  const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'villager' ? makeVillager() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0 });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize });
   return mobs[mobs.length - 1];
 }
 function mobHeight(t) {
-  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : 1.9;
+  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -1827,7 +2005,8 @@ function updateMob(m, dt, isNight) {
   const chaser = m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wskeleton'
     || (m.type === 'spider' && (m.angry || isNight))
     || (m.type === 'piglin' && m.angry)
-    || (m.type === 'enderman' && m.angry);
+    || (m.type === 'enderman' && m.angry)
+    || m.type === 'slime';
   if (m.type === 'enderman' && !m.angry && distP < 32) {
     const to = new THREE.Vector3(m.pos.x - camera.position.x, m.pos.y + 2.4 - camera.position.y, m.pos.z - camera.position.z);
     const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
@@ -1877,8 +2056,9 @@ function updateMob(m, dt, isNight) {
     } else {
     const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
     m.yaw = Math.atan2(dx, dz);
-    speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : m.type === 'enderman' ? 3.0 : m.type === 'wskeleton' ? 2.0 : 1.9;
+    speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : m.type === 'enderman' ? 3.0 : m.type === 'wskeleton' ? 2.0 : m.type === 'slime' ? 2.0 : 1.9;
     if ((m.type === 'zombie' || m.type === 'spider' || m.type === 'piglin') && distP < 1.7 && m.atkT <= 0) { damagePlayer(m.type === 'piglin' ? 3 : 2, m.pos); m.atkT = 1; }
+    if (m.type === 'slime' && distP < 1.6 && m.atkT <= 0) { damagePlayer(2, m.pos); m.atkT = 1; }
     if (m.type === 'wskeleton' && distP < 2.0 && m.atkT <= 0) { damagePlayer(5, m.pos); m.atkT = 1; }
     if (m.type === 'enderman' && distP < 1.9 && m.atkT <= 0) { damagePlayer(4, m.pos); m.atkT = 1; }
     m.atkT -= dt;
@@ -1919,6 +2099,11 @@ function updateMob(m, dt, isNight) {
   const w = 0.3, h = mobHeight(m.type);
   const res = entityTryMove(m, vx * dt, m.vel.y * dt, vz * dt, w, h);
   if (res.y) m.vel.y = 0;
+  if (m.type === 'slime' && res.ground) {
+    m.hopT = (m.hopT || 0) - dt;
+    if (m.hopT <= 0) { m.hopT = 0.6 + Math.random() * 0.7; m.vel.y = JUMP_V * 0.8; }
+    if (m.model.body) m.model.body.scale.y = 1 + Math.max(0, -m.vel.y) * 0.02;
+  }
   if (m.type === 'spider' && (res.x || res.z) && speed > 0) m.vel.y = 3.2;
   if ((res.x || res.z) && res.ground && speed > 0) m.vel.y = JUMP_V * 0.9;
   m.model.group.position.copy(m.pos);
@@ -1937,7 +2122,13 @@ function updateMob(m, dt, isNight) {
 }
 function removeMob(m) {
   const i = mobs.indexOf(m);
-  if (i >= 0) { scene.remove(m.model.group); mobs.splice(i, 1); }
+  if (i >= 0) {
+    scene.remove(m.model.group);
+    mobs.splice(i, 1);
+    if (m.type === 'slime' && m.hp <= 0 && m.slimeSize > 0) {
+      for (let s = 0; s < 2; s++) spawnMob('slime', m.pos.x + (s - 0.5) * 0.7, m.pos.y + 0.1, m.pos.z + (Math.random() - 0.5) * 0.7, m.slimeSize - 1);
+    }
+  }
 }
 let spawnTimer = 0;
 function mobDrop(m) {
@@ -1953,6 +2144,7 @@ function mobDrop(m) {
   else if (m.type === 'enderman') { if (Math.random() < 0.5) invAdd(EPEARL, 1); }
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
+  else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
   addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'wskeleton' ? 5 : 1);
 }
 function mobSpawning(dt, isNight) {
@@ -1973,7 +2165,7 @@ function mobSpawning(dt, isNight) {
     type = fort ? (roll < 0.5 ? 'wskeleton' : 'blaze') : roll < 0.15 ? 'blaze' : roll < 0.5 ? 'piglin' : roll < 0.7 ? 'zombie' : null;
   }
   else if (dimension === 'end') type = roll < 0.85 ? 'enderman' : null;
-  else if (isNight) type = roll < 0.3 ? 'zombie' : roll < 0.5 ? 'skeleton' : roll < 0.62 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
+  else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? 'zombie' : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
   else type = roll < 0.2 ? 'pig' : roll < 0.4 ? 'sheep' : roll < 0.58 ? 'cow' : roll < 0.74 ? 'chicken' : roll < 0.82 ? 'spider' : roll < 0.9 ? 'villager' : null;
   if (!type) return;
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -2154,7 +2346,7 @@ function releaseBow() {
   const vel = dir.clone().multiplyScalar(14 + 22 * pw); vel.y += 1.2;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.5), new THREE.MeshLambertMaterial({ color: 0xd8d8d2 }));
   mesh.position.copy(from); scene.add(mesh);
-  arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, dmg: Math.round(2 + 6 * pw) });
+  arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, dmg: Math.round((2 + 6 * pw) * (1 + 0.25 * enchLvl(BOW, 'Power'))) });
   tone(600, 0.1, 'square', 0.08);
 }
 const mouse = { left: false, right: false, placeTimer: 0 };
@@ -2172,8 +2364,7 @@ function attackMob() {
     const to = new THREE.Vector3(dragon.pos.x, dragon.pos.y, dragon.pos.z).sub(eye);
     const d = to.length();
     if (d < 6 && to.normalize().dot(dir) > 0.95) {
-      const t = TOOL[hotbar[sel]];
-      dragon.hp -= t ? t.dmg : 3;
+      dragon.hp -= meleeDamage();
       dragon.hurtT = 0.25;
       dragon.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0x880000); });
       addExhaustion(0.1);
@@ -2186,8 +2377,7 @@ function attackMob() {
     const to = new THREE.Vector3(wither.pos.x, wither.pos.y, wither.pos.z).sub(eye);
     const d = to.length();
     if (d < 5 && to.normalize().dot(dir) > 0.95) {
-      const t = TOOL[hotbar[sel]];
-      wither.hp -= t ? t.dmg : 3;
+      wither.hp -= meleeDamage();
       wither.hurtT = 0.25;
       wither.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0x880000); });
       addExhaustion(0.1);
@@ -2197,8 +2387,7 @@ function attackMob() {
     }
   }
   if (best) {
-    const t = TOOL[hotbar[sel]];
-    best.hp -= t ? t.dmg : 3;
+    best.hp -= meleeDamage();
     best.hurtT = 0.25;
     if (best.type === 'enderman' && Math.random() < 0.5) endermanTeleport(best);
     addExhaustion(0.1);
@@ -2234,7 +2423,7 @@ function endermanTeleport(m) {
 function mineTime(id) {
   const t = TOOL[hotbar[sel]];
   const cls = BLOCK_CLASS[id];
-  if (t && cls === t.type) return HARD[id] * 1.5 / t.mult;
+  if (t && cls === t.type) return HARD[id] * 1.5 / (t.mult * (1 + 0.3 * enchLvl(hotbar[sel], 'Efficiency')));
   return HARD[id];
 }
 function burstBlock(x, y, z, id) {
@@ -2294,6 +2483,9 @@ function doBreak(hit) {
     if (hit.id === GOLD) dropId = RAW_GOLD;
     if (hit.id === DIAMOND) dropId = DIAMOND_GEM;
     if (hit.id === EMERALD_ORE) dropId = EMERALD;
+    if (hit.id === LAPIS_ORE) dropId = LAPIS;
+    if (hit.id === WART0 || hit.id === WART1) dropId = NETHERWART;
+    if (hit.id === WART2) dropId = NETHERWART;
     const req = REQ_LVL[hit.id] || 0;
     const t = TOOL[hotbar[sel]];
     if (BLOCK_CLASS[hit.id] === 'pick' && (t ? t.lvl : 0) < req) dropId = null;
@@ -2307,7 +2499,7 @@ function doBreak(hit) {
       if (hit.id === DIAMOND) addXP(7);
       if (hit.id === EMERALD_ORE) addXP(5);
       if (hit.id === RSORE) addXP(2);
-      invAdd(dropId, hit.id === RSORE ? 1 + ((Math.random() * 4) | 0) : 1);
+      invAdd(dropId, hit.id === RSORE ? 1 + ((Math.random() * 4) | 0) : hit.id === LAPIS_ORE ? 2 + ((Math.random() * 3) | 0) : hit.id === WART2 ? 2 + ((Math.random() * 2) | 0) : 1);
     }
   }
   const above = getBlock(hit.x, hit.y + 1, hit.z);
@@ -2329,8 +2521,8 @@ function doPlace() {
   const id = hotbar[sel];
   if (id === undefined || id === null) return;
   if (DEFS[id] && DEFS[id].item) {
-    if (DEFS[id].food) { eat(); return; }
-    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS) return;
+    if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
+    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART) return;
   }
   if (id === WHEAT_ITEM || id === SEEDS) {
     const m = mobRaycast(4);
@@ -2359,8 +2551,24 @@ function doPlace() {
     }
     return;
   }
+  if (id === GLASSBOTTLE) {
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    const o = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z);
+    for (let d2 = 0.5; d2 <= 5; d2 += 0.5) {
+      const wx = Math.floor(o.x + dir.x * d2), wy = Math.floor(o.y + dir.y * d2), wz = Math.floor(o.z + dir.z * d2);
+      if (getBlock(wx, wy, wz) === WATER) {
+        if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); invAdd(WATER_BOTTLE, 1); updateHotbar(); }
+        tone(300, 0.15, 'sine', 0.1);
+        return;
+      }
+      if (SOLID[getBlock(wx, wy, wz)]) break;
+    }
+    return;
+  }
   const hit = raycast(6);
   if (!hit) return;
+  if (hit.id === BREWSTAND) { openBrew(); return; }
+  if (hit.id === ENCHANTTBL) { openEnchant(hit.x, hit.y, hit.z); return; }
   if (hit.id === FURNACE) { openMenu('smelt'); return; }
   if (hit.id === CRAFT) { openMenu('craft'); return; }
   if (hit.id === BED) { useBed(hit); return; }
@@ -2427,6 +2635,14 @@ function doPlace() {
     }
     return;
   }
+  if (id === NETHERWART) {
+    const ax = hit.x + hit.nx, ay = hit.y + hit.ny, az = hit.z + hit.nz;
+    if (getBlock(ax, ay, az) !== AIR || getBlock(ax, ay - 1, az) !== SOULSAND) return;
+    if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+    setBlock(ax, ay, az, WART0);
+    tone(300, 0.06, 'square', 0.08);
+    return;
+  }
   if (id === WOODEN_HOE && (hit.id === GRASS || hit.id === DIRT) && getBlock(hit.x, hit.y + 1, hit.z) === AIR) {
     setBlock(hit.x, hit.y, hit.z, FARMLAND);
     tone(240, 0.08, 'square', 0.08);
@@ -2469,7 +2685,21 @@ function useBed(hit) {
 function eat() {
   const id = hotbar[sel];
   const def = DEFS[id];
-  if (!def || !def.food) return;
+  if (!def) return;
+  if (def.potion) {
+    if (player.mode === 'survival') {
+      if (invCount(id) <= 0) return;
+      invTake(id, 1);
+      invAdd(GLASSBOTTLE, 1);
+      updateHotbar();
+    }
+    const dur = { speed: 90, strength: 90, regen: 45, fire: 180 }[def.potion];
+    addEffect(def.potion, dur);
+    tone(400, 0.15, 'sine', 0.1);
+    setTimeout(() => tone(300, 0.22, 'sine', 0.1), 130);
+    return;
+  }
+  if (!def.food) return;
   if (player.hunger >= 20 && player.health >= 20) return;
   if (player.mode === 'survival') {
     if (invCount(id) <= 0) return;
@@ -2528,6 +2758,12 @@ const RECIPES = [
   { out: GAPPLE, n: 1, need: { [APPLE]: 1, [GOLD_INGOT]: 8 } },
   { out: ENDPFRAME, n: 1, need: { [OBSIDIAN]: 2, [GLASS]: 3, [EYE]: 2 } },
   { out: SHEARS, n: 1, need: { [IRON_INGOT]: 2 } },
+  { out: BREWSTAND, n: 1, need: { [BLAZEROD]: 1, [COBBLE]: 3 } },
+  { out: ENCHANTTBL, n: 1, need: { [BOOK]: 1, [DIAMOND_GEM]: 2, [OBSIDIAN]: 4 } },
+  { out: GLASSBOTTLE, n: 3, need: { [GLASS]: 3 } },
+  { out: BOOK, n: 1, need: { [WHEAT_ITEM]: 3, [WOOL]: 1 } },
+  { out: SUGAR, n: 1, need: { [WHEAT_ITEM]: 1 } },
+  { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
 ];
 const SMELT = [
   { out: IRON_INGOT, n: 1, need: { [RAW_IRON]: 1, [COAL]: 1 } },
@@ -2570,6 +2806,13 @@ function updateHotbar() {
       cnt.textContent = inv[hotbar[i]] || 0;
       s.appendChild(cnt);
     }
+    if (hotbar[i] !== undefined && enchants[hotbar[i]]) {
+      const star = document.createElement('span');
+      star.className = 'cnt';
+      star.style.color = '#ffd75e';
+      star.textContent = '\u2726';
+      s.appendChild(star);
+    }
     hotbarEl.appendChild(s);
   }
 }
@@ -2578,7 +2821,7 @@ function selectSlot(i) {
   updateHotbar();
   updateHeld();
   const nameEl = $('itemname');
-  nameEl.textContent = hotbar[i] !== undefined && hotbar[i] !== null ? DEFS[hotbar[i]].n : '';
+  nameEl.textContent = hotbar[i] !== undefined && hotbar[i] !== null ? enchName(hotbar[i]) : '';
   nameEl.style.opacity = 1;
   clearTimeout(nameEl._t);
   nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 1500);
@@ -2598,6 +2841,14 @@ function updateStats() {
   for (let i = 0; i < 10; i++) a += i < Math.ceil(ap / 2) ? '🛡' : '<span style="opacity:.25">🛡</span>';
   $('armor').innerHTML = ap > 0 ? a : '';
   $('xp').textContent = (player.level || 0) > 0 || (player.xp || 0) > 0 ? `Lv ${player.level || 0} (${player.xp || 0}/${xpToNext(player.level || 0)})` : '';
+  if (player.effects) {
+    const parts = [];
+    for (const k in player.effects) {
+      const s = Math.ceil(player.effects[k]);
+      parts.push(`${EFFECT_META[k] || k} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`);
+    }
+    $('effects').textContent = parts.join('  ');
+  }
 }
 
 const chests = new Map();
@@ -2783,6 +3034,8 @@ function saveWorld() {
     editsAll: { overworld: serEdits(editsStore.overworld), nether: serEdits(editsStore.nether), end: serEdits(editsStore.end) },
     chests: ch,
     dragonDead,
+    effects: player.effects || {},
+    enchants,
   };
   try { localStorage.setItem('mineclone_world', JSON.stringify(data)); } catch (e) { }
 }
@@ -2799,6 +3052,9 @@ function loadWorld() {
     inv = d.inv || {}; hotbar = d.hotbar || hotbar; sel = d.sel || 0;
     dimension = d.dimension || 'overworld';
     dragonDead = !!d.dragonDead;
+    player.effects = d.effects || {};
+    for (const k in enchants) delete enchants[k];
+    Object.assign(enchants, d.enchants || {});
     if (d.editsAll) {
       editsStore.overworld = deserEdits(d.editsAll.overworld || {});
       editsStore.nether = deserEdits(d.editsAll.nether || {});
@@ -2898,10 +3154,98 @@ function renderTrades() {
 }
 $('btn-closetrade').onclick = () => { $('tradescreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
 
+const BREW = [
+  { ing: SUGAR, out: POTION_SPEED },
+  { ing: BLAZEPOWDER, out: POTION_STRENGTH },
+  { ing: APPLE, out: POTION_REGEN },
+  { ing: MAGMA_CREAM, out: POTION_FIRE },
+];
+function openBrew() {
+  document.exitPointerLock();
+  $('brewscreen').classList.remove('hidden');
+  const grid = $('brewgrid');
+  grid.innerHTML = '';
+  for (const r of BREW) {
+    const row = document.createElement('div');
+    row.className = 'traderow';
+    const c1 = document.createElement('canvas'); c1.width = 28; c1.height = 28; drawIcon(c1, WATER_BOTTLE);
+    row.appendChild(c1);
+    const c2 = document.createElement('canvas'); c2.width = 28; c2.height = 28; drawIcon(c2, r.ing);
+    row.appendChild(c2);
+    const lbl = document.createElement('span');
+    lbl.textContent = `${DEFS[WATER_BOTTLE].n} + ${DEFS[r.ing].n}  \u2192  ${DEFS[r.out].n}`;
+    row.appendChild(lbl);
+    const btn = document.createElement('button');
+    btn.textContent = 'Brew';
+    const can = invCount(WATER_BOTTLE) > 0 && invCount(r.ing) > 0 && invCount(BLAZEPOWDER) > 0;
+    btn.disabled = !can;
+    btn.onclick = () => {
+      if (invCount(WATER_BOTTLE) <= 0 || invCount(r.ing) <= 0 || invCount(BLAZEPOWDER) <= 0) return;
+      invTake(WATER_BOTTLE, 1); invTake(r.ing, 1); invTake(BLAZEPOWDER, 1);
+      invAdd(r.out, 1);
+      updateHotbar();
+      tone(600, 0.12, 'sine', 0.1);
+      setTimeout(() => tone(800, 0.12, 'sine', 0.1), 110);
+      openBrew();
+    };
+    row.appendChild(btn);
+    grid.appendChild(row);
+  }
+}
+$('btn-closebrew').onclick = () => { $('brewscreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
+
+const ENCH_OPTIONS = [
+  { i: 1, lvls: 5, lapis: 1, shelves: 0 },
+  { i: 2, lvls: 10, lapis: 2, shelves: 7 },
+  { i: 3, lvls: 15, lapis: 3, shelves: 14 },
+];
+function openEnchant(x, y, z) {
+  document.exitPointerLock();
+  $('enchscreen').classList.remove('hidden');
+  const held = hotbar[sel];
+  let shelves = 0;
+  for (let dx = -2; dx <= 2; dx++) for (let dy = 0; dy <= 1; dy++) for (let dz = -2; dz <= 2; dz++) {
+    if (getBlock(x + dx, y + dy, z + dz) === BOOKSHELF) shelves++;
+  }
+  shelves = Math.min(15, shelves);
+  $('enchshelves').textContent = `Bookshelf power: ${shelves} / 15`;
+  const grid = $('enchgrid');
+  grid.innerHTML = '';
+  const type = held !== undefined && held !== null ? enchForId(held) : null;
+  const already = held !== undefined && held !== null && enchants[held];
+  $('enchheld').textContent = held !== undefined && held !== null
+    ? (type ? (already ? `Held: ${enchName(held)} (already enchanted)` : `Held: ${DEFS[held].n} \u2014 will receive ${type}`) : 'Held item cannot be enchanted (hold a sword, pickaxe, bow, or armor)')
+    : 'Hold an item to enchant';
+  for (const o of ENCH_OPTIONS) {
+    const row = document.createElement('div');
+    row.className = 'traderow';
+    const lbl = document.createElement('span');
+    lbl.textContent = `${['I', 'II', 'III'][o.i - 1]} enchantment \u2014 cost: ${o.lvls} levels + ${o.lapis} lapis${shelves < o.shelves ? ` (needs ${o.shelves} bookshelves)` : ''}`;
+    row.appendChild(lbl);
+    const btn = document.createElement('button');
+    btn.textContent = 'Enchant';
+    const can = type && !already && shelves >= o.shelves && (player.level || 0) >= o.lvls && invCount(LAPIS) >= o.lapis;
+    btn.disabled = !can;
+    btn.onclick = () => {
+      if (!type || already || shelves < o.shelves || (player.level || 0) < o.lvls || invCount(LAPIS) < o.lapis) return;
+      player.level -= o.lvls;
+      invTake(LAPIS, o.lapis);
+      enchants[held] = { type, lvl: o.i };
+      updateHotbar(); updateStats();
+      tone(900, 0.2, 'sine', 0.12);
+      setTimeout(() => tone(1200, 0.25, 'sine', 0.1), 140);
+      openEnchant(x, y, z);
+    };
+    row.appendChild(btn);
+    grid.appendChild(row);
+  }
+}
+$('btn-closeench').onclick = () => { $('enchscreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
+
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === renderer.domElement;
   if (!locked && playing) {
-    const overlayOpen = !$('invscreen').classList.contains('hidden') || !$('craftscreen').classList.contains('hidden') || !$('deathscreen').classList.contains('hidden') || !$('chestscreen').classList.contains('hidden') || !$('tradescreen').classList.contains('hidden');
+    const overlayOpen = !$('invscreen').classList.contains('hidden') || !$('craftscreen').classList.contains('hidden') || !$('deathscreen').classList.contains('hidden') || !$('chestscreen').classList.contains('hidden') || !$('tradescreen').classList.contains('hidden') || !$('brewscreen').classList.contains('hidden') || !$('enchscreen').classList.contains('hidden');
     if (!overlayOpen) {
       paused = true;
       $('pauseinfo').textContent = `Mode: ${player.mode} | Position: ${player.pos.x.toFixed(0)}, ${player.pos.y.toFixed(0)}, ${player.pos.z.toFixed(0)}`;
@@ -2942,6 +3286,8 @@ document.addEventListener('keydown', e => {
     if (!$('invscreen').classList.contains('hidden')) $('btn-closeinv').click();
     else if (!$('chestscreen').classList.contains('hidden')) $('btn-closechest').click();
     else if (!$('tradescreen').classList.contains('hidden')) $('btn-closetrade').click();
+    else if (!$('brewscreen').classList.contains('hidden')) $('btn-closebrew').click();
+    else if (!$('enchscreen').classList.contains('hidden')) $('btn-closeench').click();
     else if (document.pointerLockElement) openInv();
   }
   if (e.code === 'KeyC' && player.mode === 'survival') {
@@ -3001,7 +3347,7 @@ function updatePlayer(dt) {
       if (p.air < 0) { p.drownT = (p.drownT || 0) + dt; if (p.drownT > 1) { p.drownT = 0; damagePlayer(2, null); } }
     } else p.air = Math.min(15, (p.air === undefined ? 15 : p.air) + dt * 8);
     $('air').textContent = p.air < 15 ? '●'.repeat(Math.max(0, Math.ceil(p.air))) : '';
-    if (p.inLava) { p.lavaT = (p.lavaT || 0) + dt; if (p.lavaT > 0.5) { p.lavaT = 0; damagePlayer(4, null); } }
+    if (p.inLava && eff('fire') <= 0) { p.lavaT = (p.lavaT || 0) + dt; if (p.lavaT > 0.5) { p.lavaT = 0; damagePlayer(4, null); } }
   } else if (p.air !== undefined) p.air = 15;
 
   const forward = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
@@ -3009,6 +3355,7 @@ function updatePlayer(dt) {
   const sneaking = keys['ShiftLeft'] && !p.fly;
   let speed = p.fly ? 11 : sneaking ? 1.4 : 4.3;
   if (!p.fly && getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y - 0.2), Math.floor(p.pos.z)) === SOULSAND) speed *= 0.4;
+  if (eff('speed') > 0) speed *= 1.2;
   if (p.inLava) speed *= 0.35;
   else if (p.inWater) speed *= 0.6;
   if (p.sprint && forward > 0 && !sneaking && (p.fly || p.hunger > 3)) speed *= p.fly ? 1.9 : 1.55;
@@ -3235,6 +3582,8 @@ function randomTickBlock(x, y, z, id) {
     if (!hasLog) setBlock(x, y, z, AIR);
   } else if (id >= WHEAT0 && id < WHEAT3) {
     if (Math.random() < 0.35) setBlock(x, y, z, id + 1);
+  } else if (id >= WART0 && id < WART2) {
+    if (Math.random() < 0.25) setBlock(x, y, z, id + 1);
   } else if (id === FARMLAND) {
     let wet = false;
     for (let dx = -4; dx <= 4 && !wet; dx++) for (let dz = -4; dz <= 4 && !wet; dz++) {
@@ -3307,9 +3656,57 @@ function playerArmorPoints() {
   return a;
 }
 function damageAfterArmor(n) {
-  const a = playerArmorPoints();
+  let a = playerArmorPoints();
+  for (const it of player.armor) if (it) a += enchLvl(it, 'Protection');
   if (a <= 0) return n;
   return n * (1 - Math.min(20, Math.max(a / 5, a - n / (2 + 2 / 4))) / 25);
+}
+const enchants = {};
+const ENCH_TYPES = { sword: 'Sharpness', pick: 'Efficiency', bow: 'Power' };
+function enchForId(id) {
+  const d = DEFS[id];
+  if (!d) return null;
+  if (id === BOW) return 'Power';
+  if (d.armor) return 'Protection';
+  if (d.tool) return ENCH_TYPES[d.tool.type] || null;
+  return null;
+}
+function enchLvl(id, type) {
+  const e = enchants[id];
+  return e && e.type === type ? e.lvl : 0;
+}
+function enchName(id) {
+  const e = enchants[id];
+  return e ? DEFS[id].n + ' ' + e.type + ' ' + ['I', 'II', 'III'][e.lvl - 1] : DEFS[id].n;
+}
+function eff(name) { return (player.effects && player.effects[name]) || 0; }
+function addEffect(name, t) {
+  if (!player.effects) player.effects = {};
+  player.effects[name] = Math.max(player.effects[name] || 0, t);
+  updateStats();
+}
+function tickEffects(dt) {
+  if (!player.effects) return;
+  for (const k in player.effects) {
+    player.effects[k] -= dt;
+    if (player.effects[k] <= 0) delete player.effects[k];
+  }
+  if (player.effects.regen && player.health > 0 && player.health < 20) {
+    player.regenT = (player.regenT || 0) + dt;
+    if (player.regenT >= 2.5) {
+      player.regenT = 0;
+      player.health = Math.min(20, player.health + 1);
+      updateStats();
+    }
+  }
+}
+const EFFECT_META = { speed: '\u26a1 Speed', strength: '\ud83d\udcaa Strength', regen: '\u2764 Regeneration', fire: '\ud83d\udd25 Fire Resistance' };
+function meleeDamage() {
+  const t = TOOL[hotbar[sel]];
+  let dmg = t ? t.dmg : 3;
+  if (t) dmg += enchLvl(hotbar[sel], 'Sharpness');
+  if (eff('strength') > 0) dmg += 3;
+  return dmg;
 }
 
 const rainN = 400;
@@ -3845,6 +4242,7 @@ function loop() {
     tickAcc = Math.min(tickAcc + dt * 1000, 250);
     while (tickAcc >= TICK_MS) { tickAcc -= TICK_MS; gameTick(); }
     updatePlayer(dt);
+    tickEffects(dt);
     updateCamera();
     updateChunks(player.pos.x, player.pos.z);
     mobSpawning(dt, isNight);
