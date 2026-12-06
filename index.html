@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -447,6 +447,9 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[NOTE_BLOCK] = { n: 'Note Block', t: [210, 210, 210], hard: 0.8 };
   DEFS[TARGET] = { n: 'Target', t: [211, 212, 212], hard: 0.5 };
   DEFS[BAMBOO] = { n: 'Bamboo', t: [213, 213, 213], cross: true, solid: false, hard: 0.2 };
+  DEFS[RESPAWN_ANCHOR] = { n: 'Respawn Anchor', t: [214, 214, 214], hard: 3 };
+  DEFS[LODESTONE] = { n: 'Lodestone', t: [215, 215, 215], hard: 1.5 };
+  DEFS[COMPASS] = { n: 'Compass', item: true, t: [216, 216, 216] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -477,7 +480,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -489,7 +492,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 27, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 28, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1619,6 +1622,26 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const seg = y % 5 === 2;
     return seg ? [90 + v, 140 + v, 60 + v] : [120 + v, 185 + v, 75 + v];
   });
+  put(214, (x, y, R) => {
+    const v = R(x, y, 214) * 12 - 6;
+    const core = x >= 5 && x <= 10 && y >= 5 && y <= 10;
+    if (core) return [120 + v, 40 + v, 160 + v];
+    return [45 + v, 30 + v, 50 + v];
+  });
+  put(215, (x, y, R) => {
+    const v = R(x, y, 215) * 12 - 6;
+    const ring = (x === 2 || x === 13) && y >= 2 && y <= 13 || (y === 2 || y === 13) && x >= 2 && x <= 13;
+    if (ring) return [70 + v, 70 + v, 75 + v];
+    return [150 + v, 150 + v, 158 + v];
+  });
+  put(216, (x, y, R) => {
+    const v = R(x, y, 216) * 12 - 6;
+    const rim = Math.hypot(x - 7.5, y - 7.5) > 6.2;
+    if (rim) return [170 + v, 170 + v, 175 + v];
+    const needle = Math.abs(x - y) < 2 || Math.abs(x + y - 15) < 2;
+    if (needle) return [220 + v, 60 + v, 55 + v];
+    return [235 + v, 235 + v, 230 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -2264,7 +2287,7 @@ function updateHeld() {
 const player = {
   pos: new THREE.Vector3(8, 60, 8), vel: new THREE.Vector3(), yaw: 0, pitch: 0,
   onGround: false, fly: false, mode: 'creative', health: 20, hunger: 20, sprint: false,
-  inWater: false, fallStart: null, spawn: new THREE.Vector3(8, 60, 8),
+  inWater: false, fallStart: null, spawn: new THREE.Vector3(8, 60, 8), spawnDim: 'overworld',
   armor: [null, null, null, null], xp: 0, level: 0, exhaustion: 0, saturation: 5,
 };
 const keys = {};
@@ -3800,8 +3823,14 @@ function die() {
   document.getElementById('deathscreen').classList.remove('hidden');
 }
 function respawn() {
-  if (dimension !== 'overworld') switchDimension('overworld', false);
-  player.pos.copy(player.spawn);
+  const sd = player.spawnDim || 'overworld';
+  if (dimension !== sd) switchDimension(sd, false);
+  if (sd === 'nether') {
+    const ak = Math.floor(player.spawn.x) + ',' + (Math.floor(player.spawn.y) - 1) + ',' + Math.floor(player.spawn.z);
+    const c = (anchorCharge.get(ak) || 0) - 1;
+    anchorCharge.set(ak, Math.max(0, c));
+    if (c <= 0) { player.spawnDim = 'overworld'; beaconToast('Respawn anchor depleted'); }
+  }
   player.pos.copy(player.spawn); player.vel.set(0, 0, 0);
   player.health = 20; player.hunger = 20;
   document.getElementById('deathscreen').classList.add('hidden');
@@ -4059,6 +4088,7 @@ function doBreak(hit) {
     tone(900, 0.3, 'sine', 0.15);
   }
   if (hit.id === MOBSPAWNER) { spawners.delete(hit.x + ',' + hit.y + ',' + hit.z); addXP(15); beaconToast('Spawner destroyed! +15 XP'); }
+  if (hit.id === RESPAWN_ANCHOR) anchorCharge.delete(hit.x + ',' + hit.y + ',' + hit.z);
   if ((hit.id === CHEST || hit.id === FORTCHEST) && player.mode === 'survival') {
     const ck = hit.x + ',' + hit.y + ',' + hit.z;
     const slots = chests.get(ck);
@@ -4527,6 +4557,38 @@ function doPlace() {
   if (hit.id === DOOR_LOW || hit.id === DOOR_HIGH) { toggleDoor(hit); return; }
   if (hit.id === NOTE_BLOCK) { playNoteAt(hit.x, hit.y, hit.z); return; }
   if (hit.id === DAYLIGHT_SENSOR) { beaconToast('Daylight sensor: ' + daylightPower() + '/15'); return; }
+  if (hit.id === RESPAWN_ANCHOR) {
+    const rk = hit.x + ',' + hit.y + ',' + hit.z;
+    if (id === GLOWSTONE) {
+      const c = anchorCharge.get(rk) || 0;
+      if (c >= 4) { beaconToast('Anchor is fully charged'); return; }
+      if (player.mode === 'survival') { if (invCount(GLOWSTONE) <= 0) return; invTake(GLOWSTONE, 1); updateHotbar(); }
+      anchorCharge.set(rk, c + 1);
+      beaconToast('Anchor charged (' + (c + 1) + '/4)');
+      tone(500 + c * 100, 0.15, 'sine', 0.1);
+      return;
+    }
+    const c2 = anchorCharge.get(rk) || 0;
+    if (c2 > 0) {
+      player.spawn.set(hit.x + 0.5, hit.y + 1, hit.z + 0.5);
+      player.spawnDim = 'nether';
+      beaconToast('Respawn point set (Nether, ' + c2 + ' charges)');
+    } else beaconToast('Anchor needs glowstone to charge');
+    return;
+  }
+  if (hit.id === LODESTONE && id === COMPASS) {
+    lodePos = [hit.x, hit.y, hit.z];
+    beaconToast('Compass bound to lodestone');
+    tone(700, 0.15, 'sine', 0.1);
+    return;
+  }
+  if (id === COMPASS) {
+    if (lodePos) {
+      const d = Math.hypot(lodePos[0] + 0.5 - player.pos.x, lodePos[2] + 0.5 - player.pos.z) | 0;
+      beaconToast('Compass: lodestone is ' + d + ' blocks away');
+    } else beaconToast('Compass spins freely. Use it on a lodestone');
+    return;
+  }
   if (hit.id === RSRPT || hit.id === RSRPT_ON) {
     const k = hit.x + ',' + hit.y + ',' + hit.z;
     const nd = ((rptDelay.get(k) || 2) + 2) > 8 ? 2 : (rptDelay.get(k) || 2) + 2;
@@ -4687,6 +4749,7 @@ function checkGolemBuild(x, y, z) {
 }
 function useBed(hit) {
   player.spawn.set(hit.x + 0.5, hit.y + 1, hit.z + 0.5);
+  player.spawnDim = 'overworld';
   const nameEl = $('itemname');
   if (dayTime >= 12500 || dayTime < 100) { dayTime = 0; nameEl.textContent = 'You slept. Good morning!'; }
   else nameEl.textContent = 'Respawn point set';
@@ -5008,6 +5071,9 @@ const RECIPES = [
   { out: FLINT_STEEL, n: 1, need: { [IRON_INGOT]: 1, [FLINT]: 1 } },
   { out: RSRPT, n: 1, need: { [STONE]: 3, [RSTORCH]: 3, [RSDUST]: 1 } },
   { out: DAYLIGHT_SENSOR, n: 1, need: { [GLASS]: 3, [QUARTZ]: 3, [PLANKS]: 3 } },
+  { out: RESPAWN_ANCHOR, n: 1, need: { [OBSIDIAN]: 6, [GLOWSTONE]: 3 } },
+  { out: LODESTONE, n: 1, need: { [STONEBRICK]: 8, [IRON_INGOT]: 1 } },
+  { out: COMPASS, n: 1, need: { [IRON_INGOT]: 4, [RSDUST]: 1 } },
   { out: NOTE_BLOCK, n: 1, need: { [PLANKS]: 8, [RSDUST]: 1 } },
   { out: TARGET, n: 1, need: { [RSDUST]: 4, [HAY]: 1 } },
   { out: BLAZEPOWDER, n: 2, need: { [BLAZEROD]: 1 } },
@@ -5480,6 +5546,9 @@ function saveWorld() {
     chests: ch,
     hives: hv,
     spawners: sp,
+    anchorCharge: Object.fromEntries(anchorCharge),
+    lodePos,
+    spawnDim: player.spawnDim || 'overworld',
     explored: ex,
     dragonDead,
     effects: player.effects || {},
@@ -5525,6 +5594,10 @@ function loadWorld() {
     for (const k in (d.hives || {})) hives.set(k, d.hives[k]);
     spawners.clear();
     for (const k in (d.spawners || {})) spawners.set(k, d.spawners[k]);
+    anchorCharge.clear();
+    for (const k in (d.anchorCharge || {})) anchorCharge.set(k, d.anchorCharge[k]);
+    lodePos = Array.isArray(d.lodePos) ? d.lodePos : null;
+    player.spawnDim = d.spawnDim || 'overworld';
     explored.clear();
     for (const k of (d.explored || [])) explored.add(k);
     return true;
@@ -5543,6 +5616,9 @@ function startGame(newWorld) {
     chests.clear();
     hives.clear();
     spawners.clear();
+    anchorCharge.clear();
+    lodePos = null;
+    player.spawnDim = 'overworld';
     explored.clear();
     dragonDead = false;
     dimension = 'overworld';
@@ -6699,6 +6775,8 @@ const doorOpenLow = new Set();
 const redstoneComps = new Set();
 let rsRunning = false, rsQueued = false;
 const RS_IDS = [RSWIRE, LEVER, RSLAMP, RSLAMP_ON, RSTORCH, RSRPT, RSRPT_ON, DOOR_LOW, DOOR_HIGH, DAYLIGHT_SENSOR, NOTE_BLOCK, TARGET];
+const anchorCharge = new Map();
+let lodePos = null;
 const notePitch = new Map();
 const notePlayed = new Set();
 const targetCharge = new Map();
