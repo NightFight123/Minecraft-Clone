@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -502,6 +502,9 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[EGG] = { n: 'Egg', item: true, t: [266, 266, 266] };
   DEFS[MILK] = { n: 'Milk', item: true, t: [267, 267, 267] };
   DEFS[PUMPKIN_PIE] = { n: 'Pumpkin Pie', item: true, food: 8, t: [268, 268, 268] };
+  DEFS[DEADBUSH] = { n: 'Dead Bush', t: [269, 269, 269], cross: true, solid: false, hard: 0.1 };
+  DEFS[BROWN_MUSHROOM] = { n: 'Brown Mushroom', t: [270, 270, 270], cross: true, solid: false, hard: 0.1 };
+  DEFS[RED_MUSHROOM] = { n: 'Red Mushroom', t: [271, 271, 271], cross: true, solid: false, hard: 0.1 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -2034,6 +2037,31 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (!fill) return [0, 0, 0, 0];
     return [235 + v, 165 + v, 70 + v];
   });
+  put(269, (x, y, R) => {
+    const v = R(x, y, 291) * 14 - 7;
+    const stem = x >= 7 && x <= 8 && y >= 6 && y <= 13;
+    const branch = ((x + y) % 5 === 0 && y >= 4 && y <= 11 && x >= 3 && x <= 12) || (y % 4 === 1 && x >= 4 && x <= 11 && Math.abs(x - 7.5) < 5);
+    if (stem || branch) return [128 + v, 92 + v, 48 + v];
+    return [0, 0, 0, 0];
+  });
+  put(270, (x, y, R) => {
+    const v = R(x, y, 292) * 10 - 5;
+    const stem = x >= 6 && x <= 9 && y >= 9 && y <= 14;
+    const cap = y >= 5 && y <= 8 && x >= 3 && x <= 12;
+    if (stem) return [190 + v, 168 + v, 130 + v];
+    if (cap) return [135 + v, 98 + v, 58 + v];
+    return [0, 0, 0, 0];
+  });
+  put(271, (x, y, R) => {
+    const v = R(x, y, 293) * 10 - 5;
+    const stem = x >= 6 && x <= 9 && y >= 9 && y <= 14;
+    const cap = y >= 5 && y <= 8 && x >= 3 && x <= 12;
+    const spot = ((x === 4 || x === 5) && y === 6) || ((x === 10 || x === 11) && y === 6) || (x >= 7 && x <= 8 && y === 5);
+    if (stem) return [225 + v, 218 + v, 205 + v];
+    if (spot) return [240 + v, 235 + v, 228 + v];
+    if (cap) return [185 + v, 40 + v, 35 + v];
+    return [0, 0, 0, 0];
+  });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
     const skull = Math.hypot((x - 7.5) * 0.85, (y - 7.5) * 0.75) < 6.5;
@@ -2313,17 +2341,22 @@ function genChunkData(cx, cz) {
       const top = d[(h * CS + lz) * CS + lx];
       const r = ihash(wx, 777, wz);
       if (top === GRASS) {
-        if (r < (biome === 'swamp' ? 0.22 : 0.08)) put(wx, h + 1, wz, TALLGRASS, true);
-        else if (r < 0.095 && biome !== 'swamp') put(wx, h + 1, wz, FLOWER, true);
-        else if (r < 0.011 && biome === 'jungle') put(wx, h + 1, wz, MELON);
+        if (r < 0.011 && biome === 'jungle') put(wx, h + 1, wz, MELON);
         else if (r < 0.035 && biome === 'jungle') {
           const bh = 1 + Math.floor(ihash(wx, 889, wz) * 3);
           for (let i = 1; i <= bh && h + i < CH; i++) put(wx, h + i, wz, BAMBOO, true);
         }
-        else if (r < 0.098 && biome === 'plains') put(wx, h + 1, wz, BEEHIVE);
-      } else if (top === SAND && biome === 'desert' && r < 0.007) {
-        const chh = 2 + Math.floor(ihash(wx, 888, wz) * 2);
-        for (let i = 1; i <= chh; i++) put(wx, h + i, wz, CACTUS, true);
+        else if (r < 0.047 && biome === 'plains') put(wx, h + 1, wz, PUMPKIN);
+        else if (r < 0.050 && biome === 'plains') put(wx, h + 1, wz, BEEHIVE);
+        else if (r < 0.058 && biome === 'swamp') put(wx, h + 1, wz, BROWN_MUSHROOM, true);
+        else if (r < 0.054 && biome === 'forest') put(wx, h + 1, wz, RED_MUSHROOM, true);
+        else if (r < (biome === 'swamp' ? 0.22 : 0.08)) put(wx, h + 1, wz, TALLGRASS, true);
+        else if (r < 0.095 && biome !== 'swamp') put(wx, h + 1, wz, FLOWER, true);
+      } else if (top === SAND && biome === 'desert' && r < 0.013) {
+        if (r < 0.007) {
+          const chh = 2 + Math.floor(ihash(wx, 888, wz) * 2);
+          for (let i = 1; i <= chh; i++) put(wx, h + i, wz, CACTUS, true);
+        } else put(wx, h + 1, wz, DEADBUSH, true);
       } else if ((top === SAND || top === GRASS) && r > 0.996) {
         const nearW = heightAt(wx - 1, wz) <= WATER_Y || heightAt(wx + 1, wz) <= WATER_Y || heightAt(wx, wz - 1) <= WATER_Y || heightAt(wx, wz + 1) <= WATER_Y;
         if (nearW) {
@@ -4603,6 +4636,7 @@ function doBreak(hit) {
     if (hit.id === MELON) dropId = MELON_SLICE;
     if (hit.id === SNOWGRASS) invAdd(SNOWBALL, 2);
     if (hit.id === SNOWB) { dropId = null; invAdd(SNOWBALL, 4); }
+    if (hit.id === DEADBUSH) { dropId = null; invAdd(STICK, 2); }
     if (hit.id === BEEHIVE) { hives.delete(hit.x + ',' + hit.y + ',' + hit.z); angerBees(hit.x, hit.y, hit.z); }
     if (hit.id === RSLAMP_ON) dropId = RSLAMP;
     if (hit.id === RSRPT_ON) dropId = RSRPT;
@@ -7431,7 +7465,7 @@ function conduitCheck(dt) {
     if (getBlock(px + dx, py + dy, pz + dz) === CONDUIT) conduitNear = true;
   }
 }
-const COMPOSTABLES = [SEEDS, WHEAT_ITEM, LEAVES, BIRCH_LEAVES, JUNGLE_LEAVES, TALLGRASS, FLOWER, BAMBOO, MELON_SLICE];
+const COMPOSTABLES = [SEEDS, WHEAT_ITEM, LEAVES, BIRCH_LEAVES, JUNGLE_LEAVES, TALLGRASS, FLOWER, BAMBOO, MELON_SLICE, DEADBUSH, BROWN_MUSHROOM, RED_MUSHROOM];
 const LOOM_DYES = new Map([[RED_DYE, RED_BANNER], [BLUE_DYE, BLUE_BANNER], [BLACK_DYE, BLACK_BANNER], [WHITE_DYE, WHITE_BANNER]]);
 function useLoom(hit, heldId) {
   if (LOOM_DYES.has(heldId)) {
