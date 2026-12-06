@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -496,6 +496,8 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[SKELETON_HEAD] = { n: 'Skeleton Skull', t: [260, 260, 260], hard: 1, armor: { slot: 0, points: 1 } };
   DEFS[CREEPER_HEAD] = { n: 'Creeper Head', t: [261, 261, 261], hard: 1, armor: { slot: 0, points: 1 } };
   DEFS[ICE] = { n: 'Ice', t: [262, 262, 262], trans: true, hard: 0.5, drop: 0 };
+  DEFS[CAULDRON] = { n: 'Cauldron', t: [263, 263, 263], hard: 2.2, drop: CAULDRON };
+  DEFS[WATER_CAULDRON] = { n: 'Water Cauldron', t: [264, 264, 264], hard: 2.2, drop: CAULDRON };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -526,7 +528,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [WET_SPONGE]: 'shovel', [DRIED_KELP_BLOCK]: 'axe', [COPPER_ORE]: 'pick', [LIGHTNING_ROD]: 'pick', [COPPER_BLOCK]: 'pick', [ICE]: 'pick', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [WET_SPONGE]: 'shovel', [DRIED_KELP_BLOCK]: 'axe', [COPPER_ORE]: 'pick', [LIGHTNING_ROD]: 'pick', [COPPER_BLOCK]: 'pick', [ICE]: 'pick', [CAULDRON]: 'pick', [WATER_CAULDRON]: 'pick', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -1972,6 +1974,25 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const w = R(x, y, 284) * 6 - 3;
     const crack = (x + y * 2) % 11 === 0 || (x * 2 - y) % 13 === 0 ? -18 : 0;
     return [155 + v + w + crack, 195 + v + w + crack, 235 + v + w + crack];
+  });
+  put(263, (x, y, R) => {
+    const v = R(x, y, 285) * 12 - 6;
+    const edge = x < 2 || x > 13 || y < 2 || y > 13;
+    const rim = (x < 3 || x > 12) && (y < 3 || y > 12);
+    if (rim) return [140 + v, 140 + v, 148 + v];
+    if (edge) return [105 + v, 105 + v, 112 + v];
+    const leg = (y > 12 && (x % 6 === 1 || x % 6 === 2));
+    if (leg) return [88 + v, 88 + v, 95 + v];
+    return [62 + v, 62 + v, 68 + v];
+  });
+  put(264, (x, y, R) => {
+    const v = R(x, y, 285) * 12 - 6;
+    const edge = x < 2 || x > 13 || y < 2 || y > 13;
+    const rim = (x < 3 || x > 12) && (y < 3 || y > 12);
+    if (rim) return [140 + v, 140 + v, 148 + v];
+    if (edge) return [105 + v, 105 + v, 112 + v];
+    const wv = R(Math.floor(x / 2), 0, 286) * 20 - 10;
+    return [48 + wv, 92 + wv, 168 + wv];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -5013,6 +5034,7 @@ function doPlace() {
   }
   if (hit.id === BELL) { tone(880, 0.5, 'triangle', 0.2); setTimeout(() => tone(660, 0.4, 'triangle', 0.15), 180); beaconToast('The bell rings out!'); return; }
   if (hit.id === LOOM) { useLoom(hit, id); return; }
+  if (hit.id === CAULDRON || hit.id === WATER_CAULDRON) { useCauldron(hit, id); return; }
   if (hit.id === COMPOSTER) { useComposter(hit, id); return; }
   if (id === BONEMEAL) { useBonemeal(hit); return; }
   if (hit.id === LODESTONE && id === COMPASS) {
@@ -5479,6 +5501,7 @@ const RECIPES = [
   { out: LECTERN, n: 1, need: { [PLANKS]: 4, [BOOK]: 1 } },
   { out: SMOKER, n: 1, need: { [LOG]: 4, [IRON_INGOT]: 1 } },
   { out: BARREL, n: 1, need: { [PLANKS]: 7 } },
+  { out: CAULDRON, n: 1, need: { [IRON_INGOT]: 7 } },
   { out: SNOWBALL, n: 4, need: { [SNOWB]: 1 } },
   { out: W_PICK, n: 1, need: { [PLANKS]: 3, [STICK]: 2 } },
   { out: S_PICK, n: 1, need: { [COBBLE]: 3, [STICK]: 2 } },
@@ -6732,6 +6755,12 @@ function randomTickBlock(x, y, z, id) {
     setBlock(x, y, z, WATER);
     return;
   }
+  if (id === CAULDRON && weather !== 'clear') {
+    let open = true;
+    for (let oy = y + 1; oy < CH; oy++) { const b = getBlock(x, oy, z); if (SOLID[b] && !TRANS[b]) { open = false; break; } }
+    if (open && Math.random() < 0.3) setBlock(x, y, z, WATER_CAULDRON);
+    return;
+  }
   if (id === KELP) {
     const above = getBlock(x, y + 1, z);
     if (Math.random() < 0.2 && above === WATER) {
@@ -6820,6 +6849,9 @@ function lightningStrike() {
   setTimeout(() => flashEl.style.opacity = 0, 120);
   noiseBurst(0.5, 0.4);
   if (player.mode === 'survival' && Math.hypot(player.pos.x - x, player.pos.z - z) < 3 && !rodHit) damagePlayer(5, new THREE.Vector3(x, y, z));
+  const tb = getBlock(x, ry, z), tb2 = getBlock(x, ry - 1, z);
+  if (tb === TNT) { setBlock(x, ry, z, AIR); igniteTNT(x, ry, z); }
+  else if (tb2 === TNT) { setBlock(x, ry - 1, z, AIR); igniteTNT(x, ry - 1, z); }
   for (let i = mobs.length - 1; i >= 0; i--) {
     const m = mobs[i];
     if (Math.hypot(m.pos.x - x, m.pos.z - z) < 3) {
@@ -7337,6 +7369,29 @@ function useLoom(hit, heldId) {
     return;
   }
   beaconToast('Loom: use a dye on a white banner');
+}
+function useCauldron(hit, heldId) {
+  if (hit.id === WATER_CAULDRON && heldId === GLASSBOTTLE) {
+    if (player.mode === 'survival') {
+      if (invCount(GLASSBOTTLE) <= 0) { beaconToast('Need a glass bottle'); return; }
+      invTake(GLASSBOTTLE, 1);
+      invAdd(WATER_BOTTLE, 1);
+      updateHotbar();
+    }
+    setBlock(hit.x, hit.y, hit.z, CAULDRON);
+    burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.7, hit.z + 0.5), 0x4488dd);
+    tone(420, 0.12, 'sine', 0.1);
+  } else if (hit.id === CAULDRON && heldId === WATER_BOTTLE) {
+    if (player.mode === 'survival') {
+      if (invCount(WATER_BOTTLE) <= 0) { beaconToast('Need a water bottle'); return; }
+      invTake(WATER_BOTTLE, 1);
+      invAdd(GLASSBOTTLE, 1);
+      updateHotbar();
+    }
+    setBlock(hit.x, hit.y, hit.z, WATER_CAULDRON);
+    burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.7, hit.z + 0.5), 0x66aaff);
+    tone(320, 0.12, 'sine', 0.1);
+  }
 }
 function useComposter(hit, heldId) {
   const ck = hit.x + ',' + hit.y + ',' + hit.z;
