@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -430,6 +430,10 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[N_SWORD] = { n: 'Netherite Sword', item: true, tool: { type: 'sword', lvl: 5, mult: 1, dmg: 8 }, t: [192, 192, 192] };
   DEFS[N_PICK] = { n: 'Netherite Pickaxe', item: true, tool: { type: 'pick', lvl: 5, mult: 9, dmg: 5 }, t: [193, 193, 193] };
   DEFS[MAP] = { n: 'Map', item: true, t: [194, 194, 194] };
+  DEFS[JUNGLE_LOG] = { n: 'Jungle Log', t: [195, 195, 6], hard: 0.9 };
+  DEFS[JUNGLE_LEAVES] = { n: 'Jungle Leaves', t: [196, 196, 196], trans: true, hard: 0.2, drop: 0 };
+  DEFS[MELON] = { n: 'Melon', t: [197, 197, 197], hard: 0.8 };
+  DEFS[MELON_SLICE] = { n: 'Melon Slice', item: true, food: 2, t: [198, 198, 198] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -460,7 +464,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -1525,6 +1529,27 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (land) return [110 + v, 165 + v, 80 + v];
     return [215 + v, 195 + v, 150 + v];
   });
+  put(195, (x, y, R) => {
+    const v = R(x, y, 195) * 14 - 7;
+    const streak = x % 5 === 2;
+    return streak ? [120 + v, 90 + v, 50 + v] : [155 + v, 115 + v, 70 + v];
+  });
+  put(196, (x, y, R) => {
+    const v = R(x, y, 196) * 16 - 8;
+    return [40 + v, 125 + v, 35 + v, 220];
+  });
+  put(197, (x, y, R) => {
+    const v = R(x, y, 197) * 14 - 7;
+    const stripe = (x + y) % 6 < 2;
+    return stripe ? [90 + v, 150 + v, 40 + v] : [130 + v, 190 + v, 60 + v];
+  });
+  put(198, (x, y, R) => {
+    const v = R(x, y, 198) * 14 - 7;
+    const wedge = x >= 3 && x <= 12 && y >= 4 && y <= 11 && Math.abs(x - y) < 6;
+    if (!wedge) return [0, 0, 0, 0];
+    const rind = x <= 4 || x >= 11 || y <= 5 || y >= 10;
+    return rind ? [90 + v, 140 + v, 40 + v] : [200 + v, 60 + v, 55 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -1577,6 +1602,7 @@ function biomeAt(x, z) {
   if (t > 0.62 && h < 0.46) return 'desert';
   if (swampNoise(x, z) > 0.67) return 'swamp';
   if (t < 0.34) return 'snow';
+  if (t > 0.55 && h > 0.5) return 'jungle';
   if (h > 0.56) return 'forest';
   return 'plains';
 }
@@ -1772,6 +1798,7 @@ function genChunkData(cx, cz) {
       if (top === GRASS) {
         if (r < (biome === 'swamp' ? 0.22 : 0.08)) put(wx, h + 1, wz, TALLGRASS, true);
         else if (r < 0.095 && biome !== 'swamp') put(wx, h + 1, wz, FLOWER, true);
+        else if (r < 0.011 && biome === 'jungle') put(wx, h + 1, wz, MELON);
         else if (r < 0.098 && biome === 'plains') put(wx, h + 1, wz, BEEHIVE);
       } else if (top === SAND && biome === 'desert' && r < 0.007) {
         const chh = 2 + Math.floor(ihash(wx, 888, wz) * 2);
@@ -1789,15 +1816,16 @@ function genChunkData(cx, cz) {
     const th = heightAt(tx, tz);
     if (th <= WATER_Y || th + 7 >= CH) continue;
     const biome = biomeAt(tx, tz);
-    const p = biome === 'forest' ? 0.028 : biome === 'plains' ? 0.005 : biome === 'snow' ? 0.008 : biome === 'swamp' ? 0.014 : 0;
+    const p = biome === 'jungle' ? 0.05 : biome === 'forest' ? 0.028 : biome === 'plains' ? 0.005 : biome === 'snow' ? 0.008 : biome === 'swamp' ? 0.014 : 0;
     if (ihash(tx, 555, tz) >= p) continue;
     const birch = biome === 'forest' && ihash(tx, 557, tz) < 0.3;
-    const logId = birch ? BIRCH_LOG : LOG;
-    const leafId = birch ? BIRCH_LEAVES : LEAVES;
-    const trunkH = 4 + Math.floor(ihash(tx, 556, tz) * 3);
+    const jungle = biome === 'jungle';
+    const logId = jungle ? JUNGLE_LOG : birch ? BIRCH_LOG : LOG;
+    const leafId = jungle ? JUNGLE_LEAVES : birch ? BIRCH_LEAVES : LEAVES;
+    const trunkH = jungle ? 7 + Math.floor(ihash(tx, 556, tz) * 5) : 4 + Math.floor(ihash(tx, 556, tz) * 3);
     for (let i = 1; i <= trunkH; i++) put(tx, th + i, tz, logId, true);
-    for (let dy = trunkH - 2; dy <= trunkH + 1; dy++) {
-      const rad = dy >= trunkH ? 1 : 2;
+    for (let dy = trunkH - (jungle ? 3 : 2); dy <= trunkH + 1; dy++) {
+      const rad = dy >= trunkH ? 1 : jungle ? 3 : 2;
       for (let ox = -rad; ox <= rad; ox++) for (let oz = -rad; oz <= rad; oz++) {
         if (ox === 0 && oz === 0 && dy <= trunkH) continue;
         if (Math.abs(ox) === rad && Math.abs(oz) === rad && ihash(tx + ox, th + dy, tz + oz) > 0.4) continue;
@@ -3531,7 +3559,7 @@ function mobSpawning(dt, isNight) {
   else if (isNight && biomeAt(x, z) === 'snow' && roll < 0.3) type = 'stray';
   else if (isNight && biomeAt(x, z) === 'swamp' && roll < 0.25) type = roll < 0.12 ? 'witch' : 'slime';
   else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? 'zombie' : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
-  else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.94 ? 'irongolem' : biomeAt(x, z) === 'forest' && roll < 0.97 ? 'ocelot' : villageChunkAt(x >> 4, z >> 4) && roll < 0.97 ? 'cat' : null;
+  else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.94 ? 'irongolem' : (biomeAt(x, z) === 'forest' || biomeAt(x, z) === 'jungle') && roll < 0.97 ? 'ocelot' : villageChunkAt(x >> 4, z >> 4) && roll < 0.97 ? 'cat' : null;
   if (!type) return;
   if (type === 'villager') { spawnVillager(x + 0.5, y, z + 0.5); return; }
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -3902,6 +3930,8 @@ function doBreak(hit) {
     if (hit.id === STONE) dropId = COBBLE;
     if (hit.id === GRASS || hit.id === SNOWGRASS) dropId = DIRT;
     if (enchLvl(hotbar[sel], 'Silk Touch') > 0 && (hit.id === STONE || hit.id === GLOWSTONE || hit.id === GLASS)) dropId = hit.id;
+    if (hit.id === MELON) invAdd(MELON_SLICE, 3 + ((Math.random() * 5) | 0));
+    if (hit.id === MELON) dropId = MELON_SLICE;
     if (hit.id === SNOWGRASS) invAdd(SNOWBALL, 2);
     if (hit.id === SNOWB) { dropId = null; invAdd(SNOWBALL, 4); }
     if (hit.id === BEEHIVE) { hives.delete(hit.x + ',' + hit.y + ',' + hit.z); angerBees(hit.x, hit.y, hit.z); }
@@ -4880,6 +4910,8 @@ RECIPES.push({ out: NETHERITE_INGOT, n: 1, need: { [NETHERITE_SCRAP]: 4, [GOLD_I
 RECIPES.push({ out: N_SWORD, n: 1, need: { [D_SWORD]: 1, [NETHERITE_INGOT]: 1 } });
 RECIPES.push({ out: N_PICK, n: 1, need: { [D_PICK]: 1, [NETHERITE_INGOT]: 1 } });
 RECIPES.push({ out: MAP, n: 1, need: { [PAPER]: 8 } });
+RECIPES.push({ out: MELON_SLICE, n: 9, need: { [MELON]: 1 } });
+RECIPES.push({ out: MELON, n: 1, need: { [MELON_SLICE]: 9 } });
 
 const $ = id => document.getElementById(id);
 const hotbarEl = $('hotbar');
@@ -6037,7 +6069,7 @@ function spawnerTick() {
   }
 }
 function mapColorFor(b, h) {
-  const base = { plains: [110, 170, 70], forest: [60, 120, 45], desert: [210, 190, 120], snow: [235, 240, 245], swamp: [70, 100, 60], badlands: [200, 120, 50] }[b] || [110, 170, 70];
+  const base = { plains: [110, 170, 70], forest: [60, 120, 45], jungle: [40, 140, 40], desert: [210, 190, 120], snow: [235, 240, 245], swamp: [70, 100, 60], badlands: [200, 120, 50] }[b] || [110, 170, 70];
   const sh = Math.max(0.6, Math.min(1.3, 0.75 + (h - 30) * 0.012));
   return [base[0] * sh, base[1] * sh, base[2] * sh];
 }
