@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -498,6 +498,10 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[ICE] = { n: 'Ice', t: [262, 262, 262], trans: true, hard: 0.5, drop: 0 };
   DEFS[CAULDRON] = { n: 'Cauldron', t: [263, 263, 263], hard: 2.2, drop: CAULDRON };
   DEFS[WATER_CAULDRON] = { n: 'Water Cauldron', t: [264, 264, 264], hard: 2.2, drop: CAULDRON };
+  DEFS[CAKE] = { n: 'Cake', t: [265, 265, 265], hard: 0.5, drop: 0 };
+  DEFS[EGG] = { n: 'Egg', item: true, t: [266, 266, 266] };
+  DEFS[MILK] = { n: 'Milk', item: true, t: [267, 267, 267] };
+  DEFS[PUMPKIN_PIE] = { n: 'Pumpkin Pie', item: true, food: 8, t: [268, 268, 268] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -1993,6 +1997,42 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (edge) return [105 + v, 105 + v, 112 + v];
     const wv = R(Math.floor(x / 2), 0, 286) * 20 - 10;
     return [48 + wv, 92 + wv, 168 + wv];
+  });
+  put(265, (x, y, R) => {
+    const v = R(x, y, 287) * 10 - 5;
+    const top = y < 4;
+    if (top) return [245 + v, 235 + v, 220 + v];
+    const side = y < 13;
+    if (side) {
+      const layer = y % 3 === 0;
+      const cherry = (x === 7 || x === 8) && y === 5;
+      if (cherry) return [200 + v, 40 + v, 40 + v];
+      return layer ? [235 + v, 190 + v, 140 + v] : [250 + v, 245 + v, 235 + v];
+    }
+    return [200 + v, 170 + v, 120 + v];
+  });
+  put(266, (x, y, R) => {
+    const v = R(x, y, 288) * 10 - 5;
+    const egg = Math.hypot((x - 7.5) * 0.8, (y - 8.5) * 0.68) < 6;
+    if (!egg) return [0, 0, 0, 0];
+    const shade = x > 9 ? -12 : 0;
+    return [240 + v + shade, 228 + v + shade, 200 + v + shade];
+  });
+  put(267, (x, y, R) => {
+    const v = R(x, y, 289) * 8 - 4;
+    const neck = x >= 6 && x <= 9 && y >= 2 && y <= 6;
+    if (neck) return [215 + v, 220 + v, 228 + v];
+    const body = x >= 4 && x <= 11 && y >= 7 && y <= 14;
+    if (body) return [235 + v, 238 + v, 244 + v];
+    return [0, 0, 0, 0];
+  });
+  put(268, (x, y, R) => {
+    const v = R(x, y, 290) * 12 - 6;
+    const crust = y >= 12;
+    if (crust) return [205 + v, 150 + v, 85 + v];
+    const fill = Math.hypot(x - 7.5, (y - 7) * 1.4) < 6.4;
+    if (!fill) return [0, 0, 0, 0];
+    return [235 + v, 165 + v, 70 + v];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -4034,6 +4074,10 @@ function updateMob(m, dt, isNight) {
   }
   m.vel.y -= GRAVITY * dt;
   if (m.type === 'chicken' && m.vel.y < 0) m.vel.y = Math.max(m.vel.y, -2.2);
+  if (m.type === 'chicken' && !m.baby) {
+    m.eggT = (m.eggT === undefined ? 200 + Math.random() * 200 : m.eggT) - dt;
+    if (m.eggT <= 0) { m.eggT = 300; invAdd(EGG, 1); tone(800, 0.1, 'sine', 0.06); }
+  }
   if (m.type === 'blaze') { m.vel.y = Math.sin((m.walkT || 0) * 0.7) * 0.9; m.model.legs.forEach((r, i) => r.rotation.y = (m.walkT || 0) * 0.05 + i); }
   if (m.type === 'bat') { m.vel.y = Math.sin((m.walkT || 0) * 6) * 0.7 + 0.12; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 16 + i * Math.PI) * 0.9); if (Math.random() < 0.03) m.yaw += (Math.random() - 0.5) * 2.4; }
   if (m.type === 'parrot') { if (m.tamed && distP > 3) { m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z); m.vel.y = Math.max(0.02, Math.min(0.5, (player.pos.y + 1.5 - m.pos.y) * 0.25)); } else m.vel.y = Math.sin((m.walkT || 0) * 4) * 0.5 + 0.08; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 14 + i * Math.PI) * 0.8); if (Math.random() < 0.02 && !(m.tamed && distP > 3)) m.yaw += (Math.random() - 0.5) * 2; }
@@ -4889,6 +4933,16 @@ function doPlace() {
     }
     return;
   }
+  if (mobHit && mobHit.type === 'cow' && id === GLASSBOTTLE) {
+    if (player.mode === 'survival') {
+      if (invCount(GLASSBOTTLE) <= 0) { beaconToast('Need a glass bottle'); return; }
+      invTake(GLASSBOTTLE, 1);
+      invAdd(MILK, 1);
+      updateHotbar();
+    }
+    tone(350, 0.2, 'sine', 0.08);
+    return;
+  }
   if (mobHit && (mobHit.type === 'villager' || mobHit.type === 'wanderer') && !mobHit.baby) {
     openTrade(mobHit);
     return;
@@ -5050,6 +5104,7 @@ function doPlace() {
   }
   if (hit.id === BELL) { tone(880, 0.5, 'triangle', 0.2); setTimeout(() => tone(660, 0.4, 'triangle', 0.15), 180); beaconToast('The bell rings out!'); return; }
   if (hit.id === LOOM) { useLoom(hit, id); return; }
+  if (hit.id === CAKE) { eatCake(hit); return; }
   if (hit.id === CAULDRON || hit.id === WATER_CAULDRON) { useCauldron(hit, id); return; }
   if (hit.id === COMPOSTER) { useComposter(hit, id); return; }
   if (id === BONEMEAL) { useBonemeal(hit); return; }
@@ -5517,6 +5572,8 @@ const RECIPES = [
   { out: LECTERN, n: 1, need: { [PLANKS]: 4, [BOOK]: 1 } },
   { out: SMOKER, n: 1, need: { [LOG]: 4, [IRON_INGOT]: 1 } },
   { out: BARREL, n: 1, need: { [PLANKS]: 7 } },
+  { out: PUMPKIN_PIE, n: 1, need: { [PUMPKIN]: 1, [SUGAR]: 1, [EGG]: 1 } },
+  { out: CAKE, n: 1, need: { [MILK]: 1, [SUGAR]: 2, [EGG]: 1, [WHEAT_ITEM]: 3 } },
   { out: CAULDRON, n: 1, need: { [IRON_INGOT]: 7 } },
   { out: SNOWBALL, n: 4, need: { [SNOWB]: 1 } },
   { out: W_PICK, n: 1, need: { [PLANKS]: 3, [STICK]: 2 } },
@@ -7391,6 +7448,18 @@ function useLoom(hit, heldId) {
     return;
   }
   beaconToast('Loom: use a dye on a white banner');
+}
+const cakeSlices = new Map();
+function eatCake(hit) {
+  const k = hit.x + ',' + hit.y + ',' + hit.z;
+  if (player.hunger >= 20 && player.health >= 20) return;
+  const left = cakeSlices.get(k) === undefined ? 6 : cakeSlices.get(k);
+  player.hunger = Math.min(20, player.hunger + 2);
+  player.health = Math.min(20, player.health + 0.5);
+  burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.4, hit.z + 0.5), 0xf5e6c8);
+  tone(500, 0.1, 'sine', 0.08);
+  if (left <= 1) { cakeSlices.delete(k); setBlock(hit.x, hit.y, hit.z, AIR); }
+  else cakeSlices.set(k, left - 1);
 }
 function useCauldron(hit, heldId) {
   if (hit.id === WATER_CAULDRON && heldId === GLASSBOTTLE) {
