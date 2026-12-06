@@ -83,6 +83,19 @@ python3 -m http.server 8000
   skeletons (melee, drop coal and wither skulls) alongside the blazes
 - **Emerald ore** — rare ore that needs an iron pick, drops emeralds (+5 XP) to feed the trade
   economy
+- **Ghasts** — huge white flying terrors of the Nether: they hover above you, wail, and lob
+  explosive fireballs that crater the netherrack (and chain-ignite TNT). Kill one for gunpowder
+  and ghast tears — tears brew into Regeneration potions
+- **Splash potions** — combine any potion with gunpowder (creepers and ghasts drop it now, and
+  TNT is crafted from it like Java) into a throwable splash bottle; the splash applies its effect
+  to you and angers nearby hostiles within a 4.5-block radius. Right-click to throw
+- **Item durability** — real Java values (wooden 59, stone 131, iron 250, diamond 1561, bow 384,
+  shears 238). Every block mined, mob hit and arrow fired costs a use; a green→red bar under the
+  hotbar icon shows what's left, and the tool shatters with a crack at zero
+- **Swamp biome** — flat, waterlogged lowlands with water pools, thick tall grass, more oak trees,
+  and slimes rising at night far more often than anywhere else
+- **Badlands biome** — banded terracotta canyons capped with red sand, with extra gold ore in the
+  shallows (below y=34)
 - **Potions & brewing** — craft a brewing stand, fill glass bottles at water, and brew 4 potions
   (Sugar → Speed 1:30, Blaze Powder → Strength 1:30, Apple → Regeneration 0:45, Magma Cream → Fire
   Resistance 3:00); each brew burns 1 blaze powder, drinking returns the empty bottle. Live effect
@@ -130,7 +143,7 @@ python3 -m http.server 8000
   glide), zombies (chase at night, burn at dawn), creepers (chase, hiss, flash and explode up
   close — bigger when lightning-charged), skeletons (ranged archers), spiders (night hunters that
   climb) and piglins (group-aggro guardians of the Nether)
-- Crafting menu with 50 recipes + 9 furnace smelting recipes
+- Crafting menu with 54 recipes + 9 furnace smelting recipes
 - Armor bar and XP level readout in the HUD; armor reduces incoming damage using the real
   Java damage formula (armor points + toughness)
 - TNT: punch it to ignite — chain explosions
@@ -155,7 +168,7 @@ mob AI and pathfinding, crafting/enchanting/hunger/XP math, weather and dimensio
 | Shift | Sneak / fly down |
 | W double-tap | Sprint |
 | Left click | Break block / attack mob / charge bow (hold, release to fire) |
-| Right click | Place block / eat / use (doors, levers, repeaters, chests, brewing stands, enchanting tables, feed animals, fill end portal frames, ignite portals & TNT) |
+| Right click | Place block / eat / use (doors, levers, repeaters, chests, brewing stands, enchanting tables, throw splash potions, feed animals, fill end portal frames, ignite portals & TNT) |
 | 1–9, mouse wheel | Select hotbar slot |
 | E | Inventory |
 | C | Crafting (survival) |

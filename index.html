@@ -209,7 +209,8 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   CHEST = 53, LADDER = 54, RSORE = 55, RSRPT = 56, RSRPT_ON = 57,
   ENDSTONE = 58, ENDPFRAME = 59, ENDPFRAME_EYE = 60, ENDPORTAL = 61,
   NETHERBRICK = 62, SOULSAND = 63, EMERALD_ORE = 64, SKULL_BLOCK = 65,
-  BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71;
+  BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71,
+  TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -222,7 +223,9 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   EMERALD = 157, SHEARS = 158, WSKULL = 159, NETHER_STAR = 160,
   GLASSBOTTLE = 161, WATER_BOTTLE = 162, POTION_SPEED = 163, POTION_STRENGTH = 164,
   POTION_REGEN = 165, POTION_FIRE = 166, SUGAR = 167, MAGMA_CREAM = 168, SLIMEBALL = 169,
-  LAPIS = 170, BOOK = 171, NETHERWART = 172;
+  LAPIS = 170, BOOK = 171, NETHERWART = 172,
+  GUNPOWDER = 173, GHAST_TEAR = 174,
+  SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -296,7 +299,13 @@ const DEFS = [null,
   { n: 'Nether Wart', t: [123, 123, 123], cross: true, solid: false, hard: 0.05 },
   { n: 'Nether Wart', t: [124, 124, 124], cross: true, solid: false, hard: 0.05 },
   { n: 'Lapis Ore', t: [135, 135, 135], hard: 2 },
+  { n: 'Terracotta', t: [144, 144, 144], hard: 1.25 },
+  { n: 'Orange Terracotta', t: [145, 145, 145], hard: 1.25 },
+  { n: 'Yellow Terracotta', t: [146, 146, 146], hard: 1.25 },
+  { n: 'Red Terracotta', t: [147, 147, 147], hard: 1.25 },
+  { n: 'Red Sand', t: [148, 148, 148], hard: 0.5 },
 ];
+DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
 DEFS[STICK] = { n: 'Stick', item: true, t: [47, 47, 47] };
 DEFS[RAW_IRON] = { n: 'Raw Iron', item: true, t: [48, 48, 48] };
@@ -355,6 +364,12 @@ DEFS[SLIMEBALL] = { n: 'Slimeball', item: true, t: [133, 133, 133] };
 DEFS[LAPIS] = { n: 'Lapis Lazuli', item: true, t: [134, 134, 134] };
 DEFS[BOOK] = { n: 'Book', item: true, t: [136, 136, 136] };
 DEFS[NETHERWART] = { n: 'Nether Wart', item: true, plantable: true, t: [137, 137, 137] };
+DEFS[GUNPOWDER] = { n: 'Gunpowder', item: true, t: [138, 138, 138] };
+DEFS[GHAST_TEAR] = { n: 'Ghast Tear', item: true, t: [139, 139, 139] };
+DEFS[SPLASH_SPEED] = { n: 'Splash Potion of Speed', item: true, splash: 'speed', t: [140, 140, 140] };
+DEFS[SPLASH_STRENGTH] = { n: 'Splash Potion of Strength', item: true, splash: 'strength', t: [141, 141, 141] };
+DEFS[SPLASH_REGEN] = { n: 'Splash Potion of Regeneration', item: true, splash: 'regen', t: [142, 142, 142] };
+DEFS[SPLASH_FIRE] = { n: 'Splash Potion of Fire Resistance', item: true, splash: 'fire', t: [143, 143, 143] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -377,6 +392,7 @@ const BLOCK_CLASS = {
   [ENDSTONE]: 'pick', [RSRPT]: 'pick', [RSRPT_ON]: 'pick',
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
+  [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
 const REQ_LVL = {
   [STONE]: 1, [COBBLE]: 1, [COAL]: 1, [SANDSTONE]: 1, [STONEBRICK]: 1, [MOSSCOBBLE]: 1, [BRICK]: 1, [FURNACE]: 1,
@@ -384,7 +400,7 @@ const REQ_LVL = {
   [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 18, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 19, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1084,6 +1100,42 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (y < 3) return [90 + v, 40 + v, 100 + v];
     return [170 + v, 80 + v, 170 + v];
   });
+  put(138, (x, y, R) => {
+    const v = R(x, y, 138) * 24 - 12;
+    const g = Math.abs(x - 7.5) + Math.abs(y - 7.5) < 5.5;
+    return g ? [70 + v, 70 + v, 75 + v] : [0, 0, 0, 0];
+  });
+  put(139, (x, y, R) => {
+    const v = R(x, y, 139) * 16 - 8;
+    const w = Math.abs(y - 9) + Math.max(0, Math.abs(x - 7.5) - (y - 4) * 0.35) < 4.5;
+    return w && y > 3 ? [235 + v, 245 + v, 250, 220] : [0, 0, 0, 0];
+  });
+  const sbottle = (tile, liquid) => put(tile, (x, y, R) => {
+    if (x > 5 && x < 10 && y < 3) return [235, 235, 235];
+    if (x > 6 && x < 9 && y < 5) return [205, 230, 235, 160];
+    const body = x > 3 && x < 12 && y > 4 && y < 14;
+    if (!body) return [0, 0, 0, 0];
+    if (y > 11) return liquid;
+    if (x < 5 || x > 10) return [205, 230, 235, 160];
+    return [0, 0, 0, 0];
+  });
+  sbottle(140, [90, 200, 255]);
+  sbottle(141, [190, 70, 60]);
+  sbottle(142, [240, 110, 160]);
+  sbottle(143, [250, 160, 40]);
+  const terracotta = (tile, base) => put(tile, (x, y, R) => {
+    const v = R(x, y, tile) * 18 - 9;
+    const band = Math.floor(y / 4) % 2 ? 10 : 0;
+    return [base[0] + v - band, base[1] + v - band, base[2] + v - band];
+  });
+  terracotta(144, [150, 98, 62]);
+  terracotta(145, [216, 127, 51]);
+  terracotta(146, [222, 178, 82]);
+  terracotta(147, [142, 60, 46]);
+  put(148, (x, y, R) => {
+    const v = R(x, y, 148) * 22 - 11;
+    return [190 + v, 100 + v, 60 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -1128,10 +1180,13 @@ function tileUV(tile, u, v) {
   return [(tx + e + u * (1 - 2 * e)) / ATLAS_COLS, 1 - (ty + 1 - (e + v * (1 - 2 * e))) / ATLAS_ROWS];
 }
 
+function swampNoise(x, z) { return fbm2(x * 0.0025 + 321, z * 0.0025 + 654, 2); }
 function biomeAt(x, z) {
   const t = fbm2(x * 0.003 + 533, z * 0.003 + 533, 3);
   const h = fbm2(x * 0.003 - 777, z * 0.003 + 999, 3);
+  if (t > 0.61 && h > 0.50 && h < 0.56) return 'badlands';
   if (t > 0.62 && h < 0.46) return 'desert';
+  if (swampNoise(x, z) > 0.67) return 'swamp';
   if (t < 0.34) return 'snow';
   if (h > 0.56) return 'forest';
   return 'plains';
@@ -1142,6 +1197,7 @@ function heightAt(x, z) {
   let h = 25 + base * 13;
   const mm = Math.max(0, m - 0.56) / 0.44;
   h += mm * mm * 58;
+  if (swampNoise(x, z) > 0.67 && h < 40) { h = 32 + (h - 31) * 0.3; if (ihash(x, 631, z) < 0.18) h = WATER_Y - 2; }
   return Math.floor(h);
 }
 
@@ -1268,10 +1324,11 @@ function genChunkData(cx, cz) {
           else if (y < 20 && r < 0.024 && r > 0.021) id = GOLD;
           else if (y < 14 && r < 0.0265 && r > 0.0245) id = DIAMOND;
           else if (y < 24 && r < 0.0285 && r > 0.0265) id = LAPIS_ORE;
+          else if (biome === 'badlands' && y < 34 && r > 0.0285 && r < 0.031) id = GOLD;
         }
       }
-      else if (y <= h - 1) id = h >= 58 ? STONE : biome === 'desert' ? SAND : (h <= WATER_Y + 1 ? SAND : DIRT);
-      else if (y === h) id = h >= 58 ? SNOWGRASS : biome === 'desert' ? SAND : biome === 'snow' ? SNOWGRASS : (h < WATER_Y ? SAND : GRASS);
+      else if (y <= h - 1) id = h >= 58 ? STONE : biome === 'desert' ? SAND : biome === 'badlands' ? (Math.floor(y / 2) % 4 === 0 ? TERRA2 : Math.floor(y / 2) % 4 === 1 ? TERRA3 : Math.floor(y / 2) % 4 === 2 ? TERRA4 : TERRA1) : (h <= WATER_Y + 1 ? SAND : DIRT);
+      else if (y === h) id = h >= 58 ? SNOWGRASS : biome === 'desert' || biome === 'badlands' ? (biome === 'badlands' ? REDSAND : SAND) : biome === 'snow' ? SNOWGRASS : (h < WATER_Y ? SAND : GRASS);
       else if (y <= WATER_Y) id = WATER;
       if (id !== AIR) d[(y * CS + lz) * CS + lx] = id;
     }
@@ -1279,8 +1336,8 @@ function genChunkData(cx, cz) {
       const top = d[(h * CS + lz) * CS + lx];
       const r = ihash(wx, 777, wz);
       if (top === GRASS) {
-        if (r < 0.08) put(wx, h + 1, wz, TALLGRASS, true);
-        else if (r < 0.095) put(wx, h + 1, wz, FLOWER, true);
+        if (r < (biome === 'swamp' ? 0.22 : 0.08)) put(wx, h + 1, wz, TALLGRASS, true);
+        else if (r < 0.095 && biome !== 'swamp') put(wx, h + 1, wz, FLOWER, true);
       } else if (top === SAND && biome === 'desert' && r < 0.007) {
         const chh = 2 + Math.floor(ihash(wx, 888, wz) * 2);
         for (let i = 1; i <= chh; i++) put(wx, h + i, wz, CACTUS, true);
@@ -1291,7 +1348,7 @@ function genChunkData(cx, cz) {
     const th = heightAt(tx, tz);
     if (th <= WATER_Y || th + 7 >= CH) continue;
     const biome = biomeAt(tx, tz);
-    const p = biome === 'forest' ? 0.028 : biome === 'plains' ? 0.005 : biome === 'snow' ? 0.008 : 0;
+    const p = biome === 'forest' ? 0.028 : biome === 'plains' ? 0.005 : biome === 'snow' ? 0.008 : biome === 'swamp' ? 0.014 : 0;
     if (ihash(tx, 555, tz) >= p) continue;
     const birch = biome === 'forest' && ihash(tx, 557, tz) < 0.3;
     const logId = birch ? BIRCH_LOG : LOG;
@@ -1947,6 +2004,27 @@ function makeChicken() {
   }
   return { group: g, legs };
 }
+function makeGhast() {
+  const g = new THREE.Group();
+  const white = new THREE.MeshLambertMaterial({ color: 0xf0f0f0 });
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0xcc2222 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.7, 1.7), white);
+  body.position.y = 1.55; g.add(body);
+  for (const ex of [-0.38, 0.38]) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.05), eyeM);
+    e.position.set(ex, 1.9, 0.88); g.add(e);
+  }
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.3, 0.05), eyeM);
+  mouth.position.set(0, 1.35, 0.88); g.add(mouth);
+  const legs = [];
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2;
+    const t = new THREE.Mesh(new THREE.BoxGeometry(0.22, 1.1, 0.22), white);
+    t.position.set(Math.cos(a) * 0.55, 0.5, Math.sin(a) * 0.55);
+    t.userData.a = a; g.add(t); legs.push(t);
+  }
+  return { group: g, legs };
+}
 function makeCreeper() {
   const g = new THREE.Group();
   const green = new THREE.MeshLambertMaterial({ color: 0x54a044 });
@@ -1966,14 +2044,14 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'villager' ? makeVillager() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'villager' ? makeVillager() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize });
   return mobs[mobs.length - 1];
 }
 function mobHeight(t) {
-  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -2033,6 +2111,28 @@ function updateMob(m, dt, isNight) {
   if (m.type === 'sheep' && m.sheared) {
     m.regrowT -= dt;
     if (m.regrowT <= 0) { m.sheared = false; m.model.woolMats.forEach(mm => mm.color.setHex(0xeeeae2)); }
+  }
+  if (m.type === 'ghast') {
+    m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+    const hover = new THREE.Vector3(player.pos.x - m.pos.x, 0, player.pos.z - m.pos.z);
+    const hd = hover.length();
+    if (hd > 16) hover.multiplyScalar(1.4 / hd);
+    else if (hd < 8) hover.multiplyScalar(-1.0 / Math.max(hd, 0.5));
+    else hover.set(0, 0, 0);
+    const dy = (player.pos.y + 7) - m.pos.y;
+    m.vel.x = hover.x; m.vel.z = hover.z; m.vel.y = Math.sign(dy) * Math.min(Math.abs(dy), 1.2);
+    m.atkT -= dt;
+    if (m.atkT <= 0 && distP < 40 && hasLineOfSight(m)) { m.atkT = 3.5; shootGhastBall(m); }
+    entityTryMove(m, m.vel.x * dt, m.vel.y * dt, m.vel.z * dt, 0.7, 2.7);
+    m.model.group.position.copy(m.pos);
+    m.model.group.rotation.y = m.yaw;
+    m.walkT = (m.walkT || 0) + dt;
+    m.model.legs.forEach((l, i) => l.rotation.x = Math.sin(m.walkT * 2 + l.userData.a) * 0.35);
+    if (m.hurtT > 0) {
+      m.hurtT -= dt;
+      if (m.hurtT <= 0) m.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0); });
+    }
+    return;
   }
   if (m.type === 'blaze' && distP < 20) {
     m.atkT -= dt;
@@ -2134,7 +2234,8 @@ let spawnTimer = 0;
 function mobDrop(m) {
   if (player.mode !== 'survival') return;
   if (m.type === 'sheep' && !m.sheared) invAdd(WOOL, 1);
-  else if (m.type === 'creeper') invAdd(COAL, 1);
+  else if (m.type === 'creeper') invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0));
+  else if (m.type === 'ghast') { if (Math.random() < 0.65) invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.5) invAdd(GHAST_TEAR, 1); }
   else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'cow') invAdd(RAW_BEEF, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'chicken') { invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(RAW_CHICK, 1); }
@@ -2145,7 +2246,7 @@ function mobDrop(m) {
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
-  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'wskeleton' ? 5 : 1);
+  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'wskeleton' ? 5 : 1);
 }
 function mobSpawning(dt, isNight) {
   spawnTimer -= dt;
@@ -2162,9 +2263,17 @@ function mobSpawning(dt, isNight) {
   let type = null;
   if (dimension === 'nether') {
     const fort = ihash(x >> 6, z >> 6, 4242) < 0.3;
-    type = fort ? (roll < 0.5 ? 'wskeleton' : 'blaze') : roll < 0.15 ? 'blaze' : roll < 0.5 ? 'piglin' : roll < 0.7 ? 'zombie' : null;
+    type = fort ? (roll < 0.5 ? 'wskeleton' : 'blaze') : roll < 0.12 ? 'ghast' : roll < 0.25 ? 'blaze' : roll < 0.55 ? 'piglin' : roll < 0.75 ? 'zombie' : null;
+    if (type === 'ghast') {
+      const gy = h + 9 + Math.random() * 7;
+      if (gy < CH - 3 && getBlock(x, Math.floor(gy), z) === AIR && getBlock(x, Math.floor(gy) + 1, z) === AIR) {
+        spawnMob('ghast', x + 0.5, gy, z + 0.5);
+      }
+      return;
+    }
   }
   else if (dimension === 'end') type = roll < 0.85 ? 'enderman' : null;
+  else if (isNight && biomeAt(x, z) === 'swamp' && roll < 0.25) type = 'slime';
   else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? 'zombie' : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
   else type = roll < 0.2 ? 'pig' : roll < 0.4 ? 'sheep' : roll < 0.58 ? 'cow' : roll < 0.74 ? 'chicken' : roll < 0.82 ? 'spider' : roll < 0.9 ? 'villager' : null;
   if (!type) return;
@@ -2347,6 +2456,7 @@ function releaseBow() {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.5), new THREE.MeshLambertMaterial({ color: 0xd8d8d2 }));
   mesh.position.copy(from); scene.add(mesh);
   arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, dmg: Math.round((2 + 6 * pw) * (1 + 0.25 * enchLvl(BOW, 'Power'))) });
+  if (player.mode === 'survival') useTool(sel);
   tone(600, 0.1, 'square', 0.08);
 }
 const mouse = { left: false, right: false, placeTimer: 0 };
@@ -2389,6 +2499,7 @@ function attackMob() {
   if (best) {
     best.hp -= meleeDamage();
     best.hurtT = 0.25;
+    if (player.mode === 'survival') useTool(sel);
     if (best.type === 'enderman' && Math.random() < 0.5) endermanTeleport(best);
     addExhaustion(0.1);
     if (best.type === 'spider' || best.type === 'piglin') {
@@ -2419,6 +2530,22 @@ function endermanTeleport(m) {
     tone(500, 0.2, 'sine', 0.1);
     return;
   }
+}
+const MAX_DUR = { [W_PICK]: 59, [S_PICK]: 131, [I_PICK]: 250, [D_PICK]: 1561, [W_SWORD]: 59, [S_SWORD]: 131, [I_SWORD]: 250, [D_SWORD]: 1561, [BOW]: 384, [SHEARS]: 238 };
+function slotDur(i) { return player.dur && player.dur[i] !== undefined ? player.dur[i] : MAX_DUR[hotbar[i]]; }
+function useTool(i) {
+  const id = hotbar[i];
+  if (id === undefined || id === null || !MAX_DUR[id]) return;
+  if (!player.dur) player.dur = {};
+  const left = (player.dur[i] !== undefined ? player.dur[i] : MAX_DUR[id]) - 1;
+  if (left <= 0) {
+    delete player.dur[i];
+    if (player.mode === 'survival') invTake(id, 1);
+    if (invCount(id) <= 0) hotbar[i] = undefined;
+    noiseBurst(0.25, 0.3);
+    tone(200, 0.3, 'square', 0.12);
+  } else player.dur[i] = left;
+  updateHotbar();
 }
 function mineTime(id) {
   const t = TOOL[hotbar[sel]];
@@ -2468,6 +2595,7 @@ function doBreak(hit) {
   }
   setBlock(hit.x, hit.y, hit.z, AIR);
   noiseBurst(0.09, 0.16);
+  if (player.mode === 'survival') useTool(sel);
   if (player.mode === 'survival' && def.drop !== 0) {
     let dropId = hit.id;
     if (hit.id === STONE) dropId = COBBLE;
@@ -2521,6 +2649,7 @@ function doPlace() {
   const id = hotbar[sel];
   if (id === undefined || id === null) return;
   if (DEFS[id] && DEFS[id].item) {
+    if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
     if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART) return;
   }
@@ -2682,6 +2811,30 @@ function useBed(hit) {
   clearTimeout(nameEl._t);
   nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 2000);
 }
+function throwSplash() {
+  const id = hotbar[sel];
+  const name = DEFS[id].splash;
+  if (player.mode === 'survival') {
+    if (invCount(id) <= 0) return;
+    invTake(id, 1);
+    updateHotbar();
+  }
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const from = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z).addScaledVector(dir, 0.4);
+  const vel = dir.clone().multiplyScalar(15); vel.y += 1.5;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.25, 0.25), new THREE.MeshBasicMaterial({ color: 0xaaddff }));
+  mesh.position.copy(from); scene.add(mesh);
+  arrows.push({ pos: from.clone(), vel, mesh, t: 5, fromPlayer: true, splashPotion: name, dmg: 0 });
+  tone(300, 0.15, 'sine', 0.08);
+}
+function splashImpact(name, p) {
+  const R = 4.5;
+  const effDur = { speed: 68, strength: 68, regen: 34, fire: 135 }[name];
+  if (player.pos.distanceTo(p) < R + 1) addEffect(name, effDur);
+  for (const m of mobs) if (m.pos.distanceTo(p) < R + 1) m.angry = m.type === 'zombie' || m.type === 'spider' || m.type === 'piglin' ? true : m.angry;
+  burst(p, 0xaaddff);
+  noiseBurst(0.2, 0.15);
+}
 function eat() {
   const id = hotbar[sel];
   const def = DEFS[id];
@@ -2736,7 +2889,7 @@ const RECIPES = [
   { out: BOOKSHELF, n: 1, need: { [PLANKS]: 6, [WOOL]: 3 } },
   { out: PUMPKIN, n: 1, need: { [SAND]: 2, [TALLGRASS]: 6 } },
   { out: WOOL, n: 1, need: { [TALLGRASS]: 8 } },
-  { out: TNT, n: 1, need: { [SAND]: 4, [COAL]: 5 } },
+  { out: TNT, n: 1, need: { [SAND]: 4, [GUNPOWDER]: 5 } },
   { out: GLOWSTONE, n: 1, need: { [GOLD_INGOT]: 2, [COAL]: 4 } },
   { out: BREAD, n: 1, need: { [WHEAT_ITEM]: 3 } },
   { out: IRON_HELM, n: 1, need: { [IRON_INGOT]: 5 } },
@@ -2764,6 +2917,10 @@ const RECIPES = [
   { out: BOOK, n: 1, need: { [WHEAT_ITEM]: 3, [WOOL]: 1 } },
   { out: SUGAR, n: 1, need: { [WHEAT_ITEM]: 1 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
+  { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_REGEN, n: 1, need: { [POTION_REGEN]: 1, [GUNPOWDER]: 1 } },
+  { out: SPLASH_FIRE, n: 1, need: { [POTION_FIRE]: 1, [GUNPOWDER]: 1 } },
 ];
 const SMELT = [
   { out: IRON_INGOT, n: 1, need: { [RAW_IRON]: 1, [COAL]: 1 } },
@@ -2805,6 +2962,13 @@ function updateHotbar() {
       cnt.className = 'cnt';
       cnt.textContent = inv[hotbar[i]] || 0;
       s.appendChild(cnt);
+    }
+    if (hotbar[i] !== undefined && MAX_DUR[hotbar[i]]) {
+      const db = document.createElement('div');
+      const frac = Math.max(0, slotDur(i)) / MAX_DUR[hotbar[i]];
+      db.style.cssText = 'position:absolute;left:4px;right:4px;bottom:3px;height:3px;background:#222;';
+      db.innerHTML = '<div style="height:100%;width:' + (frac * 100) + '%;background:' + (frac > 0.5 ? '#4dd44d' : frac > 0.2 ? '#e8c832' : '#e04040') + '"></div>';
+      s.appendChild(db);
     }
     if (hotbar[i] !== undefined && enchants[hotbar[i]]) {
       const star = document.createElement('span');
@@ -2987,6 +3151,10 @@ function openMenu(kind) {
     btn.onclick = () => {
       for (const [id, n] of Object.entries(r.need)) invTake(Number(id), n);
       invAdd(r.out, r.n);
+      if (MAX_DUR[r.out] && !hotbar.includes(r.out)) {
+        const es = hotbar.findIndex(hb => hb === undefined || (inv[hb] || 0) <= 0);
+        if (es >= 0) { player.dur = player.dur || {}; player.dur[es] = MAX_DUR[r.out]; }
+      }
       if (kind === 'smelt') addXP(1);
       if (!hotbar.includes(r.out)) { const empty = hotbar.findIndex(hb => hb === undefined || (inv[hb] || 0) <= 0); if (empty >= 0) hotbar[empty] = r.out; }
       updateHotbar(); openMenu(kind);
@@ -3036,6 +3204,7 @@ function saveWorld() {
     dragonDead,
     effects: player.effects || {},
     enchants,
+    dur: player.dur || {},
   };
   try { localStorage.setItem('mineclone_world', JSON.stringify(data)); } catch (e) { }
 }
@@ -3053,6 +3222,7 @@ function loadWorld() {
     dimension = d.dimension || 'overworld';
     dragonDead = !!d.dragonDead;
     player.effects = d.effects || {};
+    player.dur = d.dur || {};
     for (const k in enchants) delete enchants[k];
     Object.assign(enchants, d.enchants || {});
     if (d.editsAll) {
@@ -3088,7 +3258,7 @@ function startGame(newWorld) {
     for (const [, c] of chunks) if (c.group) scene.remove(c.group);
     chunks.clear();
     dayTime = 1000;
-    player.armor = [null, null, null, null]; player.xp = 0; player.level = 0; player.exhaustion = 0; player.saturation = 5;
+    player.armor = [null, null, null, null]; player.xp = 0; player.level = 0; player.exhaustion = 0; player.saturation = 5; player.dur = {};
     inv = {}; hotbar = [GRASS, DIRT, STONE, PLANKS, GLASS, TORCH, GLOWSTONE, TNT, APPLE]; sel = 0;
     const sx = 8, sz = 8;
     const sy = heightAt(sx, sz);
@@ -3155,6 +3325,7 @@ function renderTrades() {
 $('btn-closetrade').onclick = () => { $('tradescreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
 
 const BREW = [
+  { ing: GHAST_TEAR, out: POTION_REGEN },
   { ing: SUGAR, out: POTION_SPEED },
   { ing: BLAZEPOWDER, out: POTION_STRENGTH },
   { ing: APPLE, out: POTION_REGEN },
@@ -3918,6 +4089,16 @@ function updateWither(dt) {
   $('bossfill').style.width = Math.max(0, w.hp / 3) + '%';
   if (w.hp <= 0) killWither();
 }
+function shootGhastBall(m) {
+  const from = new THREE.Vector3(m.pos.x, m.pos.y + 1.3, m.pos.z);
+  const dir = new THREE.Vector3(player.pos.x, player.pos.y + 0.8, player.pos.z).sub(from);
+  dir.normalize().multiplyScalar(13);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.55), new THREE.MeshBasicMaterial({ color: 0xffdddd }));
+  mesh.position.copy(from);
+  scene.add(mesh);
+  arrows.push({ pos: from.clone(), vel: dir, mesh, t: 10, ghast: true });
+  tone(90, 0.8, 'sawtooth', 0.2);
+}
 function shootFireball(m) {
   const from = new THREE.Vector3(m.pos.x, m.pos.y + 1.4, m.pos.z);
   const dir = new THREE.Vector3(player.pos.x, player.pos.y + 1.0, player.pos.z).sub(from);
@@ -3975,10 +4156,16 @@ function updateArrows(dt) {
         }
       }
     }
-    if (!hit && !a.fromPlayer && player.mode === 'survival' && player.health > 0) {
+    if (!hit && !a.fromPlayer && !a.ghast && player.mode === 'survival' && player.health > 0) {
       const dx = a.pos.x - player.pos.x, dy = a.pos.y - (player.pos.y + 0.9), dz = a.pos.z - player.pos.z;
       if (dx * dx + dy * dy + dz * dz < (a.fire ? 0.8 : 0.55)) { damagePlayer(a.dmg || 3, a.pos); hit = true; }
     }
+    if (!hit && !a.fromPlayer && !a.ghast && player.mode !== 'survival' && player.health > 0) {
+      const dx = a.pos.x - player.pos.x, dy = a.pos.y - (player.pos.y + 0.9), dz = a.pos.z - player.pos.z;
+      if (dx * dx + dy * dy + dz * dz < (a.fire ? 0.8 : 0.55)) hit = true;
+    }
+    if (hit && a.ghast) { explode(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z), 3); }
+    if (hit && a.splashPotion) { splashImpact(a.splashPotion, a.pos.clone()); burst(a.pos, 0xaaddff); }
     if (hit && a.wither) { noiseBurst(0.4, 0.35); burst(a.pos, 0x2a1a2e); }
     if (hit || a.t <= 0 || a.pos.y < -5) { scene.remove(a.mesh); arrows.splice(i, 1); }
   }

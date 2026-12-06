@@ -725,3 +725,47 @@ Worldgen additions
  SOULSAND: extended into netherrack ore-patch bands (r > 0.985 && r <= 0.99)
  WART0-2 crop blocks: right-click NETHERWART onto SOULSAND plants WART0; breaking stage 2 drops
    2-3 NETHERWART, stages 0-1 drop 1
+
+Ghasts
+ model: 1.7 cube body + 9 hanging tentacles (sine-animated), mobHeight 2.7, hp 10
+ AI: no gravity; hover at (player.y + 7), horizontal approach until 8-16 blocks out; returns early
+   from updateMob before the ground-mob path and moves via entityTryMove (w=0.7) so it collides
+ attack: every 3.5 s within 40 blocks with line-of-sight -> shootGhastBall (13 m/s, t=10)
+ projectile: arrows[] entry with ghast: true; on ANY hit -> explode(x, y, z, 3) (direct-hit damage
+   is skipped; all damage comes from the explosion, like Java's power-1 fireball)
+ spawn: nether, non-fortress cells, roll < 0.12, at h + 9 + rand*7 with a 2-air-block check
+ drops: 65% 1-2 gunpowder, 50% 1 ghast tear, 5 XP; ghast tear brews into Regeneration
+
+Splash potions
+ recipe: potion + 1 gunpowder -> matching splash potion (gunpowder is now the creeper drop and the
+   TNT ingredient, matching Java); brewing directly with potion+gunpowder is a documented
+   simplification of the Java blast-fungus (gunpowder modifier) step
+ throw: right-click -> arrows[] entry {fromPlayer, splashPotion, dmg 0}, 15 m/s, arrow gravity
+ impact: splashImpact(name, pos) applies the effect to the player within 4.5 blocks at 75%
+   durations {speed 68, strength 68, regen 34, fire 135}; hostile mobs in radius are aggroed
+   (mobs have no effect slots - documented simplification); no bottle is returned
+
+Item durability
+ storage: player.dur[slotIndex] = remaining uses; slotDur(i) falls back to MAX_DUR[itemId] so a
+   fresh slot starts full. Per-slot (not per-id) because slots are the only per-instance state
+   the id-counted inventory has
+ values (Java): wooden 59, stone 131, iron 250, diamond 1561, bow 384, shears 238 (picks+swords
+   share the tier values)
+ cost: 1 use per block broken (any tool), 1 per melee hit, 1 per arrow fired; creative is free
+ at 0: crack sound, invTake(id, 1), slot cleared when its count hits 0
+ HUD: green/yellow/red bar under the hotbar icon, width = remaining fraction
+ craft: crafting a tool into an empty hotbar slot initializes dur[slot] = MAX_DUR
+ save/load: player.dur persisted in the world JSON
+
+Biomes: swamp + badlands
+ swampNoise(x, z) = fbm2(x*0.0025+321, z*0.0025+654, 2); swamp where noise > 0.67 (about 5% of
+   the world for seed 1337)
+ heightAt in swamp: h = 32 + (h-31)*0.3 clamped low, plus deterministic water pools where
+   ihash(x, 631, z) < 0.18 -> h = WATER_Y - 2 (2-deep pools below sea level)
+ swamp surface: GRASS at/above sea level, SAND under water; tall grass density 0.22 (vs 0.08),
+   no flowers; oak tree probability 0.014; night spawn table rerolls to slime 25% of the time
+ badlands where temp > 0.61 and humidity noise in (0.50, 0.56); subsurface is 2-block terracotta
+   bands cycling TERRA2/3/4/1, surface is REDSAND; extra GOLD ore band for y < 34 at hash
+   r in (0.0285, 0.031); tree probability 0
+ blocks: TERRA1-4 (id 72-75, tiles 144-147, pick class, hard 1.25), REDSAND (id 76, tile 148,
+   shovel class); atlas expanded to 19 rows (152 tiles)
