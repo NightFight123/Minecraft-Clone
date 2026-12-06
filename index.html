@@ -156,6 +156,14 @@
   </div>
 </div>
 
+<div id="mapscreen" class="overlay hidden">
+  <div class="panel" style="width:560px">
+    <h2>Map</h2>
+    <canvas id="mapcanvas" width="256" height="256" style="image-rendering:pixelated;border:4px solid #6b4a2b;width:512px;height:512px"></canvas>
+    <button id="btn-closemap" style="margin-top:12px">Close (E)</button>
+  </div>
+</div>
+
 <div id="enchscreen" class="overlay hidden">
   <div class="panel" style="width:560px">
     <h2>Enchanting Table</h2>
@@ -237,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -421,6 +429,7 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[NETHERITE_INGOT] = { n: 'Netherite Ingot', item: true, t: [191, 191, 191] };
   DEFS[N_SWORD] = { n: 'Netherite Sword', item: true, tool: { type: 'sword', lvl: 5, mult: 1, dmg: 8 }, t: [192, 192, 192] };
   DEFS[N_PICK] = { n: 'Netherite Pickaxe', item: true, tool: { type: 'pick', lvl: 5, mult: 9, dmg: 5 }, t: [193, 193, 193] };
+  DEFS[MAP] = { n: 'Map', item: true, t: [194, 194, 194] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -1506,6 +1515,15 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (head || midhead) return [70 + v, 68 + v, 78 + v];
     if (stick) return [90 + v, 60 + v, 40 + v];
     return [0, 0, 0, 0];
+  });
+  put(194, (x, y, R) => {
+    const v = R(x, y, 194) * 12 - 6;
+    if (x < 1 || x > 14 || y < 1 || y > 14) return [0, 0, 0, 0];
+    const land = (x - 7) * (x - 7) + (y - 8) * (y - 8) < 30;
+    const water = x <= 4 && y >= 9;
+    if (water) return [70 + v, 110 + v, 200 + v];
+    if (land) return [110 + v, 165 + v, 80 + v];
+    return [215 + v, 195 + v, 150 + v];
   });
   ctx.putImageData(img, 0, 0);
 })();
@@ -4126,6 +4144,7 @@ function doPlace() {
   if (DEFS[id] && DEFS[id].item) {
     if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
+    if (id === MAP) { openMap(); return; }
     if (id !== FLINT_STEEL && id !== EYE && id !== BONE && id !== RAW_COD && id !== SNOWBALL && id !== CROSSBOW && id !== TRIDENT && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT && id !== MINECART && id !== RAIL && id !== POWERED_RAIL) return;
   }
   if (id === EYE) {
@@ -4850,6 +4869,7 @@ const SMELT = [
 RECIPES.push({ out: NETHERITE_INGOT, n: 1, need: { [NETHERITE_SCRAP]: 4, [GOLD_INGOT]: 4 } });
 RECIPES.push({ out: N_SWORD, n: 1, need: { [D_SWORD]: 1, [NETHERITE_INGOT]: 1 } });
 RECIPES.push({ out: N_PICK, n: 1, need: { [D_PICK]: 1, [NETHERITE_INGOT]: 1 } });
+RECIPES.push({ out: MAP, n: 1, need: { [PAPER]: 8 } });
 
 const $ = id => document.getElementById(id);
 const hotbarEl = $('hotbar');
@@ -4936,6 +4956,7 @@ const chests = new Map();
 const hives = new Map();
 const spawners = new Map();
 let spawnerT = 0;
+const explored = new Set();
 let chestOpenPos = null;
 function openChest(x, y, z) {
   chestOpenPos = [x, y, z];
@@ -5239,6 +5260,7 @@ function saveWorld() {
   for (const [k, v] of hives) hv[k] = v;
   const sp = {};
   for (const [k, v] of spawners) sp[k] = v;
+  const ex = [...explored];
   const data = {
     seed: SEED, dayTime, mode: player.mode,
     pos: [player.pos.x, player.pos.y, player.pos.z], yaw: player.yaw, pitch: player.pitch,
@@ -5249,6 +5271,7 @@ function saveWorld() {
     chests: ch,
     hives: hv,
     spawners: sp,
+    explored: ex,
     dragonDead,
     effects: player.effects || {},
     enchants,
@@ -5293,6 +5316,8 @@ function loadWorld() {
     for (const k in (d.hives || {})) hives.set(k, d.hives[k]);
     spawners.clear();
     for (const k in (d.spawners || {})) spawners.set(k, d.spawners[k]);
+    explored.clear();
+    for (const k of (d.explored || [])) explored.add(k);
     return true;
   } catch (e) { return false; }
 }
@@ -5309,6 +5334,7 @@ function startGame(newWorld) {
     chests.clear();
     hives.clear();
     spawners.clear();
+    explored.clear();
     dragonDead = false;
     dimension = 'overworld';
     for (const [, c] of chunks) if (c.group) scene.remove(c.group);
@@ -5436,6 +5462,7 @@ function openBrew() {
   }
 }
 $('btn-closebrew').onclick = () => { $('brewscreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
+$('btn-closemap').onclick = () => { $('mapscreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
 
 const ENCH_OPTIONS = [
   { i: 1, lvls: 5, lapis: 1, shelves: 0 },
@@ -5533,6 +5560,7 @@ document.addEventListener('keydown', e => {
     else if (!$('tradescreen').classList.contains('hidden')) $('btn-closetrade').click();
     else if (!$('brewscreen').classList.contains('hidden')) $('btn-closebrew').click();
     else if (!$('enchscreen').classList.contains('hidden')) $('btn-closeench').click();
+    else if (!$('mapscreen').classList.contains('hidden')) $('btn-closemap').click();
     else if (document.pointerLockElement) openInv();
   }
   if (e.code === 'KeyC' && player.mode === 'survival') {
@@ -5997,6 +6025,40 @@ function spawnerTick() {
     break;
   }
 }
+function mapColorFor(b, h) {
+  const base = { plains: [110, 170, 70], forest: [60, 120, 45], desert: [210, 190, 120], snow: [235, 240, 245], swamp: [70, 100, 60], badlands: [200, 120, 50] }[b] || [110, 170, 70];
+  const sh = Math.max(0.6, Math.min(1.3, 0.75 + (h - 30) * 0.012));
+  return [base[0] * sh, base[1] * sh, base[2] * sh];
+}
+function renderMap() {
+  const cv = $('mapcanvas');
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d');
+  if (!ctx || !ctx.createImageData) return;
+  const img = ctx.createImageData(256, 256);
+  const px = Math.floor(player.pos.x), pz = Math.floor(player.pos.z);
+  for (let i = 0; i < 128; i++) for (let j = 0; j < 128; j++) {
+    const wx = px - 64 + i, wz = pz - 64 + j;
+    const ck = Math.floor(wx / 16) + ',' + Math.floor(wz / 16);
+    let r = 12, g = 12, b = 16;
+    if (explored.has(ck) && dimension === 'overworld') {
+      const h = heightAt(wx, wz);
+      if (h < WATER_Y) { r = 30; g = 60; b = 160; }
+      else { const c = mapColorFor(biomeAt(wx, wz), h); r = c[0]; g = c[1]; b = c[2]; }
+    }
+    for (let dx = 0; dx < 2; dx++) for (let dy = 0; dy < 2; dy++) {
+      const q = ((j * 2 + dy) * 256 + i * 2 + dx) * 4;
+      img.data[q] = r; img.data[q + 1] = g; img.data[q + 2] = b; img.data[q + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function openMap() {
+  document.exitPointerLock();
+  $('mapscreen').classList.remove('hidden');
+  renderMap();
+  tone(600, 0.15, 'sine', 0.08);
+}
 function gameTick() {
   dayTime = (dayTime + 1) % 24000;
   processRptPending();
@@ -6004,6 +6066,7 @@ function gameTick() {
   randomTicks();
   weatherTick();
   spawnerTick();
+  if (dimension === 'overworld') explored.add(Math.floor(player.pos.x / 16) + ',' + Math.floor(player.pos.z / 16));
 }
 
 function xpToNext(lvl) { return lvl < 16 ? 2 * lvl + 7 : lvl < 31 ? 5 * lvl - 38 : 9 * lvl - 158; }
