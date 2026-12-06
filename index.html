@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -434,6 +434,14 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[JUNGLE_LEAVES] = { n: 'Jungle Leaves', t: [196, 196, 196], trans: true, hard: 0.2, drop: 0 };
   DEFS[MELON] = { n: 'Melon', t: [197, 197, 197], hard: 0.8 };
   DEFS[MELON_SLICE] = { n: 'Melon Slice', item: true, food: 2, t: [198, 198, 198] };
+  DEFS[G_HELM] = { n: 'Golden Helmet', item: true, armor: { slot: 0, points: 2 }, t: [199, 199, 199] };
+  DEFS[G_CHEST] = { n: 'Golden Chestplate', item: true, armor: { slot: 1, points: 5 }, t: [200, 200, 200] };
+  DEFS[G_LEGS] = { n: 'Golden Leggings', item: true, armor: { slot: 2, points: 3 }, t: [201, 201, 201] };
+  DEFS[G_BOOTS] = { n: 'Golden Boots', item: true, armor: { slot: 3, points: 1 }, t: [202, 202, 202] };
+  DEFS[D_HELM] = { n: 'Diamond Helmet', item: true, armor: { slot: 0, points: 3 }, t: [203, 203, 203] };
+  DEFS[D_CHEST] = { n: 'Diamond Chestplate', item: true, armor: { slot: 1, points: 8 }, t: [204, 204, 204] };
+  DEFS[D_LEGS] = { n: 'Diamond Leggings', item: true, armor: { slot: 2, points: 6 }, t: [205, 205, 205] };
+  DEFS[D_BOOTS] = { n: 'Diamond Boots', item: true, armor: { slot: 3, points: 3 }, t: [206, 206, 206] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -476,7 +484,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 25, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 26, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -836,6 +844,14 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
   armorTile(74, [212, 212, 218], 1);
   armorTile(75, [212, 212, 218], 2);
   armorTile(76, [212, 212, 218], 3);
+  armorTile(199, [246, 208, 61], 0);
+  armorTile(200, [246, 208, 61], 1);
+  armorTile(201, [246, 208, 61], 2);
+  armorTile(202, [246, 208, 61], 3);
+  armorTile(203, [98, 226, 226], 0);
+  armorTile(204, [98, 226, 226], 1);
+  armorTile(205, [98, 226, 226], 2);
+  armorTile(206, [98, 226, 226], 3);
   put(77, (x, y, R) => {
     const d = Math.min(x, 15 - x, y, 15 - y);
     if (d < 3) { const v = R(x, y, 77) * 30 - 15; return [160 + v, 10 + v * 0.3, 10 + v * 0.3]; }
@@ -2503,7 +2519,7 @@ function makeSheep() {
 const VPROFS = {
   farmer:    { robe: 0x8a6b45, hat: 0xd2b06a, trades: [[WHEAT_ITEM, 18, EMERALD, 1], [EMERALD, 1, BREAD, 5], [EMERALD, 1, APPLE, 4], [SEEDS, 20, EMERALD, 1]] },
   librarian: { robe: 0xe8e8e8, hat: 0xd4d4d4, trades: [[BOOK, 4, EMERALD, 1], [EMERALD, 4, ENCHANTTBL, 1], [EMERALD, 10, BOOK, 5], [EMERALD, 6, GLASSBOTTLE, 4]] },
-  armorer:   { robe: 0x3a3a3a, hat: 0x181818, trades: [[IRON_INGOT, 12, EMERALD, 1], [EMERALD, 5, IRON_HELM, 1], [EMERALD, 9, IRON_CHEST, 1], [EMERALD, 7, IRON_LEGS, 1], [EMERALD, 5, IRON_BOOTS, 1]] },
+  armorer:   { robe: 0x3a3a3a, hat: 0x181818, trades: [[IRON_INGOT, 12, EMERALD, 1], [EMERALD, 5, IRON_HELM, 1], [EMERALD, 9, IRON_CHEST, 1], [EMERALD, 7, IRON_LEGS, 1], [EMERALD, 5, IRON_BOOTS, 1], [DIAMOND_GEM, 4, D_HELM, 1], [DIAMOND_GEM, 6, D_CHEST, 1], [DIAMOND_GEM, 5, D_LEGS, 1], [DIAMOND_GEM, 3, D_BOOTS, 1]] },
   cleric:    { robe: 0x6b3fa0, hat: 0x3d2270, trades: [[GUNPOWDER, 15, EMERALD, 1], [EMERALD, 3, WATER_BOTTLE, 1], [EMERALD, 7, POTION_REGEN, 1], [EMERALD, 5, POTION_FIRE, 1], [EMERALD, 4, EPEARL, 1]] },
   butcher:   { robe: 0xa8552f, hat: 0xe4ddd3, trades: [[RAW_PORK, 10, EMERALD, 1], [RAW_BEEF, 10, EMERALD, 1], [EMERALD, 6, SADDLE, 1], [EMERALD, 1, COOKED_PORK, 5], [EMERALD, 1, COOKED_BEEF, 5]] }
 };
@@ -4912,6 +4928,14 @@ RECIPES.push({ out: N_PICK, n: 1, need: { [D_PICK]: 1, [NETHERITE_INGOT]: 1 } })
 RECIPES.push({ out: MAP, n: 1, need: { [PAPER]: 8 } });
 RECIPES.push({ out: MELON_SLICE, n: 9, need: { [MELON]: 1 } });
 RECIPES.push({ out: MELON, n: 1, need: { [MELON_SLICE]: 9 } });
+RECIPES.push({ out: G_HELM, n: 1, need: { [GOLD_INGOT]: 5 } });
+RECIPES.push({ out: G_CHEST, n: 1, need: { [GOLD_INGOT]: 8 } });
+RECIPES.push({ out: G_LEGS, n: 1, need: { [GOLD_INGOT]: 7 } });
+RECIPES.push({ out: G_BOOTS, n: 1, need: { [GOLD_INGOT]: 4 } });
+RECIPES.push({ out: D_HELM, n: 1, need: { [DIAMOND_GEM]: 5 } });
+RECIPES.push({ out: D_CHEST, n: 1, need: { [DIAMOND_GEM]: 8 } });
+RECIPES.push({ out: D_LEGS, n: 1, need: { [DIAMOND_GEM]: 7 } });
+RECIPES.push({ out: D_BOOTS, n: 1, need: { [DIAMOND_GEM]: 4 } });
 
 const $ = id => document.getElementById(id);
 const hotbarEl = $('hotbar');
@@ -5115,6 +5139,7 @@ function openInv() {
           const s = def.armor.slot;
           if (player.armor[s]) invAdd(player.armor[s], 1);
           player.armor[s] = id;
+          if ([D_HELM, D_CHEST, D_LEGS, D_BOOTS].every(a => player.armor.includes(a))) unlockAdv('diamondarmor');
           invTake(id, 1);
           updateStats(); openInv();
           return;
@@ -5203,6 +5228,7 @@ const ADVS = [
   { id: 'iron', name: 'Acquire Hardware', desc: 'Smelt an iron ingot', icon: IRON_INGOT },
   { id: 'diamonds', name: 'DIAMONDS!', desc: 'Mine a diamond', icon: DIAMOND },
   { id: 'enchant', name: 'Enchanter', desc: 'Enchant an item', icon: ENCHANTTBL },
+  { id: 'diamondarmor', name: 'Diamonds to You!', desc: 'Equip full diamond armor', icon: D_CHEST },
   { id: 'brew', name: 'Local Brewery', desc: 'Brew a potion', icon: BREWSTAND },
   { id: 'fish', name: 'Fishy Business', desc: 'Catch a fish with a rod', icon: FISHING_ROD },
   { id: 'trade', name: 'What a Deal!', desc: 'Trade with a villager', icon: EMERALD },
