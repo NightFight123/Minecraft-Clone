@@ -213,7 +213,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -229,7 +229,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -324,6 +324,7 @@ const DEFS = [null,
   { n: 'Sponge', t: [169, 169, 169], hard: 0.6 },
   { n: 'Purpur Block', t: [173, 173, 173], hard: 1.5 },
   { n: 'End City Loot Crate', t: [174, 174, 174], hard: 1.2, drop: 0 },
+  { n: 'Hay Bale', t: [176, 176, 176], hard: 0.5 },
 ];
 DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
@@ -401,6 +402,7 @@ DEFS[GOLD_NUGGET] = { n: 'Gold Nugget', item: true, t: [160, 160, 160] };
 DEFS[PRISMARINE_SHARD] = { n: 'Prismarine Shard', item: true, t: [170, 170, 170] };
 DEFS[PRISMARINE_CRYSTAL] = { n: 'Prismarine Crystals', item: true, t: [171, 171, 171] };
 DEFS[ELYTRA] = { n: 'Elytra', item: true, armor: { slot: 1, points: 0 }, elytra: true, t: [172, 172, 172] };
+DEFS[SADDLE] = { n: 'Saddle', item: true, t: [175, 175, 175] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -436,7 +438,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 22, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 23, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1327,6 +1329,20 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (lock) return [230 + v, 190 + v, 60 + v];
     return [130 + v, 95 + v, 60 + v];
   });
+  put(175, (x, y, R) => {
+    const band = y >= 5 && y <= 10;
+    const horn = Math.abs(x - 4) < 2 && y >= 3 && y <= 6;
+    if (!band && !horn) return [0, 0, 0, 0];
+    const v = R(x, y, 175) * 18 - 9;
+    if (horn) return [140 + v, 95 + v, 45 + v];
+    return [120 + v, 80 + v, 45 + v];
+  });
+  put(176, (x, y, R) => {
+    const v = R(x, y, 176) * 14 - 7;
+    const lines = (y + (x < 8 ? 0 : 8)) % 8 < 1;
+    const needles = (x * 3 + y * 5) % 7 < 2;
+    return lines ? [150 + v, 115 + v, 40 + v] : needles ? [200 + v, 160 + v, 60 + v] : [222 + v, 180 + v, 70 + v];
+  });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
     const v = R(x, y, 148) * 22 - 11;
@@ -2171,7 +2187,7 @@ const VPROFS = {
   librarian: { robe: 0xe8e8e8, hat: 0xd4d4d4, trades: [[BOOK, 4, EMERALD, 1], [EMERALD, 4, ENCHANTTBL, 1], [EMERALD, 10, BOOK, 5], [EMERALD, 6, GLASSBOTTLE, 4]] },
   armorer:   { robe: 0x3a3a3a, hat: 0x181818, trades: [[IRON_INGOT, 12, EMERALD, 1], [EMERALD, 5, IRON_HELM, 1], [EMERALD, 9, IRON_CHEST, 1], [EMERALD, 7, IRON_LEGS, 1], [EMERALD, 5, IRON_BOOTS, 1]] },
   cleric:    { robe: 0x6b3fa0, hat: 0x3d2270, trades: [[GUNPOWDER, 15, EMERALD, 1], [EMERALD, 3, WATER_BOTTLE, 1], [EMERALD, 7, POTION_REGEN, 1], [EMERALD, 5, POTION_FIRE, 1], [EMERALD, 4, EPEARL, 1]] },
-  butcher:   { robe: 0xa8552f, hat: 0xe4ddd3, trades: [[RAW_PORK, 10, EMERALD, 1], [RAW_BEEF, 10, EMERALD, 1], [EMERALD, 1, COOKED_PORK, 5], [EMERALD, 1, COOKED_BEEF, 5]] }
+  butcher:   { robe: 0xa8552f, hat: 0xe4ddd3, trades: [[RAW_PORK, 10, EMERALD, 1], [RAW_BEEF, 10, EMERALD, 1], [EMERALD, 6, SADDLE, 1], [EMERALD, 1, COOKED_PORK, 5], [EMERALD, 1, COOKED_BEEF, 5]] }
 };
 function makeVillager(prof) {
   const p = VPROFS[prof] || { robe: 0x7a5b3a };
@@ -2269,6 +2285,27 @@ function makeWither() {
     h.position.set(s * 0.85, 1.05, -0.3); g.add(h); heads.push(h);
   }
   return { group: g, heads, tails };
+}
+function makeHorse() {
+  const g = new THREE.Group();
+  const coat = new THREE.MeshLambertMaterial({ color: 0x8a5a30 });
+  const dark = new THREE.MeshLambertMaterial({ color: 0x4a3018 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 1.6), coat);
+  body.position.y = 1.05; g.add(body);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.7, 0.4), coat);
+  neck.position.set(0, 1.6, 0.7); neck.rotation.x = 0.35; g.add(neck);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.65), coat);
+  head.position.set(0, 1.98, 0.95); g.add(head);
+  const mane = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.5), dark);
+  mane.position.set(0, 1.85, 0.5); g.add(mane);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.7, 0.16), dark);
+  tail.position.set(0, 1.0, -0.85); tail.rotation.x = 0.4; g.add(tail);
+  const legs = [];
+  for (const [lx, lz] of [[-0.28, 0.55], [0.28, 0.55], [-0.28, -0.55], [0.28, -0.55]]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.65, 0.22), dark);
+    leg.position.set(lx, 0.33, lz); g.add(leg); legs.push(leg);
+  }
+  return { group: g, legs, tail };
 }
 function makeCow() {
   const g = new THREE.Group();
@@ -2407,10 +2444,10 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'irongolem' ? makeIronGolem() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'irongolem' ? makeIronGolem() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0 });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0 });
   return mobs[mobs.length - 1];
 }
 let villagerProf = null;
@@ -2419,7 +2456,7 @@ function spawnVillager(x, y, z, prof) {
   return spawnMob('villager', x, y, z);
 }
 function mobHeight(t) {
-  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'horse' ? 1.6 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -2534,6 +2571,26 @@ function updateMob(m, dt, isNight) {
       m.hp -= dt * 2;
       if (m.hp <= 0) { burst(m.pos, 0x99aabb); mobDrop(m); removeMob(m); return; }
     }
+    return;
+  }
+  if (m.type === 'horse') {
+    if (player.ridingHorse === m) { m.model.group.position.copy(m.pos); return; }
+    m.vel.y -= GRAVITY * dt;
+    if (m.hp < 22) {
+      for (const [ox, oy, oz] of [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1], [0, -1, 0]]) {
+        if (getBlock(Math.floor(m.pos.x) + ox, Math.floor(m.pos.y) + oy, Math.floor(m.pos.z) + oz) === HAY) { m.hp = Math.min(22, m.hp + dt * 1.5); break; }
+      }
+    }
+    if (m.timer <= 0) { m.timer = 1.5 + Math.random() * 3; m.walk = Math.random() < 0.6 ? 1 : 0; m.yaw = Math.random() * Math.PI * 2; }
+    const hsp = m.walk ? 1.1 : 0;
+    const hres = entityTryMove(m, Math.sin(m.yaw) * hsp * dt, m.vel.y * dt, Math.cos(m.yaw) * hsp * dt, 0.5, 1.6);
+    if (hres.y) m.vel.y = 0;
+    if ((hres.x || hres.z) && hres.ground && hsp > 0) m.vel.y = JUMP_V * 0.9;
+    m.model.group.position.copy(m.pos);
+    m.model.group.rotation.y = m.yaw;
+    m.walkT = (m.walkT || 0) + hsp * dt * 5;
+    m.model.legs.forEach((l, i) => l.rotation.x = Math.sin(m.walkT + (i % 2) * Math.PI) * 0.6 * Math.min(1, hsp));
+    if (m.model.tail) m.model.tail.rotation.z = Math.sin(m.walkT * 0.5) * 0.2;
     return;
   }
   if ((m.type === 'guardian' || m.type === 'elder') && inWater) {
@@ -2758,6 +2815,7 @@ function mobDrop(m) {
   else if (m.type === 'ghast') { if (Math.random() < 0.65) invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.5) invAdd(GHAST_TEAR, 1); }
   else if (m.type === 'guardian') { if (Math.random() < 0.6) invAdd(RAW_COD, 1); invAdd(PRISMARINE_SHARD, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.2) invAdd(PRISMARINE_CRYSTAL, 1); }
   else if (m.type === 'elder') { invAdd(PRISMARINE_SHARD, 2 + ((Math.random() * 2) | 0)); invAdd(PRISMARINE_CRYSTAL, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.7) invAdd(SPONGE, 1 + ((Math.random() * 2) | 0)); }
+  else if (m.type === 'horse') { if (Math.random() < 0.3) invAdd(WHEAT_ITEM, 1); }
   else if (m.type === 'cod') invAdd(RAW_COD, 1);
   else if (m.type === 'drowned') invAdd(RAW_COD, 1 + (Math.random() < 0.5 ? 1 : 0));
   else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
@@ -2812,7 +2870,7 @@ function mobSpawning(dt, isNight) {
   else if (dimension === 'end') type = roll < 0.85 ? 'enderman' : null;
   else if (isNight && biomeAt(x, z) === 'swamp' && roll < 0.25) type = 'slime';
   else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? 'zombie' : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
-  else type = roll < 0.2 ? 'pig' : roll < 0.4 ? 'sheep' : roll < 0.58 ? 'cow' : roll < 0.74 ? 'chicken' : roll < 0.82 ? 'spider' : roll < 0.88 ? 'villager' : roll < 0.94 ? 'irongolem' : null;
+  else type = roll < 0.12 ? 'horse' : roll < 0.3 ? 'pig' : roll < 0.47 ? 'sheep' : roll < 0.6 ? 'cow' : roll < 0.73 ? 'chicken' : roll < 0.81 ? 'spider' : roll < 0.87 ? 'villager' : roll < 0.93 ? 'irongolem' : null;
   if (!type) return;
   if (type === 'villager') { spawnVillager(x + 0.5, y, z + 0.5); return; }
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -3441,6 +3499,26 @@ function doPlace() {
     tone(500, 0.1, 'sine', 0.1);
     return;
   }
+  if (mobHit && mobHit.type === 'horse' && !mobHit.baby) {
+    if (id === SADDLE && mobHit.tamed && !mobHit.saddled) {
+      if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+      mobHit.saddled = true;
+      beaconToast('Saddle placed on horse');
+      tone(600, 0.15, 'sine', 0.12);
+      return;
+    }
+    if (id === GAPPLE && mobHit.tamed) {
+      if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+      if ((mobHit.breedCd || 0) <= 0) mobHit.love = 30;
+      burst(new THREE.Vector3(mobHit.pos.x, mobHit.pos.y + 2, mobHit.pos.z), 0xff69b4);
+      tone(650, 0.12, 'sine', 0.1);
+      return;
+    }
+    player.ridingHorse = mobHit;
+    if (!mobHit.tamed) mobHit.buckT = 2 + Math.random() * 3;
+    tone(mobHit.tamed ? 600 : 300, 0.15, 'sine', 0.1);
+    return;
+  }
   if (mobHit && !mobHit.baby && (mobHit.breedCd || 0) <= 0 && (mobHit.type === 'pig' || mobHit.type === 'sheep' || mobHit.type === 'cow' || mobHit.type === 'chicken')) {
     const food = mobHit.type === 'chicken' ? SEEDS : WHEAT_ITEM;
     if (id === food) {
@@ -3676,8 +3754,9 @@ function splashImpact(name, p) {
 let bobber = null;
 function rodLoot() {
   const roll = Math.random();
-  if (roll < 0.7) return RAW_COD;
-  if (roll < 0.9) return STICK;
+  if (roll < 0.68) return RAW_COD;
+  if (roll < 0.88) return STICK;
+  if (roll < 0.93) return SADDLE;
   return null;
 }
 function useRod() {
@@ -3840,6 +3919,7 @@ const RECIPES = [
   { out: SEA_LANTERN, n: 1, need: { [PRISMARINE_SHARD]: 4, [PRISMARINE_CRYSTAL]: 5 } },
   { out: ELYTRA, n: 1, need: { [STRING]: 5, [SLIMEBALL]: 2 } },
   { out: PURPUR, n: 4, need: { [ENDSTONE]: 2, [QUARTZ]: 1 } },
+  { out: HAY, n: 1, need: { [WHEAT_ITEM]: 9 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
@@ -4496,6 +4576,63 @@ function updatePlayer(dt) {
       p.sprint = false;
       return;
     }
+  }
+  if (p.ridingHorse) {
+    const h = p.ridingHorse;
+    if (keys['ShiftLeft'] || h.hp <= 0 || !mobs.includes(h)) {
+      p.ridingHorse = null;
+      p.pos.set(h.pos.x + 0.9, h.pos.y + 0.6, h.pos.z);
+      p.vel.set(0, 0, 0);
+      p.fallStart = null;
+      return;
+    }
+    p.pos.x = h.pos.x;
+    p.pos.y = h.pos.y + 1.15;
+    p.pos.z = h.pos.z;
+    p.vel.set(0, 0, 0);
+    p.onGround = false;
+    p.fallStart = null;
+    p.sprint = false;
+    p.gliding = false;
+    if (!h.tamed) {
+      h.buckT -= dt;
+      h.yaw += (Math.random() - 0.5) * dt * 6;
+      entityTryMove(h, Math.sin(h.yaw) * 1.5 * dt, 0, Math.cos(h.yaw) * 1.5 * dt, 0.5, 1.6);
+      h.model.group.position.copy(h.pos);
+      h.model.group.rotation.y = h.yaw;
+      if (h.buckT <= 0) {
+        if (Math.random() < 0.45) {
+          h.tamed = true;
+          burst(new THREE.Vector3(h.pos.x, h.pos.y + 2, h.pos.z), 0xff69b4);
+          beaconToast('Horse tamed! Place a saddle to control it');
+          tone(700, 0.2, 'sine', 0.12);
+        } else {
+          p.ridingHorse = null;
+          p.vel.set((Math.random() - 0.5) * 4, 6, (Math.random() - 0.5) * 4);
+          p.fallStart = p.pos.y;
+          tone(200, 0.2, 'square', 0.12);
+        }
+      }
+      return;
+    }
+    const forward2 = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
+    const strafe2 = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
+    const hspd = h.saddled ? 10.5 : 2.5;
+    const s2 = Math.sin(p.yaw), c2 = Math.cos(p.yaw);
+    let hx = (strafe2 * c2 - forward2 * s2), hz = (-strafe2 * s2 - forward2 * c2);
+    const mag2 = Math.hypot(forward2, strafe2);
+    if (mag2 > 0) { hx /= Math.hypot(hx, hz); hz /= Math.hypot(hx, hz); }
+    else { hx = 0; hz = 0; }
+    h.velY = (h.velY || 0) - GRAVITY * dt;
+    if (keys['Space'] && h.velY === 0) { h.velY = JUMP_V * 1.35; addExhaustion(0.1); }
+    if (mag2 > 0) h.yaw = Math.atan2(hx, hz);
+    const hres = entityTryMove(h, hx * hspd * dt, h.velY * dt, hz * hspd * dt, 0.5, 1.6);
+    if (hres.ground) h.velY = 0;
+    h.model.group.position.copy(h.pos);
+    h.model.group.rotation.y = h.yaw;
+    h.walkT = (h.walkT || 0) + mag2 * hspd * dt * 3;
+    h.model.legs.forEach((l, i) => l.rotation.x = Math.sin(h.walkT + (i % 2) * Math.PI) * 0.7 * Math.min(1, mag2));
+    return;
   }
   if (p.riding) {
     p.pos.x = p.riding.pos.x;
@@ -5479,7 +5616,7 @@ function loop() {
     mobSpawning(dt, isNight);
     siegeTick(dt, isNight);
     updateBobber(dt);
-    for (let i = mobs.length - 1; i >= 0; i--) updateMob(mobs[i], dt, isNight);
+    for (let i = mobs.length - 1; i >= 0; i--) { if (player.ridingHorse === mobs[i]) continue; updateMob(mobs[i], dt, isNight); }
     updateDragon(dt);
     updateWither(dt);
     updateTNT(dt);
