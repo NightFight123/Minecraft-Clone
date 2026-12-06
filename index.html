@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -492,6 +492,9 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[SPLASH_WBREATH] = { n: 'Splash Potion of Water Breathing', item: true, splash: 'wbreath', t: [256, 256, 256] };
   DEFS[SPLASH_SFALL] = { n: 'Splash Potion of Slow Falling', item: true, splash: 'sfall', t: [257, 257, 257] };
   DEFS[SPLASH_LEAP] = { n: 'Splash Potion of Leaping', item: true, splash: 'leap', t: [258, 258, 258] };
+  DEFS[ZOMBIE_HEAD] = { n: 'Zombie Head', t: [259, 259, 259], hard: 1, armor: { slot: 0, points: 1 } };
+  DEFS[SKELETON_HEAD] = { n: 'Skeleton Skull', t: [260, 260, 260], hard: 1, armor: { slot: 0, points: 1 } };
+  DEFS[CREEPER_HEAD] = { n: 'Creeper Head', t: [261, 261, 261], hard: 1, armor: { slot: 0, points: 1 } };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -534,7 +537,7 @@ const REQ_LVL = {
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 33, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 34, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1963,6 +1966,37 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
   potionTile(256, 40, 110, 190, true);
   potionTile(257, 150, 150, 165, true);
   potionTile(258, 110, 200, 70, true);
+  put(259, (x, y, R) => {
+    const v = R(x, y, 280) * 12 - 6;
+    const skull = Math.hypot((x - 7.5) * 0.85, (y - 7.5) * 0.75) < 6.5;
+    if (!skull) return [0, 0, 0, 0];
+    const eye = (y === 6 || y === 7) && ((x >= 4 && x <= 6) || (x >= 9 && x <= 11));
+    const mouth = y >= 11 && y <= 12 && x % 2 === 0;
+    if (eye) return [20 + v, 30 + v, 20 + v];
+    if (mouth) return [45 + v, 75 + v, 45 + v];
+    return [75 + v, 115 + v, 70 + v];
+  });
+  put(260, (x, y, R) => {
+    const v = R(x, y, 281) * 10 - 5;
+    const skull = Math.hypot((x - 7.5) * 0.85, (y - 7.5) * 0.75) < 6.5;
+    if (!skull) return [0, 0, 0, 0];
+    const eye = (y === 6 || y === 7) && ((x >= 4 && x <= 6) || (x >= 9 && x <= 11));
+    const nose = y === 9 && x >= 7 && x <= 8;
+    const teeth = y >= 11 && x >= 5 && x <= 10 && x % 2 === 1;
+    if (eye || nose) return [25 + v, 25 + v, 25 + v];
+    if (teeth) return [160 + v, 160 + v, 155 + v];
+    return [215 + v, 215 + v, 210 + v];
+  });
+  put(261, (x, y, R) => {
+    const v = R(x, y, 282) * 10 - 5;
+    const skull = Math.hypot((x - 7.5) * 0.85, (y - 7.5) * 0.75) < 6.5;
+    if (!skull) return [0, 0, 0, 0];
+    const eye = (y === 6 || y === 7) && ((x >= 4 && x <= 6) || (x >= 9 && x <= 11));
+    const mouth = (y === 10 || y === 11) && (x === 6 || x === 7 || x === 8 || x === 9) && y === 11 ? x !== 7 && x !== 8 : false;
+    if (eye) return [15 + v, 25 + v, 15 + v];
+    if (mouth) return [30 + v, 50 + v, 30 + v];
+    return [70 + v, 150 + v, 70 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -3997,7 +4031,7 @@ let spawnTimer = 0;
 function mobDrop(m) {
   if (player.mode !== 'survival') return;
   if (m.type === 'sheep' && !m.sheared) invAdd(WOOL, 1);
-  else if (m.type === 'creeper') invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0));
+  else if (m.type === 'creeper') { invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.05) invAdd(CREEPER_HEAD, 1); }
   else if (m.type === 'ghast') { if (Math.random() < 0.65) invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.5) invAdd(GHAST_TEAR, 1); }
   else if (m.type === 'guardian') { if (Math.random() < 0.6) invAdd(RAW_COD, 1); invAdd(PRISMARINE_SHARD, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.2) invAdd(PRISMARINE_CRYSTAL, 1); }
   else if (m.type === 'elder') { invAdd(PRISMARINE_SHARD, 2 + ((Math.random() * 2) | 0)); invAdd(PRISMARINE_CRYSTAL, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.7) invAdd(SPONGE, 1 + ((Math.random() * 2) | 0)); }
@@ -4007,7 +4041,8 @@ function mobDrop(m) {
   else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'cow') invAdd(RAW_BEEF, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'chicken') { invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(RAW_CHICK, 1); }
-  else if (m.type === 'skeleton') { invAdd(COAL, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(ARROW, (Math.random() * 3) | 0); if (Math.random() < 0.5) invAdd(BONE, 1 + ((Math.random() * 2) | 0)); }
+  else if (m.type === 'skeleton') { invAdd(COAL, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(ARROW, (Math.random() * 3) | 0); if (Math.random() < 0.5) invAdd(BONE, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.05) invAdd(SKELETON_HEAD, 1); }
+  else if (m.type === 'zombie') { if (Math.random() < 0.1) invAdd(RAW_IRON, 1); if (Math.random() < 0.05) invAdd(ZOMBIE_HEAD, 1); }
   else if (m.type === 'spider') invAdd(STRING, 1 + (Math.random() < 0.5 ? 1 : 0));
   else if (m.type === 'piglin') { if (Math.random() < 0.5) invAdd(RAW_GOLD, 1); if (Math.random() < 0.4) invAdd(GOLD_NUGGET, 1 + ((Math.random() * 3) | 0)); }
   else if (m.type === 'irongolem') { invAdd(IRON_INGOT, 3 + ((Math.random() * 3) | 0)); if (Math.random() < 0.3) invAdd(FLOWER, 1); }
