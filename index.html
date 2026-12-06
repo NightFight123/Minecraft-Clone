@@ -4160,6 +4160,20 @@ function damagePlayer(n, fromPos) {
   n = Math.max(1, Math.round(damageAfterArmor(n) * (eff('resistance') > 0 ? 0.6 : 1)));
   addExhaustion(0.1);
   player.health -= n;
+  if (fromPos) {
+    let th = 0;
+    for (const it of player.armor) if (it) th = Math.max(th, enchLvl(it, 'Thorns'));
+    if (th > 0) {
+      let tgt = null, bd = 3.5;
+      for (const m of mobs) { const d = m.pos.distanceTo(fromPos); if (d < bd) { bd = d; tgt = m; } }
+      if (tgt) {
+        tgt.hp -= th; tgt.hurtT = 0.25; tgt.angry = true;
+        burst(tgt.pos, 0x88cc88);
+        tone(220, 0.1, 'sawtooth', 0.08);
+        if (tgt.hp <= 0) { burst(tgt.pos, 0x88cc88); mobDrop(tgt); removeMob(tgt); }
+      }
+    }
+  }
   tone(150, 0.25, 'sawtooth', 0.15);
   const v = document.getElementById('vignette');
   v.style.opacity = 1; setTimeout(() => v.style.opacity = 0, 180);
@@ -4258,7 +4272,7 @@ let bowCharging = false, bowCharge = 0;
 function releaseBow() {
   if (bowCharge < 0.2) return;
   const pw = Math.min(1, bowCharge);
-  if (player.mode === 'survival') {
+  if (player.mode === 'survival' && enchLvl(BOW, 'Infinity') === 0) {
     if (invCount(ARROW) <= 0) return;
     invTake(ARROW, 1);
     updateHotbar();
@@ -4268,7 +4282,7 @@ function releaseBow() {
   const vel = dir.clone().multiplyScalar(14 + 22 * pw); vel.y += 1.2;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.5), new THREE.MeshLambertMaterial({ color: 0xd8d8d2 }));
   mesh.position.copy(from); scene.add(mesh);
-  arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, flame: enchLvl(BOW, 'Flame') > 0, dmg: Math.round((2 + 6 * pw) * (1 + 0.25 * enchLvl(BOW, 'Power'))) });
+  arrows.push({ pos: from.clone(), vel, mesh, t: 8, fromPlayer: true, flame: enchLvl(BOW, 'Flame') > 0, punch: enchLvl(BOW, 'Punch'), dmg: Math.round((2 + 6 * pw) * (1 + 0.25 * enchLvl(BOW, 'Power'))) });
   if (player.mode === 'survival') useTool(sel);
   tone(600, 0.1, 'square', 0.08);
 }
@@ -5304,9 +5318,10 @@ function splashImpact(name, p) {
 let bobber = null;
 function rodLoot() {
   const roll = Math.random();
-  if (roll < 0.68) return RAW_COD;
-  if (roll < 0.88) return STICK;
-  if (roll < 0.93) return SADDLE;
+  const luck = enchLvl(FISHING_ROD, 'Luck of the Sea');
+  if (roll < 0.68 - 0.07 * luck) return RAW_COD;
+  if (roll < 0.88 - 0.07 * luck) return STICK;
+  if (roll < 0.93 - 0.02 * luck) return SADDLE;
   return null;
 }
 function useRod() {
@@ -5332,7 +5347,8 @@ function useRod() {
   const vel = dir.clone().multiplyScalar(9); vel.y += 2.5;
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshBasicMaterial({ color: 0xdd4444 }));
   mesh.position.copy(from); scene.add(mesh);
-  bobber = { mesh, pos: from.clone(), vel, landed: false, t: 20, biteT: 2.5 + Math.random() * 5, biting: false, biteWin: 0, bobT: 0, baseY: 0 };
+  const lureLvl = enchLvl(FISHING_ROD, 'Lure');
+  bobber = { mesh, pos: from.clone(), vel, landed: false, t: 20, biteT: Math.max(0.5, 2.5 + Math.random() * 5 - lureLvl * 1.4), biting: false, biteWin: 0, bobT: 0, baseY: 0 };
   tone(400, 0.1, 'square', 0.07);
 }
 function updateBobber(dt) {
@@ -5365,7 +5381,7 @@ function updateBobber(dt) {
     } else {
       bobber.biteWin -= dt;
       bobber.mesh.position.set(bobber.pos.x, bobber.baseY - 0.12 + Math.sin(bobber.bobT * 20) * 0.05, bobber.pos.z);
-      if (bobber.biteWin <= 0) { bobber.biting = false; bobber.biteT = 2.5 + Math.random() * 5; }
+      if (bobber.biteWin <= 0) { bobber.biting = false; bobber.biteT = Math.max(0.5, 2.5 + Math.random() * 5 - enchLvl(FISHING_ROD, 'Lure') * 1.4); }
     }
   }
 }
@@ -6853,6 +6869,7 @@ function enchForId(id) {
   const d = DEFS[id];
   if (!d) return null;
   if (id === BOW) return 'Power';
+  if (id === FISHING_ROD) return 'Lure';
   if (d.armor) return 'Protection';
   if (d.tool) return ENCH_TYPES[d.tool.type] || null;
   return null;
@@ -6860,10 +6877,11 @@ function enchForId(id) {
 function enchPoolFor(id) {
   const d = DEFS[id];
   if (!d) return null;
-  if (id === BOW) return ['Power', 'Flame'];
+  if (id === BOW) return ['Power', 'Flame', 'Punch', 'Infinity'];
+  if (id === FISHING_ROD) return ['Luck of the Sea', 'Lure'];
   if (id === CROSSBOW) return ['Multishot', 'Piercing', 'Quick Charge'];
   if (id === IRON_BOOTS) return ['Feather Falling', 'Protection'];
-  if (d.armor) return ['Protection', 'Unbreaking'];
+  if (d.armor) return ['Protection', 'Unbreaking', 'Thorns'];
   if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting'];
   if (d.tool && d.tool.type === 'pick') return ['Efficiency', 'Silk Touch', 'Unbreaking'];
   return null;
@@ -7195,6 +7213,7 @@ function updateArrows(dt) {
         if (dx * dx + dy * dy + dz * dz < 0.7) {
           m.hp -= a.dmg; m.hurtT = 0.25; m.angry = true;
           if (a.flame) m.burnT = Math.max(m.burnT || 0, 5);
+          if ((a.punch || 0) > 0) { const kn = 2.2 * a.punch; const al = Math.hypot(a.vel.x, a.vel.z) || 1; m.vel.x += (a.vel.x / al) * kn; m.vel.z += (a.vel.z / al) * kn; m.vel.y = Math.max(m.vel.y, 4); }
           burst(a.pos, 0xdd3333);
           if (m.hp <= 0) { burst(m.pos, 0xdd3333); mobDrop(m); removeMob(m); }
           if ((a.pierce || 0) > 0) { a.pierce--; continue; }
