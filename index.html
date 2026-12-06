@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -495,6 +495,7 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[ZOMBIE_HEAD] = { n: 'Zombie Head', t: [259, 259, 259], hard: 1, armor: { slot: 0, points: 1 } };
   DEFS[SKELETON_HEAD] = { n: 'Skeleton Skull', t: [260, 260, 260], hard: 1, armor: { slot: 0, points: 1 } };
   DEFS[CREEPER_HEAD] = { n: 'Creeper Head', t: [261, 261, 261], hard: 1, armor: { slot: 0, points: 1 } };
+  DEFS[ICE] = { n: 'Ice', t: [262, 262, 262], trans: true, hard: 0.5, drop: 0 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -525,7 +526,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [WET_SPONGE]: 'shovel', [DRIED_KELP_BLOCK]: 'axe', [COPPER_ORE]: 'pick', [LIGHTNING_ROD]: 'pick', [COPPER_BLOCK]: 'pick', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [WET_SPONGE]: 'shovel', [DRIED_KELP_BLOCK]: 'axe', [COPPER_ORE]: 'pick', [LIGHTNING_ROD]: 'pick', [COPPER_BLOCK]: 'pick', [ICE]: 'pick', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -1966,6 +1967,12 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
   potionTile(256, 40, 110, 190, true);
   potionTile(257, 150, 150, 165, true);
   potionTile(258, 110, 200, 70, true);
+  put(262, (x, y, R) => {
+    const v = R(Math.floor(x / 3), Math.floor(y / 3), 283) * 14 - 7;
+    const w = R(x, y, 284) * 6 - 3;
+    const crack = (x + y * 2) % 11 === 0 || (x * 2 - y) % 13 === 0 ? -18 : 0;
+    return [155 + v + w + crack, 195 + v + w + crack, 235 + v + w + crack];
+  });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
     const skull = Math.hypot((x - 7.5) * 0.85, (y - 7.5) * 0.75) < 6.5;
@@ -2237,6 +2244,7 @@ function genChunkData(cx, cz) {
       }
       else if (y <= h - 1) id = h >= 58 ? STONE : biome === 'desert' ? SAND : biome === 'badlands' ? (Math.floor(y / 2) % 4 === 0 ? TERRA2 : Math.floor(y / 2) % 4 === 1 ? TERRA3 : Math.floor(y / 2) % 4 === 2 ? TERRA4 : TERRA1) : (h <= WATER_Y + 1 ? SAND : DIRT);
       else if (y === h) id = h >= 58 ? SNOWGRASS : biome === 'desert' || biome === 'badlands' ? (biome === 'badlands' ? REDSAND : SAND) : biome === 'snow' ? SNOWGRASS : (h < WATER_Y ? SAND : GRASS);
+      else if (y === WATER_Y && biome === 'snow') id = ICE;
       else if (y <= WATER_Y) id = WATER;
       if (id !== AIR) d[(y * CS + lz) * CS + lx] = id;
     }
@@ -6482,7 +6490,8 @@ function updatePlayer(dt) {
   const mag = Math.hypot(forward, strafe);
   if (mag > 0) { mx /= Math.hypot(mx, mz); mz /= Math.hypot(mx, mz); mx *= speed; mz *= speed; }
 
-  const accel = p.onGround || p.fly ? 22 : 6;
+  const onIce = p.onGround && getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y - 0.2), Math.floor(p.pos.z)) === ICE;
+  const accel = p.fly ? 22 : p.onGround ? (onIce ? 3.5 : 22) : 6;
   p.vel.x += (mx - p.vel.x) * Math.min(1, accel * dt);
   p.vel.z += (mz - p.vel.z) * Math.min(1, accel * dt);
 
@@ -6710,6 +6719,14 @@ function randomTicks() {
   }
 }
 function randomTickBlock(x, y, z, id) {
+  if (id === WATER && biomeAt(x, z) === 'snow' && getBlock(x, y + 1, z) === AIR) {
+    if (Math.random() < 0.3) setBlock(x, y, z, ICE);
+    return;
+  }
+  if (id === ICE && biomeAt(x, z) !== 'snow' && Math.random() < 0.15) {
+    setBlock(x, y, z, WATER);
+    return;
+  }
   if (id === KELP) {
     const above = getBlock(x, y + 1, z);
     if (Math.random() < 0.2 && above === WATER) {
