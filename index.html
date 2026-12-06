@@ -2257,10 +2257,34 @@ function entityTryMove(e, dx, dy, dz, w, h) {
   return res;
 }
 
+const BARTER = [
+  { id: STRING, n: 3, w: 20 }, { id: GRAVEL, n: 2, w: 22 }, { id: NETHERWART, n: 3, w: 12 },
+  { id: POTION_FIRE, n: 1, w: 8 }, { id: EPEARL, n: 1, w: 4 }, { id: GOLD_NUGGET, n: 4, w: 10 },
+  { id: OBSIDIAN, n: 1, w: 8 }, { id: GLOWSTONE, n: 1, w: 8 }, { id: STRING, n: 6, w: 8 }
+];
+const BARTER_W = BARTER.reduce((a, b) => a + b.w, 0);
 function updateMob(m, dt, isNight) {
   m.timer -= dt;
   const distP = m.pos.distanceTo(player.pos);
   if (distP > 70) { removeMob(m); return; }
+  if (m.type === 'piglin' && m.barterT > 0) {
+    m.barterT -= dt;
+    m.angry = false;
+    if (m.barterT <= 0) {
+      let r = Math.random() * BARTER_W;
+      let pick = BARTER[0];
+      for (const b of BARTER) { r -= b.w; if (r <= 0) { pick = b; break; } }
+      if (player.mode === 'survival') invAdd(pick.id, pick.n);
+      burst(new THREE.Vector3(m.pos.x, m.pos.y + 1.5, m.pos.z), 0xffd700);
+      tone(700, 0.12, 'sine', 0.12);
+      const nameEl = $('itemname');
+      nameEl.textContent = 'Piglin bartered: ' + pick.n + 'x ' + DEFS[pick.id].n;
+      nameEl.style.opacity = 1;
+      clearTimeout(nameEl._t);
+      nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 2000);
+    }
+    return;
+  }
   let speed = 0;
   const chaser = m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wskeleton'
     || (m.type === 'spider' && (m.angry || isNight))
@@ -2517,7 +2541,7 @@ function mobDrop(m) {
   else if (m.type === 'chicken') { invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(RAW_CHICK, 1); }
   else if (m.type === 'skeleton') { invAdd(COAL, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(ARROW, (Math.random() * 3) | 0); }
   else if (m.type === 'spider') invAdd(STRING, 1 + (Math.random() < 0.5 ? 1 : 0));
-  else if (m.type === 'piglin') { if (Math.random() < 0.5) invAdd(RAW_GOLD, 1); }
+  else if (m.type === 'piglin') { if (Math.random() < 0.5) invAdd(RAW_GOLD, 1); if (Math.random() < 0.4) invAdd(GOLD_NUGGET, 1 + ((Math.random() * 3) | 0)); }
   else if (m.type === 'irongolem') { invAdd(IRON_INGOT, 3 + ((Math.random() * 3) | 0)); if (Math.random() < 0.3) invAdd(FLOWER, 1); }
   else if (m.type === 'enderman') { if (Math.random() < 0.5) invAdd(EPEARL, 1); }
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
@@ -3175,6 +3199,14 @@ function doPlace() {
   }
   if (mobHit && mobHit.type === 'villager' && !mobHit.baby) {
     openTrade(mobHit);
+    return;
+  }
+  if (mobHit && mobHit.type === 'piglin' && id === GOLD_INGOT) {
+    if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+    mobHit.angry = false;
+    mobHit.barterT = 6;
+    burst(new THREE.Vector3(mobHit.pos.x, mobHit.pos.y + 1.2, mobHit.pos.z), 0xffd700);
+    tone(500, 0.1, 'sine', 0.1);
     return;
   }
   if (mobHit && !mobHit.baby && (mobHit.breedCd || 0) <= 0 && (mobHit.type === 'pig' || mobHit.type === 'sheep' || mobHit.type === 'cow' || mobHit.type === 'chicken')) {
@@ -3962,7 +3994,6 @@ function renderTrades(m) {
     };
     grid.appendChild(row);
   }
-}
 }
 $('btn-closetrade').onclick = () => { $('tradescreen').classList.add('hidden'); renderer.domElement.requestPointerLock(); };
 
