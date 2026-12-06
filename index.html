@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -446,6 +446,7 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[DAYLIGHT_SENSOR] = { n: 'Daylight Sensor', t: [208, 209, 209], hard: 0.3 };
   DEFS[NOTE_BLOCK] = { n: 'Note Block', t: [210, 210, 210], hard: 0.8 };
   DEFS[TARGET] = { n: 'Target', t: [211, 212, 212], hard: 0.5 };
+  DEFS[BAMBOO] = { n: 'Bamboo', t: [213, 213, 213], cross: true, solid: false, hard: 0.2 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -1611,6 +1612,13 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (dot) return [235 + v, 70 + v, 60 + v];
     return [215 + v, 175 + v, 140 + v];
   });
+  put(213, (x, y, R) => {
+    const v = R(x, y, 213) * 12 - 6;
+    const stalk = x >= 6 && x <= 9;
+    if (!stalk) return [0, 0, 0, 0];
+    const seg = y % 5 === 2;
+    return seg ? [90 + v, 140 + v, 60 + v] : [120 + v, 185 + v, 75 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -1860,6 +1868,10 @@ function genChunkData(cx, cz) {
         if (r < (biome === 'swamp' ? 0.22 : 0.08)) put(wx, h + 1, wz, TALLGRASS, true);
         else if (r < 0.095 && biome !== 'swamp') put(wx, h + 1, wz, FLOWER, true);
         else if (r < 0.011 && biome === 'jungle') put(wx, h + 1, wz, MELON);
+        else if (r < 0.035 && biome === 'jungle') {
+          const bh = 1 + Math.floor(ihash(wx, 889, wz) * 3);
+          for (let i = 1; i <= bh && h + i < CH; i++) put(wx, h + i, wz, BAMBOO, true);
+        }
         else if (r < 0.098 && biome === 'plains') put(wx, h + 1, wz, BEEHIVE);
       } else if (top === SAND && biome === 'desert' && r < 0.007) {
         const chh = 2 + Math.floor(ihash(wx, 888, wz) * 2);
@@ -2443,6 +2455,47 @@ function makeBat() {
   wingR.position.set(0.5, 0.42, 0); g.add(wingR);
   return { group: g, wings: [wingL, wingR] };
 }
+function makePanda() {
+  const g = new THREE.Group();
+  const whiteM = new THREE.MeshLambertMaterial({ color: 0xf0efe8 });
+  const blackM = new THREE.MeshLambertMaterial({ color: 0x1c1c1c });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.75, 1.2), whiteM);
+  body.position.y = 0.6; g.add(body);
+  const band = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.3, 0.35), blackM);
+  band.position.set(0, 0.65, 0.42); g.add(band);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.55), whiteM);
+  head.position.set(0, 1.05, 0.62); g.add(head);
+  for (const sx of [-1, 1]) {
+    const patch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.06), blackM);
+    patch.position.set(sx * 0.17, 1.1, 0.91); g.add(patch);
+    const ear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.1), blackM);
+    ear.position.set(sx * 0.22, 1.32, 0.58); g.add(ear);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.35, 0.28), blackM);
+    leg.position.set(sx * 0.3, 0.18, 0.42); g.add(leg);
+    const leg2 = leg.clone();
+    leg2.position.z = -0.42; g.add(leg2);
+  }
+  return { group: g, legs: [] };
+}
+function makeParrot() {
+  const g = new THREE.Group();
+  const bodyM = new THREE.MeshLambertMaterial({ color: 0xd42a2a });
+  const wingM = new THREE.MeshLambertMaterial({ color: 0x2a5fd4 });
+  const beakM = new THREE.MeshLambertMaterial({ color: 0x8a8a8a });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 0.4), bodyM);
+  body.position.y = 0.35; g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.24), bodyM);
+  head.position.set(0, 0.62, 0.1); g.add(head);
+  const beak = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.12), beakM);
+  beak.position.set(0, 0.6, 0.26); g.add(beak);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.35), wingM);
+  tail.position.set(0, 0.32, -0.32); g.add(tail);
+  const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.3), wingM);
+  wingL.position.set(-0.3, 0.42, 0); g.add(wingL);
+  const wingR = wingL.clone();
+  wingR.position.x = 0.3; g.add(wingR);
+  return { group: g, legs: [], wings: [wingL, wingR] };
+}
 function makeWitch() {
   const g = new THREE.Group();
   const robe = new THREE.MeshLambertMaterial({ color: 0x5a3d6e });
@@ -2920,10 +2973,10 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'cat' ? makeCat() : type === 'ocelot' ? makeOcelot() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'snowgolem' ? makeSnowGolem() : type === 'stray' ? makeStray() : type === 'witch' ? makeWitch() : type === 'bee' ? makeBee() : type === 'bat' ? makeBat() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'horse' ? makeHorse() : type === 'cat' ? makeCat() : type === 'ocelot' ? makeOcelot() : type === 'wolf' ? makeWolf() : type === 'irongolem' ? makeIronGolem() : type === 'pillager' ? makePillager(pillagerCaptain) : type === 'snowgolem' ? makeSnowGolem() : type === 'stray' ? makeStray() : type === 'witch' ? makeWitch() : type === 'bee' ? makeBee() : type === 'bat' ? makeBat() : type === 'panda' ? makePanda() : type === 'parrot' ? makeParrot() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'cat' ? 10 : type === 'ocelot' ? 10 : type === 'stray' ? 20 : type === 'witch' ? 26 : type === 'bee' ? 10 : type === 'bat' ? 6 : type === 'pillager' ? 24 : type === 'snowgolem' ? 4 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false, captain: type === 'pillager' ? pillagerCaptain : false });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'horse' ? 22 : type === 'wolf' ? 8 : type === 'cat' ? 10 : type === 'ocelot' ? 10 : type === 'stray' ? 20 : type === 'witch' ? 26 : type === 'bee' ? 10 : type === 'bat' ? 6 : type === 'panda' ? 20 : type === 'parrot' ? 6 : type === 'pillager' ? 24 : type === 'snowgolem' ? 4 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0, tamed: type === 'wolf' ? false : undefined, sitting: false, captain: type === 'pillager' ? pillagerCaptain : false });
   return mobs[mobs.length - 1];
 }
 let villagerProf = null;
@@ -2960,7 +3013,7 @@ function assignJobNear(x, y, z, id) {
   }
 }
 function mobHeight(t) {
-  return t === 'horse' ? 1.6 : t === 'pillager' ? 1.9 : t === 'snowgolem' ? 1.95 : t === 'stray' ? 2.0 : t === 'witch' ? 2.0 : t === 'bee' ? 0.7 : t === 'bat' ? 0.9 : t === 'cat' ? 0.8 : t === 'ocelot' ? 0.75 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'horse' ? 1.6 : t === 'pillager' ? 1.9 : t === 'snowgolem' ? 1.95 : t === 'stray' ? 2.0 : t === 'witch' ? 2.0 : t === 'bee' ? 0.7 : t === 'bat' ? 0.9 : t === 'panda' ? 1.25 : t === 'parrot' ? 0.9 : t === 'cat' ? 0.8 : t === 'ocelot' ? 0.75 : t === 'wolf' ? 0.85 : t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -3530,6 +3583,7 @@ function updateMob(m, dt, isNight) {
   if (m.type === 'chicken' && m.vel.y < 0) m.vel.y = Math.max(m.vel.y, -2.2);
   if (m.type === 'blaze') { m.vel.y = Math.sin((m.walkT || 0) * 0.7) * 0.9; m.model.legs.forEach((r, i) => r.rotation.y = (m.walkT || 0) * 0.05 + i); }
   if (m.type === 'bat') { m.vel.y = Math.sin((m.walkT || 0) * 6) * 0.7 + 0.12; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 16 + i * Math.PI) * 0.9); if (Math.random() < 0.03) m.yaw += (Math.random() - 0.5) * 2.4; }
+  if (m.type === 'parrot') { m.vel.y = Math.sin((m.walkT || 0) * 4) * 0.5 + 0.08; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 14 + i * Math.PI) * 0.8); if (Math.random() < 0.02) m.yaw += (Math.random() - 0.5) * 2; }
   const vx = Math.sin(m.yaw) * speed, vz = Math.cos(m.yaw) * speed;
   const w = 0.3, h = mobHeight(m.type);
   const res = entityTryMove(m, vx * dt, m.vel.y * dt, vz * dt, w, h);
@@ -3589,6 +3643,8 @@ function mobDrop(m) {
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
   else if (m.type === 'stray') { invAdd(BONE, 1 + ((Math.random() * 2) | 0)); invAdd(ARROW, 1 + ((Math.random() * 2) | 0)); }
   else if (m.type === 'cat') { if (Math.random() < 0.5) invAdd(STRING, 1); }
+  else if (m.type === 'panda') invAdd(BAMBOO, 1 + ((Math.random() * 2) | 0));
+  else if (m.type === 'parrot') invAdd(FEATHER, 1 + ((Math.random() * 2) | 0));
   else if (m.type === 'witch') { invAdd(GLASSBOTTLE, (Math.random() * 3) | 0); if (Math.random() < 0.5) invAdd(RSDUST, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.4) invAdd(SUGAR, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
   if (m.type === 'pillager') {
@@ -3646,7 +3702,7 @@ function mobSpawning(dt, isNight) {
   else if (isNight && biomeAt(x, z) === 'snow' && roll < 0.3) type = 'stray';
   else if (isNight && biomeAt(x, z) === 'swamp' && roll < 0.25) type = roll < 0.12 ? 'witch' : 'slime';
   else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? 'zombie' : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
-  else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.94 ? 'irongolem' : (biomeAt(x, z) === 'forest' || biomeAt(x, z) === 'jungle') && roll < 0.97 ? 'ocelot' : villageChunkAt(x >> 4, z >> 4) && roll < 0.97 ? 'cat' : null;
+  else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.94 ? 'irongolem' : biomeAt(x, z) === 'jungle' && roll < 0.962 ? 'panda' : biomeAt(x, z) === 'jungle' && roll < 0.97 ? 'parrot' : (biomeAt(x, z) === 'forest' || biomeAt(x, z) === 'jungle') && roll < 0.97 ? 'ocelot' : villageChunkAt(x >> 4, z >> 4) && roll < 0.97 ? 'cat' : null;
   if (!type) return;
   if (type === 'villager') { spawnVillager(x + 0.5, y, z + 0.5); return; }
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -6121,6 +6177,12 @@ function randomTickBlock(x, y, z, id) {
     if (Math.random() < 0.25) setBlock(x, y, z, id + 1);
   } else if (id >= CANE0 && id < CANE2) {
     if (Math.random() < 0.3) setBlock(x, y, z, id + 1);
+  } else if (id === BAMBOO && Math.random() < 0.2) {
+    if (getBlock(x, y + 1, z) === AIR) {
+      let stack = 1;
+      while (stack < 8 && getBlock(x, y - stack, z) === BAMBOO) stack++;
+      if (stack < 4) setBlock(x, y + 1, z, BAMBOO);
+    }
   } else if (id === CANE2) {
     let stack = 1;
     let below = getBlock(x, y - stack, z);
