@@ -221,7 +221,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -237,7 +237,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -417,7 +417,12 @@ DEFS[SNOWBALL] = { n: 'Snowball', item: true, t: [179, 179, 179] };
 DEFS[CROSSBOW] = { n: 'Crossbow', item: true, t: [180, 180, 180] };
 DEFS[BEEHIVE] = { n: 'Beehive', t: [182, 182, 182], hard: 0.8 };
 DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183] };
+  DEFS[NETHERITE_SCRAP] = { n: 'Netherite Scrap', item: true, t: [190, 190, 190] };
+  DEFS[NETHERITE_INGOT] = { n: 'Netherite Ingot', item: true, t: [191, 191, 191] };
+  DEFS[N_SWORD] = { n: 'Netherite Sword', item: true, tool: { type: 'sword', lvl: 5, mult: 1, dmg: 8 }, t: [192, 192, 192] };
+  DEFS[N_PICK] = { n: 'Netherite Pickaxe', item: true, tool: { type: 'pick', lvl: 5, mult: 9, dmg: 5 }, t: [193, 193, 193] };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
+  DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
 DEFS[SMOKER] = { n: 'Smoker', t: [185, 185, 185], hard: 3.5 };
 DEFS[BARREL] = { n: 'Barrel', t: [186, 186, 186], hard: 2.5 };
@@ -446,19 +451,19 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
 const REQ_LVL = {
   [STONE]: 1, [COBBLE]: 1, [COAL]: 1, [SANDSTONE]: 1, [STONEBRICK]: 1, [MOSSCOBBLE]: 1, [BRICK]: 1, [FURNACE]: 1,
   [IRON]: 2, [GOLD]: 3, [DIAMOND]: 3, [OBSIDIAN]: 4, [RSORE]: 2, [QUARTZ_ORE]: 1, [ENDSTONE]: 1,
-  [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
+  [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4, [ANCIENT_DEBRIS]: 4,
   [BEACON]: 1, [IRONBLOCK]: 1, [GOLDBLOCK]: 2, [DIAMONDBLOCK]: 2, [EMERALDBLOCK]: 2,
   [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 24, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 25, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1467,6 +1472,41 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const v = R(x, y, 148) * 22 - 11;
     return [190 + v, 100 + v, 60 + v];
   });
+  put(189, (x, y, R) => {
+    const v = R(x, y, 189) * 14 - 7;
+    const swirl = Math.abs(((x + y) % 9) - 4) < 1.5;
+    return swirl ? [95 + v, 65 + v, 45 + v] : [55 + v, 38 + v, 30 + v];
+  });
+  put(190, (x, y, R) => {
+    const v = R(x, y, 190) * 16 - 8;
+    const flake = (x % 5 < 3) && (y % 5 < 3) && ((x + y) % 7 > 2);
+    return flake ? [120 + v, 95 + v, 80 + v] : [0, 0, 0, 0];
+  });
+  put(191, (x, y, R) => {
+    const v = R(x, y, 191) * 12 - 6;
+    const bar = y >= 5 && y <= 10 && x >= 2 && x <= 13;
+    if (!bar) return [0, 0, 0, 0];
+    return y === 5 ? [90 + v, 88 + v, 95 + v] : [60 + v, 58 + v, 66 + v];
+  });
+  put(192, (x, y, R) => {
+    const v = R(x, y, 192) * 14 - 7;
+    const blade = Math.abs(x - y - 1) < 2 && x > 2 && y > 1 && x < 13 && y < 12;
+    const guard = x >= 3 && x <= 6 && y >= 9 && y <= 11;
+    const grip = Math.abs(x - y + 7) < 1.5 && x < 6 && y > 10;
+    if (blade) return [70 + v, 68 + v, 78 + v];
+    if (guard) return [50 + v, 45 + v, 55 + v];
+    if (grip) return [90 + v, 60 + v, 40 + v];
+    return [0, 0, 0, 0];
+  });
+  put(193, (x, y, R) => {
+    const v = R(x, y, 193) * 14 - 7;
+    const head = y >= 2 && y <= 6 && (x <= 4 || x >= 11);
+    const midhead = y === 3 && x >= 4 && x <= 11;
+    const stick = Math.abs(x - 7.5) < 1.5 && y >= 4 && y <= 13;
+    if (head || midhead) return [70 + v, 68 + v, 78 + v];
+    if (stick) return [90 + v, 60 + v, 40 + v];
+    return [0, 0, 0, 0];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -1604,6 +1644,7 @@ function genChunkData(cx, cz) {
           if (id === NETHERRACK) {
             const r = ihash(wx * 3 + 11, y * 7 + 5, wz * 5 + 3);
             if (r < 0.02) id = QUARTZ_ORE;
+            else if (r > 0.982 && r <= 0.985 && y < 24) id = ANCIENT_DEBRIS;
             else if (r > 0.985 && r <= 0.99) id = SOULSAND;
             else if (r > 0.996) id = GLOWSTONE;
           } else if (id === AIR && y > 60 && y < CH - 3 && noise3(wx * 0.11 + 80, y * 0.11, wz * 0.11 - 80) > 0.64) id = GLOWSTONE;
@@ -4803,7 +4844,12 @@ const SMELT = [
   { out: COOKED_PORK, n: 1, need: { [RAW_PORK]: 1, [COAL]: 1 } },
   { out: COOKED_CHICK, n: 1, need: { [RAW_CHICK]: 1, [COAL]: 1 } },
   { out: COOKED_COD, n: 1, need: { [RAW_COD]: 1, [COAL]: 1 } },
+  { out: NETHERITE_SCRAP, n: 1, need: { [ANCIENT_DEBRIS]: 1, [COAL]: 1 } },
 ];
+
+RECIPES.push({ out: NETHERITE_INGOT, n: 1, need: { [NETHERITE_SCRAP]: 4, [GOLD_INGOT]: 4 } });
+RECIPES.push({ out: N_SWORD, n: 1, need: { [D_SWORD]: 1, [NETHERITE_INGOT]: 1 } });
+RECIPES.push({ out: N_PICK, n: 1, need: { [D_PICK]: 1, [NETHERITE_INGOT]: 1 } });
 
 const $ = id => document.getElementById(id);
 const hotbarEl = $('hotbar');
