@@ -212,7 +212,8 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71,
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
-  BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86;
+  BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -228,7 +229,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -317,6 +318,10 @@ const DEFS = [null,
   { n: 'Block of Gold', t: [163, 163, 163], hard: 3 },
   { n: 'Block of Diamond', t: [164, 164, 164], hard: 5 },
   { n: 'Block of Emerald', t: [165, 165, 165], hard: 5 },
+  { n: 'Prismarine', t: [166, 166, 166], hard: 1.5 },
+  { n: 'Prismarine Bricks', t: [167, 167, 167], hard: 1.5 },
+  { n: 'Sea Lantern', t: [168, 168, 168], hard: 0.3 },
+  { n: 'Sponge', t: [169, 169, 169], hard: 0.6 },
 ];
 DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
@@ -391,6 +396,8 @@ DEFS[PAPER] = { n: 'Paper', item: true, t: [155, 155, 155] };
 DEFS[BOAT] = { n: 'Boat', item: true, t: [156, 156, 156] };
 DEFS[MINECART] = { n: 'Minecart', item: true, t: [159, 159, 159] };
 DEFS[GOLD_NUGGET] = { n: 'Gold Nugget', item: true, t: [160, 160, 160] };
+DEFS[PRISMARINE_SHARD] = { n: 'Prismarine Shard', item: true, t: [170, 170, 170] };
+DEFS[PRISMARINE_CRYSTAL] = { n: 'Prismarine Crystals', item: true, t: [171, 171, 171] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -414,6 +421,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
 const REQ_LVL = {
@@ -421,9 +429,10 @@ const REQ_LVL = {
   [IRON]: 2, [GOLD]: 3, [DIAMOND]: 3, [OBSIDIAN]: 4, [RSORE]: 2, [QUARTZ_ORE]: 1, [ENDSTONE]: 1,
   [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
   [BEACON]: 1, [IRONBLOCK]: 1, [GOLDBLOCK]: 2, [DIAMONDBLOCK]: 2, [EMERALDBLOCK]: 2,
+  [PRISMARINE]: 1, [PRISMARINE_BRICKS]: 1, [SEA_LANTERN]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 21, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 22, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -1258,6 +1267,41 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
   metalTile(163, [246, 208, 61], [160, 120, 20]);
   metalTile(164, [98, 226, 226], [40, 120, 130]);
   metalTile(165, [60, 210, 110], [24, 110, 55]);
+  put(166, (x, y, R) => {
+    const v = R(x, y, 166) * 26 - 13;
+    const chip = R(x >> 1, y >> 1, 166) > 0.72;
+    return [92 + v + (chip ? 22 : 0), 142 + v + (chip ? 22 : 0), 132 + v + (chip ? 16 : 0)];
+  });
+  put(167, (x, y, R) => {
+    const v = R(x, y, 167) * 16 - 8;
+    const bx = Math.floor(x / 5), by = Math.floor(y / 5);
+    const mortar = x % 5 === 4 || y % 5 === 4;
+    if (mortar) return [58 + v, 92 + v, 86 + v];
+    return [100 + v + (bx + by) % 2 * 12, 150 + v + (bx + by) % 2 * 12, 140 + v + (bx + by) % 2 * 12];
+  });
+  put(168, (x, y, R) => {
+    const v = R(x, y, 168) * 14 - 7;
+    const core = (x % 4 === 1 || x % 4 === 2) && (y % 4 === 1 || y % 4 === 2);
+    if (core) return [235 + v, 255, 250];
+    return [130 + v, 190 + v, 185 + v];
+  });
+  put(169, (x, y, R) => {
+    const v = R(x, y, 169) * 24 - 12;
+    const hole = R(x >> 1, y >> 1, 169) > 0.78;
+    return hole ? [150 + v, 132 + v, 60 + v] : [198 + v, 182 + v, 92 + v];
+  });
+  put(170, (x, y, R) => {
+    const shard = Math.abs(x - 8) + Math.abs(y - 8) * 0.6 < 6 && y > 3 && y < 14;
+    if (!shard) return [0, 0, 0, 0];
+    const v = R(x, y, 170) * 24 - 12;
+    return [110 + v, 165 + v, 152 + v];
+  });
+  put(171, (x, y, R) => {
+    const cry = Math.abs(x - 8) * 0.8 + Math.abs(y - 8) < 5;
+    if (!cry) return [0, 0, 0, 0];
+    const v = R(x, y, 171) * 24 - 12;
+    return [214 + v, 240 + v, 226 + v];
+  });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
     const v = R(x, y, 148) * 22 - 11;
@@ -1499,6 +1543,7 @@ function genChunkData(cx, cz) {
     put(tx, th + trunkH + 2, tz, leafId, false);
   }
   if (biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12) buildVillage(cx, cz, put);
+  if (monumentChunkAt(cx, cz)) buildMonument(cx, cz, put);
   const e = edits.get(key(cx, cz));
   if (e) for (const [i, id] of e) { d[i] = id; if (id === BEACON) { const ey = (i / (CS * CS)) | 0, er = i % (CS * CS), elz = (er / CS) | 0, elx = er % CS; addBeacon(cx * CS + elx, ey, cz * CS + elz); } }
   return d;
@@ -1509,6 +1554,34 @@ function getChunk(cx, cz) {
   let c = chunks.get(k);
   if (!c) { c = { cx, cz, data: genChunkData(cx, cz), meshes: null, group: null, dirty: false }; chunks.set(k, c); }
   return c;
+}
+function monumentChunkAt(cx, cz) {
+  const h = heightAt(cx * CS + 8, cz * CS + 8);
+  return h <= WATER_Y - 5 && h + 10 < CH && ihash(cx, 707, cz) < 0.05;
+}
+function buildMonument(cx, cz, put) {
+  const mg = heightAt(cx * CS + 8, cz * CS + 8);
+  const bx = cx * CS, bz = cz * CS;
+  for (let x = 0; x < 15; x++) for (let z = 0; z < 15; z++) {
+    put(bx + x, mg, bz + z, PRISMARINE, true);
+    for (let y = mg + 1; y <= mg + 7; y++) {
+      const edge = x === 0 || x === 14 || z === 0 || z === 14;
+      const tier2 = (x === 1 || x === 13 || z === 1 || z === 13) && y >= mg + 3;
+      const tier3 = (x === 2 || x === 12 || z === 2 || z === 12) && y >= mg + 5;
+      if (edge || tier2 || tier3) {
+        const lamp = (x === 7 && z === 7) || ((x % 4 === 1) && (z % 4 === 1) && (edge || tier2 || tier3));
+        put(bx + x, y, bz + z, lamp ? SEA_LANTERN : PRISMARINE_BRICKS, true);
+      }
+    }
+  }
+  for (let x = 3; x <= 11; x++) for (let z = 3; z <= 11; z++) for (let y = mg + 1; y <= mg + 6; y++) put(bx + x, y, bz + z, AIR, true);
+  for (let x = 5; x <= 9; x++) for (let z = 5; z <= 9; z++) put(bx + x, mg + 1, bz + z, (x === 7 && z === 7) ? SPONGE : PRISMARINE, true);
+  put(bx + 7, mg + 2, bz + 5, GOLDBLOCK, true);
+  put(bx + 7, mg + 2, bz + 9, GOLDBLOCK, true);
+  put(bx + 5, mg + 2, bz + 7, SPONGE, true);
+  put(bx + 9, mg + 2, bz + 7, SPONGE, true);
+  put(bx + 7, mg + 6, bz + 7, SEA_LANTERN, true);
+  for (let dy = 1; dy <= 2; dy++) { put(bx + 7, mg + dy, bz + 0, AIR, true); put(bx + 7, mg + dy, bz + 1, AIR, true); }
 }
 function buildVillage(cx, cz, put) {
   const bx = cx * CS + 2, bz = cz * CS + 2;
@@ -1565,6 +1638,14 @@ function setBlock(x, y, z, id) {
   c.data[i] = id;
   if (id === BEACON) addBeacon(x, y, z);
   if (old === BEACON) removeBeacon(x, y, z);
+  if (id === SPONGE) {
+    const soaked = [];
+    for (let ox = -2; ox <= 2; ox++) for (let oy = -2; oy <= 2; oy++) for (let oz = -2; oz <= 2; oz++) {
+      if (getBlock(x + ox, y + oy, z + oz) === WATER) soaked.push([x + ox, y + oy, z + oz]);
+    }
+    for (const [wx2, wy2, wz2] of soaked) setBlock(wx2, wy2, wz2, AIR);
+    if (soaked.length) beaconToast('Sponge absorbed ' + soaked.length + ' water blocks');
+  }
   if (isRS(old) || isRS(id)) {
     const kk = x + ',' + y + ',' + z;
     if (isRS(old)) redstoneComps.delete(kk);
@@ -2191,6 +2272,24 @@ function makeCod() {
   }
   return { group: g, legs: [], tail };
 }
+function makeGuardian(scale) {
+  const s = scale || 1;
+  const g = new THREE.Group();
+  const skin = new THREE.MeshLambertMaterial({ color: 0x5a8d7a });
+  const fin = new THREE.MeshLambertMaterial({ color: 0x47756a });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8 * s, 0.8 * s, 1.0 * s), skin);
+  body.position.y = 0.4 * s; g.add(body);
+  const eye = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 0.3 * s, 0.08), new THREE.MeshBasicMaterial({ color: 0xd8ff5a }));
+  eye.position.set(0, 0.5 * s, 0.52 * s); g.add(eye);
+  const spikes = [];
+  for (const [ox, oz] of [[-0.42, -0.2], [0.42, -0.2], [-0.42, 0.3], [0.42, 0.3]]) {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(0.12 * s, 0.45 * s, 0.12 * s), fin);
+    sp.position.set(ox * s, 0.85 * s, oz * s); g.add(sp); spikes.push(sp);
+  }
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.3 * s, 0.5 * s, 0.4 * s), fin);
+  tail.position.set(0, 0.4 * s, -0.7 * s); g.add(tail);
+  return { group: g, legs: [], tail, spikes };
+}
 function makeDrowned() {
   const g = new THREE.Group();
   const skin = new THREE.MeshLambertMaterial({ color: 0x3f7d6d });
@@ -2254,10 +2353,10 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'irongolem' ? makeIronGolem() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'guardian' ? makeGuardian() : type === 'elder' ? makeGuardian(2) : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager(villagerProf) : type === 'irongolem' ? makeIronGolem() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0 });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'guardian' ? 30 : type === 'elder' ? 80 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'irongolem' ? 100 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize, profession: type === 'villager' ? villagerProf : undefined, golemAngry: 0 });
   return mobs[mobs.length - 1];
 }
 let villagerProf = null;
@@ -2266,7 +2365,7 @@ function spawnVillager(x, y, z, prof) {
   return spawnMob('villager', x, y, z);
 }
 function mobHeight(t) {
-  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'guardian' ? 0.85 : t === 'elder' ? 1.7 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'irongolem' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -2381,6 +2480,42 @@ function updateMob(m, dt, isNight) {
       m.hp -= dt * 2;
       if (m.hp <= 0) { burst(m.pos, 0x99aabb); mobDrop(m); removeMob(m); return; }
     }
+    return;
+  }
+  if ((m.type === 'guardian' || m.type === 'elder') && inWater) {
+    const eg = m.type === 'elder';
+    m.atkT -= dt;
+    m.vel.y = 0;
+    if (distP < 24 && player.mode === 'survival') {
+      m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+      const dy = player.pos.y - m.pos.y;
+      const lsp = eg ? 1.4 : 1.8;
+      const dxz = Math.hypot(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+      const fwd = dxz < 2.5 ? -lsp * 0.6 : lsp;
+      entityTryMove(m, Math.sin(m.yaw) * fwd * dt, Math.max(-1.2, Math.min(1.2, dy)) * dt, Math.cos(m.yaw) * fwd * dt, 0.4, eg ? 1.6 : 0.85);
+      if (distP < 20 && m.atkT <= 0 && hasLineOfSight(m)) {
+        m.atkT = eg ? 3.5 : 2.6;
+        damagePlayer(eg ? 6 : 4, m.pos);
+        tone(95, 0.3, 'sawtooth', 0.16);
+        burst(new THREE.Vector3(m.pos.x, m.pos.y + 0.4, m.pos.z), 0xd8ff5a);
+      }
+    } else {
+      if (m.timer <= 0) { m.timer = 2 + Math.random() * 3; m.walk = Math.random() < 0.6 ? 1 : 0; m.yaw = Math.random() * Math.PI * 2; }
+      const gsp = m.walk ? 0.8 : 0;
+      entityTryMove(m, Math.sin(m.yaw) * gsp * dt, Math.sin((m.walkT || 0) * 0.5) * 0.2 * dt, Math.cos(m.yaw) * gsp * dt, 0.4, eg ? 1.6 : 0.85);
+    }
+    m.model.group.position.copy(m.pos);
+    m.model.group.rotation.y = m.yaw;
+    m.walkT = (m.walkT || 0) + 6 * dt;
+    if (m.model.tail) m.model.tail.rotation.y = Math.sin(m.walkT * 2) * 0.4;
+    return;
+  }
+  if ((m.type === 'guardian' || m.type === 'elder') && !inWater) {
+    m.suffT = (m.suffT || 0) + dt;
+    m.vel.y -= GRAVITY * dt;
+    entityTryMove(m, Math.sin(m.yaw) * 0.3 * dt, m.vel.y * dt, Math.cos(m.yaw) * 0.3 * dt, 0.4, m.type === 'elder' ? 1.6 : 0.85);
+    m.model.group.position.copy(m.pos);
+    if (m.suffT > 5) { m.hp -= dt * 2; if (m.hp <= 0) { burst(m.pos, 0x5a8d7a); mobDrop(m); removeMob(m); return; } }
     return;
   }
   if (m.type === 'drowned' && inWater) {
@@ -2567,6 +2702,8 @@ function mobDrop(m) {
   if (m.type === 'sheep' && !m.sheared) invAdd(WOOL, 1);
   else if (m.type === 'creeper') invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0));
   else if (m.type === 'ghast') { if (Math.random() < 0.65) invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.5) invAdd(GHAST_TEAR, 1); }
+  else if (m.type === 'guardian') { if (Math.random() < 0.6) invAdd(RAW_COD, 1); invAdd(PRISMARINE_SHARD, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.2) invAdd(PRISMARINE_CRYSTAL, 1); }
+  else if (m.type === 'elder') { invAdd(PRISMARINE_SHARD, 2 + ((Math.random() * 2) | 0)); invAdd(PRISMARINE_CRYSTAL, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.7) invAdd(SPONGE, 1 + ((Math.random() * 2) | 0)); }
   else if (m.type === 'cod') invAdd(RAW_COD, 1);
   else if (m.type === 'drowned') invAdd(RAW_COD, 1 + (Math.random() < 0.5 ? 1 : 0));
   else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
@@ -2580,7 +2717,7 @@ function mobDrop(m) {
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
-  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'drowned' || m.type === 'wskeleton' ? 5 : 1);
+  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'drowned' || m.type === 'wskeleton' || m.type === 'guardian' || m.type === 'elder' ? 5 : 1);
 }
 function mobSpawning(dt, isNight) {
   spawnTimer -= dt;
@@ -2598,7 +2735,7 @@ function mobSpawning(dt, isNight) {
     }
     if (wy < 0) return;
     const wroll = Math.random();
-    const wtype = isNight ? (wroll < 0.3 ? 'drowned' : 'cod') : (wroll < 0.55 ? 'cod' : null);
+    const wtype = isNight ? (wroll < 0.02 ? 'elder' : wroll < 0.27 ? 'drowned' : wroll < 0.34 ? 'guardian' : 'cod') : (wroll < 0.02 ? 'elder' : wroll < 0.12 ? 'guardian' : wroll < 0.55 ? 'cod' : null);
     if (!wtype) return;
     spawnMob(wtype, x + 0.5, wy - 1, z + 0.5);
     return;
@@ -3637,6 +3774,9 @@ const RECIPES = [
   { out: EMERALDBLOCK, n: 1, need: { [EMERALD]: 9 } },
   { out: EMERALD, n: 9, need: { [EMERALDBLOCK]: 1 } },
   { out: BEACON, n: 1, need: { [GLASS]: 5, [OBSIDIAN]: 3, [NETHER_STAR]: 1 } },
+  { out: PRISMARINE, n: 1, need: { [PRISMARINE_SHARD]: 4 } },
+  { out: PRISMARINE_BRICKS, n: 4, need: { [PRISMARINE]: 4 } },
+  { out: SEA_LANTERN, n: 1, need: { [PRISMARINE_SHARD]: 4, [PRISMARINE_CRYSTAL]: 5 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
