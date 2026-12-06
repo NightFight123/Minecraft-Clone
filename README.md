@@ -56,6 +56,27 @@ python3 -m http.server 8000
 - **Chests** — craftable 27-slot storage with a deposit/withdraw UI; contents persist in saves
 - **Ladders** — climb up with Space, down with Shift
 - **Quartz ore & redstone ore** — new nether/underground ores; redstone ore drops dust + XP
+- **Redstone repeaters** — craftable; right-click cycles the delay (1–4 redstone ticks, applied on
+  the real 50 ms game-tick queue) and they re-amplify a dying signal back to a full 15. Input power
+  is computed on a separate pass from output power, so a lit repeater can't back-feed itself and
+  latch on. Honest simplification: no facing direction, all four sides act as I/O
+- **The End & the Ender Dragon** — a third dimension: a round end-stone island in the void, a ring
+  of obsidian pillars with glowing caps, and a 200-HP dragon boss with circling / swooping /
+  perching phases and a health bar at the top of the screen. Reach it by crafting end portal frames
+  (obsidian + glass + eyes), placing 12 in a ring around a 3x3 gap, and right-clicking each frame
+  with an Eye of Ender — when all 12 are filled the portal opens. The void below the island deals
+  damage and kills you. Kill the dragon for a 500-XP reward and an exit portal home
+- **Endermen** — tall, neutral, and dangerous: look directly at one (crosshair on it, within 32
+  blocks) and it aggros with a scream, chases fast, hits for 4 damage, and has a 50% chance to
+  teleport away when struck. Drop ender pearls (rare night spawns; common in the End)
+- **Blazes** — hovering nether mobs that keep their distance and shoot fireballs; drop blaze rods,
+  which craft into blaze powder, which combines with an ender pearl into an Eye of Ender
+- **Animal breeding** — right-click two cows/sheep/pigs with wheat (chickens with seeds) and they
+  enter love mode with floating hearts; a baby spawns at half size and grows up over 5 minutes,
+  with a 5-minute breed cooldown (real values). Meat drops rebalanced: raw beef/porkchop/chicken
+- **Food expansion** — cook the new raw meats in a furnace (steak / cooked porkchop / cooked
+  chicken), oak leaves drop apples (5%), and a craftable golden apple (8 gold ingots) eats for 4
+  hunger, heals 4 hearts instantly, and adds saturation
 - Day/night cycle on the 24,000-tick clock with sun, moon, stars, dusk colors, drifting clouds
 - Break & place blocks with block outline, hold-to-mine timing in survival
 - 40+ block types + items, procedural pixel-art texture atlas (70+ tiles)
@@ -75,7 +96,7 @@ python3 -m http.server 8000
   glide), zombies (chase at night, burn at dawn), creepers (chase, hiss, flash and explode up
   close — bigger when lightning-charged), skeletons (ranged archers), spiders (night hunters that
   climb) and piglins (group-aggro guardians of the Nether)
-- Crafting menu with 38 recipes + 6 furnace smelting recipes
+- Crafting menu with 43 recipes + 9 furnace smelting recipes
 - Armor bar and XP level readout in the HUD; armor reduces incoming damage using the real
   Java damage formula (armor points + toughness)
 - TNT: punch it to ignite — chain explosions
@@ -100,7 +121,7 @@ mob AI and pathfinding, crafting/enchanting/hunger/XP math, weather and dimensio
 | Shift | Sneak / fly down |
 | W double-tap | Sprint |
 | Left click | Break block / attack mob / charge bow (hold, release to fire) |
-| Right click | Place block / eat / use (doors, levers, chests, ignite portals & TNT with flint & steel) |
+| Right click | Place block / eat / use (doors, levers, repeaters, chests, feed animals, fill end portal frames, ignite portals & TNT) |
 | 1–9, mouse wheel | Select hotbar slot |
 | E | Inventory |
 | C | Crafting (survival) |

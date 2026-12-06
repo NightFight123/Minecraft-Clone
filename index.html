@@ -28,6 +28,9 @@
   .slot canvas { position:absolute; inset:4px; width:40px; height:40px; image-rendering:pixelated; }
   .slot .cnt { position:absolute; right:3px; bottom:1px; color:#fff; font-size:13px; font-weight:bold; text-shadow:1px 1px 0 #000; }
   #stats { position:fixed; bottom:66px; left:50%; transform:translateX(-50%); width:470px; display:flex; justify-content:space-between; z-index:10; pointer-events:none; font-size:17px; }
+  #bossbar { position:fixed; top:14px; left:50%; transform:translateX(-50%); width:420px; height:10px; background:rgba(40,0,40,.65); border:1px solid #d070ff; z-index:10; pointer-events:none; display:none; }
+  #bossbar:not(.hidden) { display:block; }
+  #bossfill { height:100%; width:100%; background:linear-gradient(90deg,#a040ff,#d070ff); }
   #hearts { color:#ff3b3b; text-shadow:1px 1px 0 #300; letter-spacing:1px; }
   #hunger { color:#d98a3d; text-shadow:1px 1px 0 #311; letter-spacing:1px; }
   #air { color:#7fd0ff; text-shadow:1px 1px 0 #024; letter-spacing:1px; }
@@ -64,6 +67,7 @@
 <div id="vignette"></div>
 <div id="breakbar"><div id="breakfill"></div></div>
 <div id="stats" class="hidden"><span id="hearts"></span><span id="armor"></span><span id="air"></span><span id="hunger"></span><span id="xp"></span></div>
+<div id="bossbar" class="hidden"><div id="bossfill"></div></div>
 <div id="flash"></div>
 <div id="hotbar" class="hidden"></div>
 <div id="itemname"></div>
@@ -172,14 +176,17 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   LAVA = 37, FARMLAND = 38, WHEAT0 = 39, WHEAT1 = 40, WHEAT2 = 41, WHEAT3 = 42,
   RSWIRE = 43, LEVER = 44, RSLAMP = 45, RSLAMP_ON = 46, RSTORCH = 47,
   DOOR_LOW = 48, DOOR_HIGH = 49, NETHERRACK = 50, QUARTZ_ORE = 51, PORTAL = 52,
-  CHEST = 53, LADDER = 54, RSORE = 55;
+  CHEST = 53, LADDER = 54, RSORE = 55, RSRPT = 56, RSRPT_ON = 57,
+  ENDSTONE = 58, ENDPFRAME = 59, ENDPFRAME_EYE = 60, ENDPORTAL = 61;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
   W_SWORD = 120, S_SWORD = 121, I_SWORD = 122, D_SWORD = 123,
   SEEDS = 124, WHEAT_ITEM = 125, BREAD = 126,
   WOODEN_HOE = 130, IRON_HELM = 131, IRON_CHEST = 132, IRON_LEGS = 133, IRON_BOOTS = 134,
-  BOW = 140, ARROW = 141, STRING = 142, FLINT = 143, FLINT_STEEL = 144, QUARTZ = 145, RSDUST = 146;
+  BOW = 140, ARROW = 141, STRING = 142, FLINT = 143, FLINT_STEEL = 144, QUARTZ = 145, RSDUST = 146,
+  EPEARL = 147, BLAZEROD = 148, BLAZEPOWDER = 149, EYE = 150,
+  RAW_BEEF = 151, RAW_PORK = 152, RAW_CHICK = 153, GAPPLE = 154, COOKED_PORK = 155, COOKED_CHICK = 156;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -237,6 +244,12 @@ const DEFS = [null,
   { n: 'Chest', t: [86, 86, 86], hard: 1.5 },
   { n: 'Ladder', t: [87, 87, 87], cross: true, solid: false, hard: 0.4 },
   { n: 'Redstone Ore', t: [95, 95, 95], hard: 2 },
+  { n: 'Redstone Repeater', t: [96, 96, 96], hard: 0.5 },
+  { n: 'Redstone Repeater', t: [97, 97, 97], hard: 0.5 },
+  { n: 'End Stone', t: [98, 98, 98], hard: 2 },
+  { n: 'End Portal Frame', t: [99, 99, 99], unbreak: true },
+  { n: 'End Portal Frame', t: [100, 100, 100], unbreak: true },
+  { n: 'End Portal', t: [101, 101, 101], cross: true, solid: false, unbreak: true },
 ];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
 DEFS[STICK] = { n: 'Stick', item: true, t: [47, 47, 47] };
@@ -270,6 +283,16 @@ DEFS[FLINT] = { n: 'Flint', item: true, t: [91, 91, 91] };
 DEFS[FLINT_STEEL] = { n: 'Flint & Steel', item: true, t: [92, 92, 92] };
 DEFS[QUARTZ] = { n: 'Nether Quartz', item: true, t: [93, 93, 93] };
 DEFS[RSDUST] = { n: 'Redstone Dust', item: true, t: [94, 94, 94] };
+DEFS[EPEARL] = { n: 'Ender Pearl', item: true, t: [102, 102, 102] };
+DEFS[BLAZEROD] = { n: 'Blaze Rod', item: true, t: [103, 103, 103] };
+DEFS[BLAZEPOWDER] = { n: 'Blaze Powder', item: true, t: [104, 104, 104] };
+DEFS[EYE] = { n: 'Eye of Ender', item: true, t: [105, 105, 105] };
+DEFS[RAW_BEEF] = { n: 'Raw Beef', item: true, food: 3, t: [106, 106, 106] };
+DEFS[RAW_PORK] = { n: 'Raw Porkchop', item: true, food: 3, t: [107, 107, 107] };
+DEFS[RAW_CHICK] = { n: 'Raw Chicken', item: true, food: 2, t: [108, 108, 108] };
+DEFS[GAPPLE] = { n: 'Golden Apple', item: true, food: 4, t: [109, 109, 109] };
+DEFS[COOKED_PORK] = { n: 'Cooked Porkchop', item: true, food: 8, t: [110, 110, 110] };
+DEFS[COOKED_CHICK] = { n: 'Cooked Chicken', item: true, food: 6, t: [111, 111, 111] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -289,13 +312,14 @@ const BLOCK_CLASS = {
   [DIRT]: 'shovel', [GRASS]: 'shovel', [SNOWGRASS]: 'shovel', [SAND]: 'shovel', [GRAVEL]: 'shovel', [FARMLAND]: 'shovel',
   [LOG]: 'axe', [BIRCH_LOG]: 'axe', [PLANKS]: 'axe', [BOOKSHELF]: 'axe', [CRAFT]: 'axe', [CHEST]: 'axe',
   [NETHERRACK]: 'pick', [QUARTZ_ORE]: 'pick', [RSORE]: 'pick', [RSLAMP]: 'pick', [RSLAMP_ON]: 'pick',
+  [ENDSTONE]: 'pick', [RSRPT]: 'pick', [RSRPT_ON]: 'pick',
 };
 const REQ_LVL = {
   [STONE]: 1, [COBBLE]: 1, [COAL]: 1, [SANDSTONE]: 1, [STONEBRICK]: 1, [MOSSCOBBLE]: 1, [BRICK]: 1, [FURNACE]: 1,
-  [IRON]: 2, [GOLD]: 3, [DIAMOND]: 3, [OBSIDIAN]: 4, [RSORE]: 2, [QUARTZ_ORE]: 1,
+  [IRON]: 2, [GOLD]: 3, [DIAMOND]: 3, [OBSIDIAN]: 4, [RSORE]: 2, [QUARTZ_ORE]: 1, [ENDSTONE]: 1,
 };
 
-const ATLAS_COLS = 8, ATLAS_ROWS = 12, TP = 16;
+const ATLAS_COLS = 8, ATLAS_ROWS = 14, TP = 16;
 const atlasCanvas = document.createElement('canvas');
 atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
 (function drawAtlas() {
@@ -772,6 +796,91 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     for (const [cx, cy] of cells) if (Math.abs(x - cx) + Math.abs(y - cy) < 2) return [255 - v, 40 + v * 0.2, 30];
     return [96 + v, 40 + v, 40 + v];
   });
+  put(96, (x, y, R) => {
+    const v = R(x, y, 96) * 20 - 10;
+    if (y > 4 && y < 7 && (x === 3 || x === 12)) return [200, 40, 30];
+    if (y > 6 && y < 9 && x > 4 && x < 11) return [150 + v, 40 + v, 40 + v];
+    return [118 + v, 118 + v, 118 + v];
+  });
+  put(97, (x, y, R) => {
+    const v = R(x, y, 97) * 20 - 10;
+    if (y > 4 && y < 7 && (x === 3 || x === 12)) return [255, 120, 60];
+    if (y > 6 && y < 9 && x > 4 && x < 11) return [230 + v, 80 + v, 50 + v];
+    return [118 + v, 118 + v, 118 + v];
+  });
+  put(98, (x, y, R) => { const v = R(x, y, 98) * 16 - 8; return [221 + v, 223 + v, 173 + v]; });
+  put(99, (x, y, R) => {
+    const v = R(x, y, 99) * 14 - 7;
+    if (y > 5 && y < 11 && x > 3 && x < 12) return [46 + v * 0.4, 148 + v, 88 + v];
+    return [221 + v, 223 + v, 173 + v];
+  });
+  put(100, (x, y, R) => {
+    const v = R(x, y, 100) * 14 - 7;
+    const d = Math.abs(x - 7.5) + Math.abs(y - 7.5);
+    if (d < 4) return [70 + v, 200 + v, 130 + v];
+    if (d < 5.5) return [30, 60, 120];
+    return [221 + v, 223 + v, 173 + v];
+  });
+  put(101, (x, y, R) => {
+    const v = R(x, y, 101);
+    if (v > 0.9) return [120, 230, 170];
+    return [8 + v * 10, 6 + v * 8, 22 + v * 16];
+  });
+  put(102, (x, y, R) => {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    if (d > 6) return [0, 0, 0, 0];
+    const v = R(x, y, 102) * 30;
+    return [20 + v, 130 + v, 120 + v];
+  });
+  put(103, (x, y, R) => {
+    const d = Math.abs(x - 7.5) + Math.abs(y - 7.5);
+    if (d > 6.5) return [0, 0, 0, 0];
+    const v = R(x, y, 103) * 40 - 20;
+    return [235 + v, 180 + v, 60 + v];
+  });
+  put(104, (x, y, R) => {
+    if (R(x, y, 104) > 0.55 || y < 6) return [0, 0, 0, 0];
+    const v = R(x, 0, 105) * 40;
+    return [235 + v - 60, 140 + v, 40 + v];
+  });
+  put(105, (x, y, R) => {
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    if (d > 6) return [0, 0, 0, 0];
+    if (Math.abs(y - 7.5) < 1.2) return [40, 220, 160];
+    return [90, 40, 140];
+  });
+  put(106, (x, y, R) => {
+    const v = R(x, y, 106) * 30 - 15;
+    if (y > 10) return [200 + v, 190 + v, 170 + v];
+    return [170 + v, 50 + v, 45 + v];
+  });
+  put(107, (x, y, R) => {
+    const v = R(x, y, 107) * 30 - 15;
+    if (y > 10) return [230 + v, 210 + v, 190 + v];
+    return [235 + v, 140 + v, 140 + v];
+  });
+  put(108, (x, y, R) => {
+    const v = R(x, y, 108) * 26 - 13;
+    if (y > 11) return [235 + v, 225 + v, 200 + v];
+    return [240 + v, 190 + v, 170 + v];
+  });
+  put(109, (x, y, R) => {
+    const d = Math.hypot((x - 7.5) * 1.1, (y - 8.5) * 1.4);
+    if (d > 5.5) return [0, 0, 0, 0];
+    const v = R(x, y, 109) * 50 - 25;
+    if (v > 18) return [255, 255, 210];
+    return [235 + v, 200 + v, 50 + v];
+  });
+  put(110, (x, y, R) => {
+    const v = R(x, y, 110) * 30 - 15;
+    if (y > 10) return [225 + v, 195 + v, 160 + v];
+    return [185 + v, 105 + v, 70 + v];
+  });
+  put(111, (x, y, R) => {
+    const v = R(x, y, 111) * 26 - 13;
+    if (y > 11) return [230 + v, 190 + v, 130 + v];
+    return [200 + v, 130 + v, 80 + v];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -835,7 +944,7 @@ function heightAt(x, z) {
 
 const chunks = new Map();
 const edits = new Map();
-const editsStore = { overworld: new Map(), nether: new Map() };
+const editsStore = { overworld: new Map(), nether: new Map(), end: new Map() };
 let dimension = 'overworld';
 const fallingBlocks = [];
 const key = (cx, cz) => cx + ',' + cz;
@@ -847,6 +956,15 @@ function surfaceY(x, z) {
     if (SOLID[b] && b !== LAVA && getBlock(x, y + 1, z) === AIR && getBlock(x, y + 2, z) === AIR && getBlock(x, y + 3, z) === AIR) return y;
   }
   return -1;
+}
+function endTopAt(wx, wz) {
+  const r = Math.sqrt(wx * wx + wz * wz);
+  return Math.floor(58 + noise2(wx * 0.05, wz * 0.05) * 8 - r + (fbm2(wx * 0.015 + 900, wz * 0.015 - 900, 2) - 0.5) * 10);
+}
+const END_PILLARS = [];
+for (let i = 0; i < 8; i++) {
+  const a = i * Math.PI / 4;
+  END_PILLARS.push([Math.round(Math.cos(a) * 34), Math.round(Math.sin(a) * 34), 66 + ((ihash(i, 7, 13) * 18) | 0)]);
 }
 function genChunkData(cx, cz) {
   const d = new Uint8Array(CS * CH * CS);
@@ -875,6 +993,25 @@ function genChunkData(cx, cz) {
           } else if (id === AIR && y > 60 && y < CH - 3 && noise3(wx * 0.11 + 80, y * 0.11, wz * 0.11 - 80) > 0.64) id = GLOWSTONE;
         }
         if (id !== AIR) d[(y * CS + lz) * CS + lx] = id;
+      }
+    }
+    const e = edits.get(key(cx, cz));
+    if (e) for (const [i, id] of e) d[i] = id;
+    return d;
+  }
+  if (dimension === 'end') {
+    for (let lx = 0; lx < CS; lx++) for (let lz = 0; lz < CS; lz++) {
+      const wx = cx * CS + lx, wz = cz * CS + lz;
+      const top = endTopAt(wx, wz);
+      const r = Math.sqrt(wx * wx + wz * wz);
+      if (top > 20 && r < 62) {
+        for (let y = Math.max(1, top - 7); y <= top; y++) d[(y * CS + lz) * CS + lx] = ENDSTONE;
+      }
+      for (const [px, pz, ph] of END_PILLARS) {
+        if (wx >= px - 2 && wx <= px + 2 && wz >= pz - 2 && wz <= pz + 2) {
+          for (let y = 1; y <= ph; y++) d[(y * CS + lz) * CS + lx] = OBSIDIAN;
+          if (wx === px && wz === pz) d[(ph * CS + lz) * CS + lx] = GLOWSTONE;
+        }
       }
     }
     const e = edits.get(key(cx, cz));
@@ -1004,7 +1141,7 @@ function buildChunkMesh(c) {
     opaqueP[idx] = (SOLID[id] && !TRANS[id]) ? 1 : 0;
     let lv = 0;
     if (id === TORCH) lv = 14;
-    else if (id === GLOWSTONE || id === LAVA || id === RSLAMP_ON) lv = 15;
+    else if (id === GLOWSTONE || id === LAVA || id === RSLAMP_ON || id === ENDPORTAL) lv = 15;
     else if (id === RSTORCH) lv = 7;
     else if (id === PORTAL) lv = 11;
     if (lv > 0) { light[idx] = lv; bq.push(idx); }
@@ -1328,6 +1465,73 @@ function makePiglin() {
   }
   return { group: g, legs };
 }
+function makeEnderman() {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshLambertMaterial({ color: 0x14101c });
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0xd070ff });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.1, 0.3), skin);
+  body.position.y = 1.75; g.add(body);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 0.45), skin);
+  head.position.y = 2.55; g.add(head);
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.07, 0.02), eyeM);
+    eye.position.set(s * 0.11, 2.6, 0.23); g.add(eye);
+  }
+  const legs = [];
+  for (const s of [-1, 1]) {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), skin);
+    leg.position.set(s * 0.13, 0.6, 0); g.add(leg); legs.push(leg);
+  }
+  const arms = [];
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.1, 0.1), skin);
+    arm.position.set(s * 0.32, 1.7, 0); g.add(arm); arms.push(arm);
+  }
+  return { group: g, legs, arms };
+}
+function makeBlaze() {
+  const g = new THREE.Group();
+  const gold = new THREE.MeshLambertMaterial({ color: 0xe8c832, emissive: 0x664c00 });
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), gold);
+  head.position.y = 1.5; g.add(head);
+  const core = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.5, 0.3), new THREE.MeshBasicMaterial({ color: 0xffaa00 }));
+  core.position.y = 0.9; g.add(core);
+  const legs = [];
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2;
+    const rod = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.55, 0.12), gold);
+    rod.position.set(Math.cos(a) * 0.45, 0.7, Math.sin(a) * 0.45);
+    rod.userData.a = a; g.add(rod); legs.push(rod);
+  }
+  return { group: g, legs };
+}
+function makeDragon() {
+  const g = new THREE.Group();
+  const dark = new THREE.MeshLambertMaterial({ color: 0x1a1a1f });
+  const wingM = new THREE.MeshLambertMaterial({ color: 0x2a2130, side: THREE.DoubleSide });
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0xd070ff });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.6, 5), dark);
+  body.position.y = 0; g.add(body);
+  const neck = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 1.8), dark);
+  neck.position.set(0, 0.4, 3.2); g.add(neck);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.1, 1.8), dark);
+  head.position.set(0, 0.5, 4.6); g.add(head);
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.1, 0.05), eyeM);
+    eye.position.set(s * 0.35, 0.7, 5.45); g.add(eye);
+  }
+  const tail1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 3), dark);
+  tail1.position.set(0, 0, -3.8); g.add(tail1);
+  const tail2 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.45, 3), dark);
+  tail2.position.set(0, 0.2, -6.4); g.add(tail2);
+  const wings = [];
+  for (const s of [-1, 1]) {
+    const wing = new THREE.Mesh(new THREE.BoxGeometry(7, 0.15, 3.4), wingM);
+    wing.position.set(s * 4.2, 0.8, -0.5);
+    g.add(wing); wings.push(wing);
+  }
+  return { group: g, wings };
+}
 function makeSheep() {
   const g = new THREE.Group();
   const wool = new THREE.MeshLambertMaterial({ color: 0xeeeae2 });
@@ -1404,13 +1608,14 @@ function makeCreeper() {
   return { group: g, legs };
 }
 function spawnMob(type, x, y, z) {
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0 });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'blaze' ? 20 : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0 });
+  return mobs[mobs.length - 1];
 }
 function mobHeight(t) {
-  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : 1.9;
+  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'blaze' ? 1.8 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -1441,8 +1646,40 @@ function updateMob(m, dt, isNight) {
   let speed = 0;
   const chaser = m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton'
     || (m.type === 'spider' && (m.angry || isNight))
-    || (m.type === 'piglin' && m.angry);
-  if (chaser && distP < 24) {
+    || (m.type === 'piglin' && m.angry)
+    || (m.type === 'enderman' && m.angry);
+  if (m.type === 'enderman' && !m.angry && distP < 32) {
+    const to = new THREE.Vector3(m.pos.x - camera.position.x, m.pos.y + 2.4 - camera.position.y, m.pos.z - camera.position.z);
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    if (to.length() > 0.1 && to.normalize().dot(dir) > 0.985 && hasLineOfSight(m)) { m.angry = true; tone(70, 0.6, 'sawtooth', 0.18); }
+  }
+  if (m.love > 0) {
+    m.love -= dt;
+    if (Math.random() < dt * 0.7) burst(new THREE.Vector3(m.pos.x, m.pos.y + mobHeight(m.type) + 0.3, m.pos.z), 0xff69b4);
+    const partner = mobs.find(o => o !== m && o.type === m.type && o.love > 0 && o.pos.distanceTo(m.pos) < 10);
+    if (partner) {
+      m.love = 0; partner.love = 0; m.breedCd = 300; partner.breedCd = 300;
+      const baby = spawnMob(m.type, (m.pos.x + partner.pos.x) / 2, m.pos.y, (m.pos.z + partner.pos.z) / 2);
+      baby.baby = true; baby.growT = 300;
+      baby.model.group.scale.setScalar(0.5);
+      burst(baby.pos, 0xff69b4);
+      tone(650, 0.12, 'sine', 0.1);
+    }
+  }
+  if (m.breedCd > 0) m.breedCd -= dt;
+  if (m.baby) {
+    m.growT -= dt;
+    if (m.growT <= 0) { m.baby = false; m.model.group.scale.setScalar(1); }
+  }
+  if (m.type === 'blaze' && distP < 20) {
+    m.atkT -= dt;
+    const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
+    m.yaw = Math.atan2(dx, dz);
+    if (distP < 16 && hasLineOfSight(m)) {
+      speed = distP < 5 ? -1.4 : distP > 10 ? 1.4 : 0;
+      if (m.atkT <= 0) { m.atkT = 2.5; shootFireball(m); }
+    } else speed = 0.8;
+  } else if (chaser && distP < 24) {
     if (m.type === 'skeleton') {
       m.atkT -= dt;
       const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
@@ -1456,8 +1693,9 @@ function updateMob(m, dt, isNight) {
     } else {
     const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
     m.yaw = Math.atan2(dx, dz);
-    speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : 1.9;
+    speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : m.type === 'enderman' ? 3.0 : 1.9;
     if ((m.type === 'zombie' || m.type === 'spider' || m.type === 'piglin') && distP < 1.7 && m.atkT <= 0) { damagePlayer(m.type === 'piglin' ? 3 : 2, m.pos); m.atkT = 1; }
+    if (m.type === 'enderman' && distP < 1.9 && m.atkT <= 0) { damagePlayer(4, m.pos); m.atkT = 1; }
     m.atkT -= dt;
     if (m.type === 'creeper') {
       if (distP < 3) {
@@ -1491,6 +1729,7 @@ function updateMob(m, dt, isNight) {
   }
   m.vel.y -= GRAVITY * dt;
   if (m.type === 'chicken' && m.vel.y < 0) m.vel.y = Math.max(m.vel.y, -2.2);
+  if (m.type === 'blaze') { m.vel.y = Math.sin((m.walkT || 0) * 0.7) * 0.9; m.model.legs.forEach((r, i) => r.rotation.y = (m.walkT || 0) * 0.05 + i); }
   const vx = Math.sin(m.yaw) * speed, vz = Math.cos(m.yaw) * speed;
   const w = 0.3, h = mobHeight(m.type);
   const res = entityTryMove(m, vx * dt, m.vel.y * dt, vz * dt, w, h);
@@ -1520,13 +1759,15 @@ function mobDrop(m) {
   if (player.mode !== 'survival') return;
   if (m.type === 'sheep') invAdd(WOOL, 1);
   else if (m.type === 'creeper') invAdd(COAL, 1);
-  else if (m.type === 'pig') invAdd(APPLE, 1);
-  else if (m.type === 'cow') invAdd(COOKED_BEEF, 1 + (Math.random() < 0.5 ? 1 : 0));
-  else if (m.type === 'chicken') invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0));
+  else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
+  else if (m.type === 'cow') invAdd(RAW_BEEF, 1 + ((Math.random() * 3) | 0));
+  else if (m.type === 'chicken') { invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(RAW_CHICK, 1); }
   else if (m.type === 'skeleton') { invAdd(COAL, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(ARROW, (Math.random() * 3) | 0); }
   else if (m.type === 'spider') invAdd(STRING, 1 + (Math.random() < 0.5 ? 1 : 0));
   else if (m.type === 'piglin') { if (Math.random() < 0.5) invAdd(RAW_GOLD, 1); }
-  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' ? 5 : 1);
+  else if (m.type === 'enderman') { if (Math.random() < 0.5) invAdd(EPEARL, 1); }
+  else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
+  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' ? 5 : 1);
 }
 function mobSpawning(dt, isNight) {
   spawnTimer -= dt;
@@ -1541,8 +1782,9 @@ function mobSpawning(dt, isNight) {
   if (getBlock(x, y, z) !== AIR || getBlock(x, y + 1, z) !== AIR) return;
   const roll = Math.random();
   let type = null;
-  if (dimension === 'nether') type = roll < 0.45 ? 'piglin' : roll < 0.7 ? 'zombie' : null;
-  else if (isNight) type = roll < 0.3 ? 'zombie' : roll < 0.5 ? 'skeleton' : roll < 0.65 ? 'creeper' : roll < 0.8 ? 'spider' : roll < 0.9 ? 'pig' : 'sheep';
+  if (dimension === 'nether') type = roll < 0.15 ? 'blaze' : roll < 0.5 ? 'piglin' : roll < 0.7 ? 'zombie' : null;
+  else if (dimension === 'end') type = roll < 0.85 ? 'enderman' : null;
+  else if (isNight) type = roll < 0.3 ? 'zombie' : roll < 0.5 ? 'skeleton' : roll < 0.62 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'pig' : 'sheep';
   else type = roll < 0.22 ? 'pig' : roll < 0.44 ? 'sheep' : roll < 0.62 ? 'cow' : roll < 0.8 ? 'chicken' : roll < 0.9 ? 'spider' : null;
   if (!type) return;
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -1640,7 +1882,8 @@ function die() {
   document.getElementById('deathscreen').classList.remove('hidden');
 }
 function respawn() {
-  if (dimension === 'nether') { switchDimension(false); player.pos.copy(player.spawn); }
+  if (dimension !== 'overworld') switchDimension('overworld', false);
+  player.pos.copy(player.spawn);
   player.pos.copy(player.spawn); player.vel.set(0, 0, 0);
   player.health = 20; player.hunger = 20;
   document.getElementById('deathscreen').classList.add('hidden');
@@ -1736,10 +1979,25 @@ function attackMob() {
     const d = to.length();
     if (d < bestD && to.normalize().dot(dir) > 0.85) { best = m; bestD = d; }
   }
+  if (!best && dragon) {
+    const to = new THREE.Vector3(dragon.pos.x, dragon.pos.y, dragon.pos.z).sub(eye);
+    const d = to.length();
+    if (d < 6 && to.normalize().dot(dir) > 0.95) {
+      const t = TOOL[hotbar[sel]];
+      dragon.hp -= t ? t.dmg : 3;
+      dragon.hurtT = 0.25;
+      dragon.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0x880000); });
+      addExhaustion(0.1);
+      noiseBurst(0.08, 0.15);
+      if (dragon.hp <= 0) killDragon();
+      return true;
+    }
+  }
   if (best) {
     const t = TOOL[hotbar[sel]];
     best.hp -= t ? t.dmg : 3;
     best.hurtT = 0.25;
+    if (best.type === 'enderman' && Math.random() < 0.5) endermanTeleport(best);
     addExhaustion(0.1);
     if (best.type === 'spider' || best.type === 'piglin') {
       best.angry = true;
@@ -1757,6 +2015,19 @@ function attackMob() {
   return false;
 }
 
+function endermanTeleport(m) {
+  for (let tries = 0; tries < 10; tries++) {
+    const nx = Math.floor(m.pos.x + (Math.random() - 0.5) * 24);
+    const nz = Math.floor(m.pos.z + (Math.random() - 0.5) * 24);
+    const ny = surfaceY(nx, nz);
+    if (ny < 0) continue;
+    burst(m.pos, 0xd070ff);
+    m.pos.set(nx + 0.5, ny + 1, nz + 0.5);
+    m.vel.set(0, 0, 0);
+    tone(500, 0.2, 'sine', 0.1);
+    return;
+  }
+}
 function mineTime(id) {
   const t = TOOL[hotbar[sel]];
   const cls = BLOCK_CLASS[id];
@@ -1781,6 +2052,12 @@ function checkFalling(x, y, z) {
 function doBreak(hit) {
   const def = DEFS[hit.id];
   burstBlock(hit.x, hit.y, hit.z, hit.id);
+  if (hit.id === RSRPT || hit.id === RSRPT_ON) {
+    const k = hit.x + ',' + hit.y + ',' + hit.z;
+    rptState.delete(k); rptDelay.delete(k);
+    const pi = rptPending.findIndex(r => r.k === k);
+    if (pi >= 0) rptPending.splice(pi, 1);
+  }
   if (hit.id === DOOR_LOW || hit.id === DOOR_HIGH) {
     const ly = hit.id === DOOR_HIGH ? hit.y - 1 : hit.y;
     const lk = hit.x + ',' + ly + ',' + hit.z;
@@ -1804,7 +2081,9 @@ function doBreak(hit) {
     if (hit.id === STONE) dropId = COBBLE;
     if (hit.id === GRASS || hit.id === SNOWGRASS) dropId = DIRT;
     if (hit.id === RSLAMP_ON) dropId = RSLAMP;
+    if (hit.id === RSRPT_ON) dropId = RSRPT;
     if (hit.id === RSWIRE) dropId = RSDUST;
+    if (hit.id === LEAVES && Math.random() < 0.05) dropId = APPLE;
     if (hit.id === RSORE) dropId = RSDUST;
     if (hit.id === QUARTZ_ORE) dropId = QUARTZ;
     if (hit.id === GRAVEL && Math.random() < 0.3) dropId = FLINT;
@@ -1830,12 +2109,37 @@ function doBreak(hit) {
   if (CROSS[above]) setBlock(hit.x, hit.y + 1, hit.z, AIR);
   checkFalling(hit.x, hit.y + 1, hit.z);
 }
+function mobRaycast(maxD) {
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const eye = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z);
+  let best = null, bestD = maxD;
+  for (const m of mobs) {
+    const to = new THREE.Vector3(m.pos.x, m.pos.y + mobHeight(m.type) * 0.5, m.pos.z).sub(eye);
+    const d = to.length();
+    if (d < bestD && to.normalize().dot(dir) > 0.93) { best = m; bestD = d; }
+  }
+  return best;
+}
 function doPlace() {
   const id = hotbar[sel];
   if (id === undefined || id === null) return;
   if (DEFS[id] && DEFS[id].item) {
     if (DEFS[id].food) { eat(); return; }
-    if (id !== FLINT_STEEL) return;
+    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS) return;
+  }
+  if (id === WHEAT_ITEM || id === SEEDS) {
+    const m = mobRaycast(4);
+    if (m && !m.baby && (m.breedCd || 0) <= 0 && (m.type === 'pig' || m.type === 'sheep' || m.type === 'cow' || m.type === 'chicken')) {
+      const food = m.type === 'chicken' ? SEEDS : WHEAT_ITEM;
+      if (id === food) {
+        if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
+        m.love = 30;
+        burst(new THREE.Vector3(m.pos.x, m.pos.y + mobHeight(m.type) + 0.3, m.pos.z), 0xff69b4);
+        tone(700, 0.08, 'sine', 0.1);
+        return;
+      }
+    }
+    return;
   }
   const hit = raycast(6);
   if (!hit) return;
@@ -1851,6 +2155,24 @@ function doPlace() {
     return;
   }
   if (hit.id === DOOR_LOW || hit.id === DOOR_HIGH) { toggleDoor(hit); return; }
+  if (hit.id === RSRPT || hit.id === RSRPT_ON) {
+    const k = hit.x + ',' + hit.y + ',' + hit.z;
+    const nd = ((rptDelay.get(k) || 2) + 2) > 8 ? 2 : (rptDelay.get(k) || 2) + 2;
+    rptDelay.set(k, nd);
+    const nameEl = $('itemname');
+    nameEl.textContent = 'Repeater delay: ' + (nd / 2) + ' tick' + (nd > 2 ? 's' : '');
+    nameEl.style.opacity = 1;
+    clearTimeout(nameEl._t);
+    nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 1500);
+    return;
+  }
+  if (hit.id === ENDPFRAME && id === EYE) {
+    if (player.mode === 'survival') { if (invCount(EYE) <= 0) return; invTake(EYE, 1); updateHotbar(); }
+    setBlock(hit.x, hit.y, hit.z, ENDPFRAME_EYE);
+    tone(900, 0.35, 'sine', 0.12);
+    checkEndPortalFill(hit.x, hit.y, hit.z);
+    return;
+  }
   if (id === FLINT_STEEL) {
     if (hit.id === TNT) { igniteTNT(hit.x, hit.y, hit.z); return; }
     const fx = hit.x + hit.nx, fy = hit.y + hit.ny, fz = hit.z + hit.nz;
@@ -1917,7 +2239,8 @@ function eat() {
     updateHotbar();
   }
   player.hunger = Math.min(20, player.hunger + def.food);
-  player.health = Math.min(20, player.health + 1);
+  player.health = Math.min(20, player.health + (id === GAPPLE ? 8 : 1));
+  if (id === GAPPLE) player.saturation = Math.min(20, (player.saturation || 0) + 10);
   tone(500, 0.06, 'square', 0.1); setTimeout(() => tone(600, 0.06, 'square', 0.1), 90); setTimeout(() => tone(700, 0.08, 'square', 0.1), 180);
   updateStats();
 }
@@ -1961,6 +2284,11 @@ const RECIPES = [
   { out: BOW, n: 1, need: { [STICK]: 3, [STRING]: 3 } },
   { out: ARROW, n: 4, need: { [FLINT]: 1, [STICK]: 1, [FEATHER]: 1 } },
   { out: FLINT_STEEL, n: 1, need: { [IRON_INGOT]: 1, [FLINT]: 1 } },
+  { out: RSRPT, n: 1, need: { [STONE]: 3, [RSTORCH]: 3, [RSDUST]: 1 } },
+  { out: BLAZEPOWDER, n: 2, need: { [BLAZEROD]: 1 } },
+  { out: EYE, n: 1, need: { [EPEARL]: 1, [BLAZEPOWDER]: 1 } },
+  { out: GAPPLE, n: 1, need: { [APPLE]: 1, [GOLD_INGOT]: 8 } },
+  { out: ENDPFRAME, n: 1, need: { [OBSIDIAN]: 2, [GLASS]: 3, [EYE]: 2 } },
 ];
 const SMELT = [
   { out: IRON_INGOT, n: 1, need: { [RAW_IRON]: 1, [COAL]: 1 } },
@@ -1969,6 +2297,9 @@ const SMELT = [
   { out: GLASS, n: 1, need: { [SAND]: 1, [COAL]: 1 } },
   { out: COAL, n: 1, need: { [LOG]: 1 } },
   { out: COAL, n: 1, need: { [BIRCH_LOG]: 1 } },
+  { out: COOKED_BEEF, n: 1, need: { [RAW_BEEF]: 1, [COAL]: 1 } },
+  { out: COOKED_PORK, n: 1, need: { [RAW_PORK]: 1, [COAL]: 1 } },
+  { out: COOKED_CHICK, n: 1, need: { [RAW_CHICK]: 1, [COAL]: 1 } },
 ];
 
 const $ = id => document.getElementById(id);
@@ -2210,8 +2541,9 @@ function saveWorld() {
     inv, hotbar, sel,
     armor: player.armor, xp: player.xp, level: player.level, exhaustion: player.exhaustion, saturation: player.saturation,
     dimension,
-    editsAll: { overworld: serEdits(editsStore.overworld), nether: serEdits(editsStore.nether) },
+    editsAll: { overworld: serEdits(editsStore.overworld), nether: serEdits(editsStore.nether), end: serEdits(editsStore.end) },
     chests: ch,
+    dragonDead,
   };
   try { localStorage.setItem('mineclone_world', JSON.stringify(data)); } catch (e) { }
 }
@@ -2227,13 +2559,16 @@ function loadWorld() {
     player.yaw = d.yaw; player.pitch = d.pitch;
     inv = d.inv || {}; hotbar = d.hotbar || hotbar; sel = d.sel || 0;
     dimension = d.dimension || 'overworld';
+    dragonDead = !!d.dragonDead;
     if (d.editsAll) {
       editsStore.overworld = deserEdits(d.editsAll.overworld || {});
       editsStore.nether = deserEdits(d.editsAll.nether || {});
+      editsStore.end = deserEdits(d.editsAll.end || {});
     } else {
       editsStore.overworld = new Map();
       for (const k in (d.edits || {})) editsStore.overworld.set(k, new Map(Object.entries(d.edits[k]).map(([i, v]) => [Number(i), v])));
       editsStore.nether = new Map();
+      editsStore.end = new Map();
     }
     edits.clear();
     for (const [k, v] of editsStore[dimension]) edits.set(k, v);
@@ -2251,7 +2586,9 @@ function startGame(newWorld) {
     edits.clear();
     editsStore.overworld.clear();
     editsStore.nether.clear();
+    editsStore.end.clear();
     chests.clear();
+    dragonDead = false;
     dimension = 'overworld';
     for (const [, c] of chunks) if (c.group) scene.remove(c.group);
     chunks.clear();
@@ -2371,6 +2708,15 @@ function updatePlayer(dt) {
   const onLadder = feet === LADDER || eyeBlock === LADDER;
   if (portalCooldown > 0) portalCooldown -= dt;
   if (portalCooldown <= 0 && (feet === PORTAL || eyeBlock === PORTAL)) switchDimension();
+  if (portalCooldown <= 0 && (feet === ENDPORTAL || eyeBlock === ENDPORTAL)) switchDimension(dimension === 'end' ? 'overworld' : 'end', false);
+  if (dimension === 'end' && p.pos.y < -10) {
+    p.voidT = (p.voidT || 0) + dt;
+    if (p.voidT > 0.4) {
+      p.voidT = 0;
+      if (p.mode === 'survival') damagePlayer(4, null);
+      else { p.pos.set(endSpawn[0], endSpawn[1] + 1, endSpawn[2]); p.vel.set(0, 0, 0); }
+    }
+  }
   $('waterfx').style.display = eyeBlock === WATER ? 'block' : eyeBlock === LAVA ? 'block' : 'none';
   if (p.mode === 'survival') {
     if (eyeBlock === WATER) {
@@ -2451,7 +2797,17 @@ function updateCamera() {
 
 const skyDay = new THREE.Color(0x87ceeb), skyNight = new THREE.Color(0x0b0e1a), skyDusk = new THREE.Color(0xe8873a);
 const netherSky = new THREE.Color(0x38100e);
+const endSky = new THREE.Color(0x0b0713);
 function updateSky(dt) {
+  if (dimension === 'end') {
+    scene.background = endSky;
+    if (!scene.fog) scene.fog = new THREE.Fog(0x0b0713, 10, 90);
+    scene.fog.color.setHex(0x0b0713); scene.fog.near = 20; scene.fog.far = 130;
+    sun.intensity = 0.35; moonLight.intensity = 0; ambient.intensity = 0.5;
+    starMat.opacity = 0.5;
+    sunMesh.visible = false; moonMesh.visible = false;
+    return 0.35;
+  }
   if (dimension === 'nether') {
     scene.background = netherSky;
     if (!scene.fog) scene.fog = new THREE.Fog(0x38100e, 10, 90);
@@ -2641,6 +2997,7 @@ function lightningStrike() {
 }
 function gameTick() {
   dayTime = (dayTime + 1) % 24000;
+  processRptPending();
   processFluidQueue();
   randomTicks();
   weatherTick();
@@ -2724,15 +3081,128 @@ function shootArrow(m) {
   arrows.push({ pos: from.clone(), vel, mesh, t: 5 });
   tone(500, 0.08, 'square', 0.06);
 }
+let dragon = null;
+function spawnDragon() {
+  const model = makeDragon();
+  const p = new THREE.Vector3(0, endTopAt(0, 0) + 24, 32);
+  model.group.position.copy(p);
+  scene.add(model.group);
+  dragon = { model, pos: p, angle: 0, hp: 200, phase: 'circle', phaseT: 12, hurtT: 0, wingT: 0 };
+  $('bossbar').classList.remove('hidden');
+  tone(80, 1.2, 'sawtooth', 0.18);
+}
+function shootFireballAt(d, targetPos) {
+  const from = d.pos.clone().add(new THREE.Vector3(0, 0.5, 0));
+  const dir = targetPos.clone().add(new THREE.Vector3(0, 1, 0)).sub(from);
+  dir.normalize().multiplyScalar(20);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshBasicMaterial({ color: 0xcc66ff }));
+  mesh.position.copy(from);
+  scene.add(mesh);
+  arrows.push({ pos: from.clone(), vel: dir, mesh, t: 8, fire: true, dmg: 6 });
+  tone(160, 0.4, 'sawtooth', 0.14);
+}
+function killDragon() {
+  const dp = dragon.pos.clone();
+  scene.remove(dragon.model.group);
+  dragon = null;
+  dragonDead = true;
+  $('bossbar').classList.add('hidden');
+  burst(dp, 0xd070ff);
+  addXP(500);
+  const ty = endTopAt(0, 0);
+  for (let dy = 1; dy <= 3; dy++) setBlock(0, ty + dy, 0, BEDROCK);
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+    if (dx === 0 && dz === 0) continue;
+    setBlock(dx, ty, dz, BEDROCK);
+    if (Math.abs(dx) === 2 || Math.abs(dz) === 2) continue;
+    setBlock(dx, ty + 1, dz, ENDPORTAL);
+  }
+  noiseBurst(1.5, 0.4);
+  tone(200, 1.5, 'sine', 0.15);
+}
+function updateDragon(dt) {
+  if (!dragon) return;
+  if (dimension !== 'end') {
+    scene.remove(dragon.model.group);
+    dragon = null;
+    $('bossbar').classList.add('hidden');
+    return;
+  }
+  const d = dragon;
+  d.phaseT -= dt;
+  const center = new THREE.Vector3(0, endTopAt(0, 0) + 14, 0);
+  let target;
+  if (d.phase === 'circle') {
+    d.angle += dt * 0.55;
+    target = new THREE.Vector3(Math.cos(d.angle) * 30, center.y + Math.sin(d.angle * 2.3) * 4, Math.sin(d.angle) * 30);
+    if (d.phaseT <= 0) {
+      d.phase = Math.random() < 0.5 ? 'swoop' : 'perch';
+      d.phaseT = d.phase === 'swoop' ? 6 : 8;
+      if (d.phase === 'swoop') d.swoopTarget = player.pos.clone().add(new THREE.Vector3(0, 1.5, 0));
+    }
+  } else if (d.phase === 'swoop') {
+    target = d.swoopTarget;
+    if (d.pos.distanceTo(player.pos) < 3.5 && player.mode === 'survival') {
+      damagePlayer(6, d.pos);
+      const kb = new THREE.Vector3().subVectors(player.pos, d.pos).setY(0).normalize().multiplyScalar(1.5);
+      player.pos.add(kb);
+      player.vel.y = 6;
+    }
+    if (d.phaseT <= 0) { d.phase = 'circle'; d.phaseT = 10 + Math.random() * 8; }
+  } else {
+    target = new THREE.Vector3(0, endTopAt(0, 0) + 10, 0);
+    d.atkT = (d.atkT || 0) - dt;
+    if (d.atkT <= 0 && d.pos.distanceTo(player.pos) < 40) { d.atkT = 1.5; shootFireballAt(d, player.pos); }
+    if (d.phaseT <= 0) { d.phase = 'circle'; d.phaseT = 10 + Math.random() * 8; }
+  }
+  const dir = target.clone().sub(d.pos);
+  const dist = dir.length();
+  const sp = d.phase === 'swoop' ? 16 : 9;
+  if (dist > 0.5) dir.normalize().multiplyScalar(Math.min(sp, dist * 2));
+  d.pos.addScaledVector(dir, dt);
+  d.model.group.position.copy(d.pos);
+  d.model.group.rotation.y = d.phase === 'circle' ? d.angle + Math.PI / 2 : Math.atan2(target.x - d.pos.x, target.z - d.pos.z);
+  d.wingT += dt * 4;
+  d.model.wings[0].rotation.z = Math.sin(d.wingT) * 0.5;
+  d.model.wings[1].rotation.z = -Math.sin(d.wingT) * 0.5;
+  if (d.hurtT > 0) {
+    d.hurtT -= dt;
+    if (d.hurtT <= 0) d.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0); });
+  }
+  $('bossfill').style.width = Math.max(0, d.hp / 2) + '%';
+  if (d.hp <= 0) killDragon();
+}
+function shootFireball(m) {
+  const from = new THREE.Vector3(m.pos.x, m.pos.y + 1.4, m.pos.z);
+  const dir = new THREE.Vector3(player.pos.x, player.pos.y + 1.0, player.pos.z).sub(from);
+  const d = dir.length();
+  dir.normalize();
+  const vel = dir.multiplyScalar(Math.min(24, 10 + d * 0.7));
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), new THREE.MeshBasicMaterial({ color: 0xff9922 }));
+  mesh.position.copy(from);
+  scene.add(mesh);
+  arrows.push({ pos: from.clone(), vel, mesh, t: 6, fire: true, dmg: 5 });
+  tone(220, 0.2, 'sawtooth', 0.1);
+}
 function updateArrows(dt) {
   for (let i = arrows.length - 1; i >= 0; i--) {
     const a = arrows[i];
     a.t -= dt;
-    a.vel.y -= 18 * dt;
+    if (!a.fire) a.vel.y -= 18 * dt;
     a.pos.addScaledVector(a.vel, dt);
     a.mesh.position.copy(a.pos);
     a.mesh.lookAt(a.pos.clone().add(a.vel));
     let hit = SOLID[getBlock(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z))];
+    if (!hit && a.fromPlayer && dragon) {
+      const dx = a.pos.x - dragon.pos.x, dy = a.pos.y - dragon.pos.y, dz = a.pos.z - dragon.pos.z;
+      if (dx * dx + dy * dy + dz * dz < 9) {
+        dragon.hp -= a.dmg; dragon.hurtT = 0.25;
+        dragon.model.group.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(0x880000); });
+        burst(a.pos, 0xdd3333);
+        hit = true;
+        if (dragon.hp <= 0) killDragon();
+      }
+    }
     if (!hit && a.fromPlayer) {
       for (let mi = mobs.length - 1; mi >= 0; mi--) {
         const m = mobs[mi];
@@ -2748,18 +3218,21 @@ function updateArrows(dt) {
     }
     if (!hit && !a.fromPlayer && player.mode === 'survival' && player.health > 0) {
       const dx = a.pos.x - player.pos.x, dy = a.pos.y - (player.pos.y + 0.9), dz = a.pos.z - player.pos.z;
-      if (dx * dx + dy * dy + dz * dz < 0.55) { damagePlayer(3, a.pos); hit = true; }
+      if (dx * dx + dy * dy + dz * dz < (a.fire ? 0.8 : 0.55)) { damagePlayer(a.fire ? 5 : 3, a.pos); hit = true; }
     }
     if (hit || a.t <= 0 || a.pos.y < -5) { scene.remove(a.mesh); arrows.splice(i, 1); }
   }
 }
 
 const wirePower = new Map();
+const rptState = new Map();
+const rptDelay = new Map();
+const rptPending = [];
 const leverOn = new Set();
 const doorOpenLow = new Set();
 const redstoneComps = new Set();
 let rsRunning = false, rsQueued = false;
-const RS_IDS = [RSWIRE, LEVER, RSLAMP, RSLAMP_ON, RSTORCH, DOOR_LOW, DOOR_HIGH];
+const RS_IDS = [RSWIRE, LEVER, RSLAMP, RSLAMP_ON, RSTORCH, RSRPT, RSRPT_ON, DOOR_LOW, DOOR_HIGH];
 const isRS = id => RS_IDS.includes(id);
 function queueRedstone() {
   if (rsRunning) { rsQueued = true; return; }
@@ -2775,17 +3248,18 @@ function rsPowerAt(x, y, z) {
     const k = (x + dx) + ',' + (y + dy) + ',' + (z + dz);
     if (id === LEVER) { if (leverOn.has(k)) best = Math.max(best, 15); }
     else if (id === RSTORCH) best = Math.max(best, 15);
+    else if (id === RSRPT_ON) best = Math.max(best, 15);
     else if (id === RSWIRE) best = Math.max(best, wirePower.get(k) || 0);
   }
   return best;
 }
-function updateRedstone() {
+function bfsWires(includeRpt) {
   wirePower.clear();
   const q = [];
   for (const k of redstoneComps) {
     const p = k.split(',').map(Number);
     const id = getBlock(p[0], p[1], p[2]);
-    if ((id === LEVER && leverOn.has(k)) || id === RSTORCH) q.push([p[0], p[1], p[2], 15]);
+    if ((id === LEVER && leverOn.has(k)) || id === RSTORCH || (includeRpt && id === RSRPT_ON)) q.push([p[0], p[1], p[2], 15]);
   }
   while (q.length) {
     const cur = q.shift();
@@ -2800,6 +3274,19 @@ function updateRedstone() {
       q.push([nx, ny, nz, pw - 1]);
     }
   }
+}
+function updateRedstone() {
+  bfsWires(false);
+  for (const k of redstoneComps) {
+    const p = k.split(',').map(Number);
+    const id = getBlock(p[0], p[1], p[2]);
+    if (id !== RSRPT && id !== RSRPT_ON) continue;
+    const input = rsPowerAt(p[0], p[1], p[2]) > 0;
+    const cur = rptState.get(k) || false;
+    if (input === cur || rptPending.some(r => r.k === k)) continue;
+    rptPending.push({ k, x: p[0], y: p[1], z: p[2], on: input, t: rptDelay.get(k) || 2 });
+  }
+  bfsWires(true);
   const changes = [];
   for (const k of redstoneComps) {
     const p = k.split(',').map(Number);
@@ -2821,6 +3308,20 @@ function updateRedstone() {
     if (ch[3] === 'door-open') openDoorAt(ch[0], ch[1], ch[2]);
     else if (ch[3] === 'door-close') closeDoorAt(ch[0], ch[1], ch[2]);
     else setBlock(ch[0], ch[1], ch[2], ch[3]);
+  }
+}
+function processRptPending() {
+  for (let i = rptPending.length - 1; i >= 0; i--) {
+    const r = rptPending[i];
+    r.t--;
+    if (r.t <= 0) {
+      rptPending.splice(i, 1);
+      const id = getBlock(r.x, r.y, r.z);
+      if (id === RSRPT || id === RSRPT_ON) {
+        rptState.set(r.k, r.on);
+        setBlock(r.x, r.y, r.z, r.on ? RSRPT_ON : RSRPT);
+      }
+    }
   }
 }
 function openDoorAt(x, y, z) {
@@ -2894,13 +3395,35 @@ function buildPortalFrame(x, y, z) {
     setBlock(x + dx, y + dy, z, edge ? OBSIDIAN : PORTAL);
   }
 }
+function checkEndPortalFill(fx, fy, fz) {
+  for (let cx = fx - 2; cx <= fx + 2; cx++) for (let cz = fz - 2; cz <= fz + 2; cz++) {
+    let ok = true;
+    for (let dx = -2; dx <= 2 && ok; dx++) for (let dz = -2; dz <= 2 && ok; dz++) {
+      const ring = Math.max(Math.abs(dx), Math.abs(dz)) === 2 && (Math.abs(dx) !== 2 || Math.abs(dz) !== 2);
+      const inner = Math.max(Math.abs(dx), Math.abs(dz)) < 2;
+      if (!ring && !inner) continue;
+      const id = getBlock(cx + dx, fy, cz + dz);
+      if (ring && id !== ENDPFRAME_EYE) ok = false;
+      if (inner && id !== AIR) ok = false;
+    }
+    if (ok) {
+      for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) setBlock(cx + dx, fy, cz + dz, ENDPORTAL);
+      tone(140, 1.0, 'sine', 0.15);
+      noiseBurst(1.0, 0.3);
+      return true;
+    }
+  }
+  return false;
+}
 let portalCooldown = 0;
-function switchDimension(buildPortal = true) {
+let dragonDead = false;
+let endSpawn = null;
+function switchDimension(target, buildPortal = true) {
+  if (!target) target = dimension === 'overworld' ? 'nether' : 'overworld';
+  if (target === dimension) return;
   portalCooldown = 6;
-  const goingNether = dimension === 'overworld';
   editsStore[dimension] = new Map(edits);
   edits.clear();
-  const target = goingNether ? 'nether' : 'overworld';
   for (const [k, v] of editsStore[target]) edits.set(k, v);
   dimension = target;
   for (const [, c] of chunks) if (c.group) scene.remove(c.group);
@@ -2913,9 +3436,9 @@ function switchDimension(buildPortal = true) {
   fluidQueue.length = 0; flowLevel.clear();
   for (const m of mobs) scene.remove(m.model.group);
   mobs.length = 0;
-  const scale = goingNether ? 1 / 8 : 8;
+  const scale = target === 'nether' ? 1 / 8 : dimension === 'nether' ? 8 : 1;
   const tx = Math.floor(player.pos.x * scale), tz = Math.floor(player.pos.z * scale);
-  if (goingNether) {
+  if (target === 'nether') {
     const py = 40;
     for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
       setBlock(tx + dx, py - 1, tz + dz, NETHERRACK);
@@ -2923,6 +3446,17 @@ function switchDimension(buildPortal = true) {
     }
     if (buildPortal) buildPortalFrame(tx, py, tz);
     player.pos.set(tx + 0.5, py, tz + 2.5);
+  } else if (target === 'end') {
+    const ty = endTopAt(0, 0) + 1;
+    if (getBlock(0, ty + 1, 0) !== BEDROCK) {
+      for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 4; dz++) {
+        setBlock(dx, ty - 1, dz, ENDSTONE);
+        for (let dy = 0; dy <= 5; dy++) setBlock(dx, ty + dy, dz, AIR);
+      }
+    }
+    endSpawn = [0.5, ty, 1.5];
+    player.pos.set(0.5, ty, 1.5);
+    if (!dragon && !dragonDead) spawnDragon();
   } else {
     const py = Math.max(heightAt(tx, tz), WATER_Y) + 1;
     if (buildPortal) buildPortalFrame(tx, py, tz);
@@ -2952,6 +3486,7 @@ function loop() {
     updateChunks(player.pos.x, player.pos.z);
     mobSpawning(dt, isNight);
     for (let i = mobs.length - 1; i >= 0; i--) updateMob(mobs[i], dt, isNight);
+    updateDragon(dt);
     updateTNT(dt);
     updateFalling(dt);
     updateRain(dt);
@@ -3000,7 +3535,7 @@ function loop() {
       if (mouse.placeTimer <= 0) { mouse.placeTimer = 0.25; doPlace(); }
     }
     if (showDebug) {
-      $('debug').textContent = `FPS: ${fps}\nXYZ: ${player.pos.x.toFixed(1)} / ${player.pos.y.toFixed(1)} / ${player.pos.z.toFixed(1)}\nChunk: ${Math.floor(player.pos.x / 16)}, ${Math.floor(player.pos.z / 16)}  loaded: ${chunks.size}\nBiome: ${biomeAt(Math.floor(player.pos.x), Math.floor(player.pos.z))}\nMobs: ${mobs.length}  Time: ${Math.floor(((dayTime + 6000) % 24000) / 1000)}:00  ${isNight ? 'night' : 'day'}  ${weather}\nMode: ${player.mode}${player.fly ? ' (flying)' : ''}`;
+      $('debug').textContent = `FPS: ${fps}\nXYZ: ${player.pos.x.toFixed(1)} / ${player.pos.y.toFixed(1)} / ${player.pos.z.toFixed(1)}\nChunk: ${Math.floor(player.pos.x / 16)}, ${Math.floor(player.pos.z / 16)}  loaded: ${chunks.size}\nDimension: ${dimension}\nBiome: ${biomeAt(Math.floor(player.pos.x), Math.floor(player.pos.z))}\nMobs: ${mobs.length}  Time: ${Math.floor(((dayTime + 6000) % 24000) / 1000)}:00  ${isNight ? 'night' : 'day'}  ${weather}\nMode: ${player.mode}${player.fly ? ' (flying)' : ''}`;
     }
   } else {
     updateCamera();
