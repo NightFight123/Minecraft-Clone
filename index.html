@@ -229,7 +229,7 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
   CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
   BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86,
-  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230, RED_WOOL = 236, GREEN_WOOL = 237, BLUE_WOOL = 238, YELLOW_WOOL = 239, BLACK_WOOL = 240, LOOM = 241, WHITE_BANNER = 242, RED_BANNER = 243, BLUE_BANNER = 244, YELLOW_BANNER = 245, BLACK_BANNER = 246;
+  PRISMARINE = 87, PRISMARINE_BRICKS = 88, SEA_LANTERN = 89, SPONGE = 90, PURPUR = 91, LOOTCRATE = 92, HAY = 93, SNOWB = 94, BEEHIVE = 95, LECTERN = 96, SMOKER = 97, BARREL = 98, FORTCHEST = 99, MOBSPAWNER = 196, ANCIENT_DEBRIS = 197, JUNGLE_LOG = 204, JUNGLE_LEAVES = 205, MELON = 206, DAYLIGHT_SENSOR = 216, NOTE_BLOCK = 217, TARGET = 218, BAMBOO = 219, RESPAWN_ANCHOR = 220, LODESTONE = 221, CONDUIT = 223, COMPOSTER = 224, SCAFFOLDING = 225, TURTLE_EGG = 227, BELL = 230, RED_WOOL = 236, GREEN_WOOL = 237, BLUE_WOOL = 238, YELLOW_WOOL = 239, BLACK_WOOL = 240, LOOM = 241, WHITE_BANNER = 242, RED_BANNER = 243, BLUE_BANNER = 244, YELLOW_BANNER = 245, BLACK_BANNER = 246, WET_SPONGE = 247, SEA_PICKLE = 248, KELP = 249, DRIED_KELP_BLOCK = 251;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -474,6 +474,11 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[BLUE_BANNER] = { n: 'Blue Banner', t: [238, 238, 238], cross: true, solid: false, hard: 0.8 };
   DEFS[YELLOW_BANNER] = { n: 'Yellow Banner', t: [239, 239, 239], cross: true, solid: false, hard: 0.8 };
   DEFS[BLACK_BANNER] = { n: 'Black Banner', t: [240, 240, 240], cross: true, solid: false, hard: 0.8 };
+  DEFS[WET_SPONGE] = { n: 'Wet Sponge', t: [241, 241, 241], hard: 0.6 };
+  DEFS[SEA_PICKLE] = { n: 'Sea Pickle', t: [242, 242, 242], cross: true, solid: false, glow: true, hard: 0.1 };
+  DEFS[KELP] = { n: 'Kelp', t: [243, 243, 243], cross: true, solid: false, hard: 0.1 };
+  DEFS[DRIED_KELP] = { n: 'Dried Kelp', item: true, food: 1, t: [244, 244, 244] };
+  DEFS[DRIED_KELP_BLOCK] = { n: 'Dried Kelp Block', t: [245, 245, 245], hard: 0.5 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
 DEFS[LECTERN] = { n: 'Lectern', t: [184, 184, 184], hard: 1.2 };
@@ -504,7 +509,7 @@ const BLOCK_CLASS = {
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick', [MOBSPAWNER]: 'pick',
   [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
-  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
+  [PRISMARINE]: 'pick', [PRISMARINE_BRICKS]: 'pick', [SEA_LANTERN]: 'pick', [SPONGE]: 'shovel', [WET_SPONGE]: 'shovel', [DRIED_KELP_BLOCK]: 'axe', [BEEHIVE]: 'axe', [LECTERN]: 'axe', [SMOKER]: 'pick', [BARREL]: 'axe', [FORTCHEST]: 'axe', [MOBSPAWNER]: 'pick', [ANCIENT_DEBRIS]: 'pick', [JUNGLE_LOG]: 'axe', [MELON]: 'axe', [RESPAWN_ANCHOR]: 'pick', [LODESTONE]: 'pick', [CONDUIT]: 'pick', [COMPOSTER]: 'axe', [SCAFFOLDING]: 'axe', [LOOM]: 'axe',
   [PURPUR]: 'pick', [LOOTCRATE]: 'axe',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
@@ -1861,6 +1866,35 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const shade = y === 4 || y === 9 ? 12 : 0;
     return [35 + v + shade, 35 + v + shade, 40 + v + shade];
   });
+  put(241, (x, y, R) => {
+    const v = R(x, y, 260) * 12 - 6;
+    const cell = R(Math.floor(x / 2), Math.floor(y / 2), 261) * 20 - 10;
+    return [165 + v + cell, 165 + v + cell, 140 + v * 0.5 + cell * 0.5];
+  });
+  put(242, (x, y, R) => {
+    const v = R(x, y, 262) * 10 - 5;
+    const body = Math.hypot(x - 7.5, (y - 9) * 0.7) < 4.5 && y >= 4 && y <= 13;
+    if (!body) return [0, 0, 0, 0];
+    const speck = R(Math.floor(x / 2), Math.floor(y / 2), 263) > 0.75;
+    return speck ? [130 + v, 190 + v, 110 + v] : [85 + v, 150 + v, 70 + v];
+  });
+  put(243, (x, y, R) => {
+    const v = R(x, y, 264) * 12 - 6;
+    const stem = x >= 7 && x <= 8;
+    const leaf = !stem && y % 3 === 1 && Math.abs(x - 7.5) < 4 && R(x, y, 265) > 0.4;
+    if (!stem && !leaf) return [0, 0, 0, 0];
+    return stem ? [45 + v, 120 + v, 55 + v] : [60 + v, 145 + v, 65 + v];
+  });
+  put(244, (x, y, R) => {
+    const v = R(x, y, 266) * 12 - 6;
+    const flake = R(Math.floor(x / 2), Math.floor(y / 2), 267) > 0.3;
+    return flake ? [85 + v, 90 + v, 45 + v] : [60 + v, 68 + v, 35 + v];
+  });
+  put(245, (x, y, R) => {
+    const v = R(Math.floor(x / 2), Math.floor(y / 2), 268) * 16 - 8;
+    const seam = x % 4 === 3 || y % 4 === 3 ? -14 : 0;
+    return [75 + v + seam, 82 + v + seam, 42 + v + seam];
+  });
   ctx.putImageData(img, 0, 0);
 })();
 const AVG_TILES = (() => {
@@ -2126,6 +2160,13 @@ function genChunkData(cx, cz) {
         }
       }
     }
+    if (h < WATER_Y - 2) {
+      const kr = ihash(wx, 666, wz);
+      if (kr < 0.06) {
+        const kh = 1 + Math.floor(ihash(wx, 667, wz) * 4);
+        for (let i = 1; i <= kh && h + i <= WATER_Y; i++) put(wx, h + i, wz, KELP, true);
+      }
+    }
   }
   for (let tx = cx * CS - 3; tx < cx * CS + CS + 3; tx++) for (let tz = cz * CS - 3; tz < cz * CS + CS + 3; tz++) {
     const th = heightAt(tx, tz);
@@ -2252,7 +2293,7 @@ function setBlock(x, y, z, id) {
       if (getBlock(x + ox, y + oy, z + oz) === WATER) soaked.push([x + ox, y + oy, z + oz]);
     }
     for (const [wx2, wy2, wz2] of soaked) setBlock(wx2, wy2, wz2, AIR);
-    if (soaked.length) beaconToast('Sponge absorbed ' + soaked.length + ' water blocks');
+    if (soaked.length) { c.data[i] = WET_SPONGE; beaconToast('Sponge absorbed ' + soaked.length + ' water blocks'); tone(300, 0.2, 'sine', 0.1); }
   }
   if (isRS(old) || isRS(id)) {
     const kk = x + ',' + y + ',' + z;
@@ -2298,6 +2339,7 @@ function buildChunkMesh(c) {
     if (id === TORCH) lv = 14;
     else if (id === GLOWSTONE || id === LAVA || id === RSLAMP_ON || id === ENDPORTAL) lv = 15;
     else if (id === RSTORCH) lv = 7;
+    else if (id === SEA_PICKLE) lv = 6;
     else if (id === PORTAL) lv = 11;
     if (lv > 0) { light[idx] = lv; bq.push(idx); }
   }
@@ -5354,6 +5396,8 @@ const RECIPES = [
   { out: BLUE_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [BLUE_DYE]: 1 } },
   { out: YELLOW_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [FLOWER]: 1 } },
   { out: BLACK_BANNER, n: 1, need: { [WHITE_BANNER]: 1, [BLACK_DYE]: 1 } },
+  { out: SEA_PICKLE, n: 3, need: { [PRISMARINE_SHARD]: 1, [PRISMARINE_CRYSTAL]: 2 } },
+  { out: DRIED_KELP_BLOCK, n: 1, need: { [DRIED_KELP]: 9 } },
   { out: CONDUIT, n: 1, need: { [PRISMARINE_CRYSTAL]: 1, [PRISMARINE_SHARD]: 8 } },
   { out: COMPOSTER, n: 1, need: { [PLANKS]: 7 } },
   { out: SCAFFOLDING, n: 6, need: { [BAMBOO]: 6, [STRING]: 1 } },
@@ -5401,6 +5445,8 @@ const RECIPES = [
   { out: FISHING_ROD, n: 1, need: { [STICK]: 3, [STRING]: 2 } },
 ];
 const SMELT = [
+  { out: SPONGE, n: 1, need: { [WET_SPONGE]: 1, [COAL]: 1 } },
+  { out: DRIED_KELP, n: 1, need: { [KELP]: 1, [COAL]: 1 } },
   { out: IRON_INGOT, n: 1, need: { [RAW_IRON]: 1, [COAL]: 1 } },
   { out: GOLD_INGOT, n: 1, need: { [RAW_GOLD]: 1, [COAL]: 1 } },
   { out: STONE, n: 1, need: { [COBBLE]: 1, [COAL]: 1 } },
@@ -6529,6 +6575,15 @@ function randomTicks() {
   }
 }
 function randomTickBlock(x, y, z, id) {
+  if (id === KELP) {
+    const above = getBlock(x, y + 1, z);
+    if (Math.random() < 0.2 && above === WATER) {
+      let base = y;
+      while (getBlock(x, base - 1, z) === KELP) base--;
+      if (y - base < 8) setBlock(x, y + 1, z, KELP);
+    }
+    return;
+  }
   if (id === GRASS) {
     const above = getBlock(x, y + 1, z);
     if (SOLID[above] && !TRANS[above]) { setBlock(x, y, z, DIRT); return; }
