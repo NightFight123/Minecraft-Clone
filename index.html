@@ -3841,7 +3841,7 @@ function updateMob(m, dt, isNight) {
   if (m.type === 'chicken' && m.vel.y < 0) m.vel.y = Math.max(m.vel.y, -2.2);
   if (m.type === 'blaze') { m.vel.y = Math.sin((m.walkT || 0) * 0.7) * 0.9; m.model.legs.forEach((r, i) => r.rotation.y = (m.walkT || 0) * 0.05 + i); }
   if (m.type === 'bat') { m.vel.y = Math.sin((m.walkT || 0) * 6) * 0.7 + 0.12; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 16 + i * Math.PI) * 0.9); if (Math.random() < 0.03) m.yaw += (Math.random() - 0.5) * 2.4; }
-  if (m.type === 'parrot') { m.vel.y = Math.sin((m.walkT || 0) * 4) * 0.5 + 0.08; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 14 + i * Math.PI) * 0.8); if (Math.random() < 0.02) m.yaw += (Math.random() - 0.5) * 2; }
+  if (m.type === 'parrot') { if (m.tamed && distP > 3) { m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z); m.vel.y = Math.max(0.02, Math.min(0.5, (player.pos.y + 1.5 - m.pos.y) * 0.25)); } else m.vel.y = Math.sin((m.walkT || 0) * 4) * 0.5 + 0.08; if (m.model.wings) m.model.wings.forEach((w, i) => w.rotation.z = Math.sin((m.walkT || 0) * 14 + i * Math.PI) * 0.8); if (Math.random() < 0.02 && !(m.tamed && distP > 3)) m.yaw += (Math.random() - 0.5) * 2; }
   if (m.type === 'turtle' && !m.baby && Math.random() < 0.0005) {
     const bx = Math.floor(m.pos.x), by = Math.floor(m.pos.y), bz = Math.floor(m.pos.z);
     if (getBlock(bx, by - 1, bz) === SAND && getBlock(bx, by, bz) === AIR) { setBlock(bx, by, bz, TURTLE_EGG); tone(500, 0.1, 'sine', 0.08); }
@@ -4727,6 +4727,19 @@ function doPlace() {
     }
     return;
   }
+  if (mobHit && mobHit.type === 'parrot') {
+    if (id === SEEDS && !mobHit.tamed) {
+      if (player.mode === 'survival') { if (invCount(SEEDS) <= 0) return; invTake(SEEDS, 1); updateHotbar(); }
+      if (Math.random() < 0.34) {
+        mobHit.tamed = true;
+        burst(new THREE.Vector3(mobHit.pos.x, mobHit.pos.y + 0.8, mobHit.pos.z), 0x44cc44);
+        beaconToast('Parrot tamed! It will follow you');
+        tone(800, 0.2, 'sine', 0.12);
+      } else { burst(new THREE.Vector3(mobHit.pos.x, mobHit.pos.y + 0.8, mobHit.pos.z), 0xdddddd); tone(500, 0.1, 'sine', 0.08); }
+      return;
+    }
+    return;
+  }
   if (mobHit && mobHit.type === 'horse' && !mobHit.baby) {
     if (id === SADDLE && mobHit.tamed && !mobHit.saddled) {
       if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
@@ -4796,7 +4809,13 @@ function doPlace() {
   }
   if (hit.id === DOOR_LOW || hit.id === DOOR_HIGH) { toggleDoor(hit); return; }
   if (hit.id === NOTE_BLOCK) { playNoteAt(hit.x, hit.y, hit.z); return; }
-  if (hit.id === DAYLIGHT_SENSOR) { beaconToast('Daylight sensor: ' + daylightPower() + '/15'); return; }
+  if (hit.id === DAYLIGHT_SENSOR) {
+    const sk = hit.x + ',' + hit.y + ',' + hit.z;
+    if (sensorInv.has(sk)) { sensorInv.delete(sk); beaconToast('Daylight sensor: normal mode'); }
+    else { sensorInv.add(sk); beaconToast('Daylight sensor: inverted mode'); }
+    queueRedstone(); tone(500, 0.08, 'square', 0.07);
+    return;
+  }
   if (hit.id === RESPAWN_ANCHOR) {
     const rk = hit.x + ',' + hit.y + ',' + hit.z;
     if (id === GLOWSTONE) {
@@ -5497,6 +5516,7 @@ const hives = new Map();
 const spawners = new Map();
 let spawnerT = 0;
 const explored = new Set();
+const sensorInv = new Set();
 let chestOpenPos = null;
 function openChest(x, y, z) {
   chestOpenPos = [x, y, z];
@@ -5818,6 +5838,7 @@ function saveWorld() {
     compost: Object.fromEntries(compostLevel),
     spawnDim: player.spawnDim || 'overworld',
     explored: ex,
+    sensorInv: [...sensorInv],
     dragonDead,
     effects: player.effects || {},
     enchants,
@@ -5870,6 +5891,8 @@ function loadWorld() {
     player.spawnDim = d.spawnDim || 'overworld';
     explored.clear();
     for (const k of (d.explored || [])) explored.add(k);
+    sensorInv.clear();
+    for (const k of (d.sensorInv || [])) sensorInv.add(k);
     return true;
   } catch (e) { return false; }
 }
@@ -5891,6 +5914,7 @@ function startGame(newWorld) {
     compostLevel.clear();
     player.spawnDim = 'overworld';
     explored.clear();
+    sensorInv.clear();
     dragonDead = false;
     dimension = 'overworld';
     for (const [, c] of chunks) if (c.group) scene.remove(c.group);
@@ -7123,16 +7147,24 @@ function useBonemeal(hit) {
 const notePitch = new Map();
 const notePlayed = new Set();
 const targetCharge = new Map();
-function daylightPower() {
-  if (dayTime < 12000) return 15;
-  if (dayTime < 13500) return Math.max(0, Math.round(15 * (13500 - dayTime) / 1500));
-  if (dayTime >= 22500) return Math.max(0, Math.round(15 * (dayTime - 22500) / 1500));
-  return 0;
+function daylightPower(x, y, z) {
+  let raw;
+  if (dayTime < 12000) raw = 15;
+  else if (dayTime < 13500) raw = Math.max(0, Math.round(15 * (13500 - dayTime) / 1500));
+  else if (dayTime >= 22500) raw = Math.max(0, Math.round(15 * (dayTime - 22500) / 1500));
+  else raw = 0;
+  if (x !== undefined && sensorInv.has(x + ',' + y + ',' + z)) return 15 - raw;
+  return raw;
 }
 function playNoteAt(x, y, z) {
   const k = x + ',' + y + ',' + z;
   const n = notePitch.get(k) || 0;
   notePitch.set(k, (n + 1) % 25);
+  const below = getBlock(x, y - 1, z);
+  if (below === WOOL) { tone(90 * Math.pow(2, n / 12), 0.5, 'sine', 0.16); return; }
+  if (below === GLASS) { tone(500 * Math.pow(2, n / 12), 0.08, 'square', 0.08); return; }
+  if (below === PLANKS || below === CRAFT) { tone(220 * Math.pow(2, n / 12), 0.12, 'triangle', 0.14); return; }
+  if (below === SAND || below === GRAVEL) { tone(140 * Math.pow(2, n / 12), 0.2, 'sawtooth', 0.1); return; }
   tone(180 * Math.pow(2, n / 12), 0.3, 'square', 0.12);
 }
 function targetTick() {
@@ -7159,7 +7191,7 @@ function rsPowerAt(x, y, z) {
     if (id === LEVER) { if (leverOn.has(k)) best = Math.max(best, 15); }
     else if (id === RSTORCH) best = Math.max(best, 15);
     else if (id === RSRPT_ON) best = Math.max(best, 15);
-    else if (id === DAYLIGHT_SENSOR) best = Math.max(best, daylightPower());
+    else if (id === DAYLIGHT_SENSOR) best = Math.max(best, daylightPower(x + dx, y + dy, z + dz));
     else if (id === TARGET) best = Math.max(best, targetCharge.get(k) || 0);
     else if (id === RSWIRE) best = Math.max(best, wirePower.get(k) || 0);
   }
@@ -7173,7 +7205,7 @@ function bfsWires(includeRpt) {
     const id = getBlock(p[0], p[1], p[2]);
     if (id === LEVER && leverOn.has(k)) q.push([p[0], p[1], p[2], 15]);
     else if (id === RSTORCH || (includeRpt && id === RSRPT_ON)) q.push([p[0], p[1], p[2], 15]);
-    else if (id === DAYLIGHT_SENSOR && daylightPower() > 0) q.push([p[0], p[1], p[2], daylightPower()]);
+    else if (id === DAYLIGHT_SENSOR && daylightPower(p[0], p[1], p[2]) > 0) q.push([p[0], p[1], p[2], daylightPower(p[0], p[1], p[2])]);
     else if (id === TARGET && (targetCharge.get(k) || 0) > 0) q.push([p[0], p[1], p[2], targetCharge.get(k)]);
   }
   while (q.length) {
