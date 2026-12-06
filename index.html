@@ -515,50 +515,85 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
       D[i] = c[0]; D[i + 1] = c[1]; D[i + 2] = c[2]; D[i + 3] = c[3] === undefined ? 255 : c[3];
     }
   };
-  put(0, (x, y, R) => { const v = R(x, y, 1); return [96 + v * 34, 158 + v * 34, 58 + v * 24]; });
+  put(0, (x, y, R) => {
+    const v = R(x, y, 1);
+    const blade = R(x, Math.floor(y / 2), 21) > 0.78 ? 14 : 0;
+    const dark = R(Math.floor(x / 3), Math.floor(y / 3), 22) * 12 - 6;
+    return [88 + v * 26 + blade + dark, 148 + v * 26 + blade + dark, 54 + v * 18 + dark];
+  });
   put(1, (x, y, R) => {
     const edge = 3 + Math.floor(R(x, 0, 2) * 3);
     if (y < edge) { const v = R(x, y, 1); return [100 + v * 30, 165 + v * 30, 60 + v * 20]; }
     const v = R(x, y, 3); return [128 + v * 26, 92 + v * 22, 62 + v * 18];
   });
-  put(2, (x, y, R) => { const v = R(x, y, 3); return [128 + v * 26, 92 + v * 22, 62 + v * 18]; });
-  put(3, (x, y, R) => { const v = R(x, y, 4); const g = 122 + v * 24; return [g, g, g]; });
+  put(2, (x, y, R) => {
+    const v = R(x, y, 3);
+    const pebble = R(Math.floor(x / 2), Math.floor(y / 2), 23) > 0.86 ? 18 : 0;
+    const clump = R(Math.floor(x / 4), Math.floor(y / 4), 24) * 14 - 7;
+    return [124 + v * 20 + pebble + clump, 90 + v * 18 + pebble + clump, 60 + v * 14 + clump];
+  });
+  put(3, (x, y, R) => {
+    const v = R(x, y, 4);
+    const blotch = R(Math.floor(x / 3), Math.floor(y / 3), 25) * 16 - 8;
+    const crack = R(x, y, 26) > 0.94 ? -22 : 0;
+    const g = 118 + v * 18 + blotch + crack;
+    return [g, g, g];
+  });
   put(4, (x, y, R) => {
     const cx = Math.floor(x / 4), cy = Math.floor(y / 4);
     const v = R(cx, cy, 5) * 30 - 15;
     const border = (x % 4 === 0 || y % 4 === 0) ? -25 : 0;
     const g = 118 + v + border; return [g, g, g];
   });
-  put(5, (x, y, R) => { const v = R(x, y, 6); return [219 + v * 14, 207 + v * 14, 160 + v * 12]; });
+  put(5, (x, y, R) => {
+    const v = R(x, y, 6);
+    const gs = R(x, y, 27);
+    const grain = gs > 0.9 ? 12 : gs < 0.08 ? -10 : 0;
+    return [216 + v * 12 + grain, 204 + v * 12 + grain, 158 + v * 10 + grain];
+  });
   put(6, (x, y, R) => {
-    const stripe = (x % 5 < 1) ? -22 : (x % 5 === 1 ? -8 : 0);
-    const v = R(x, y, 7) * 14 - 7;
-    return [104 + stripe + v, 82 + stripe + v, 50 + stripe + v];
+    const groove = (x % 6 === 0) ? -26 : (x % 6 === 3 ? 6 : 0);
+    const knot = R(Math.floor(x / 6), Math.floor(y / 8), 28) > 0.92 ? -20 : 0;
+    const v = R(x, y, 7) * 12 - 6;
+    return [100 + groove + knot + v, 80 + groove + knot + v, 50 + groove + knot + v];
   });
   put(7, (x, y, R) => {
-    const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
-    const ring = (Math.floor(d) % 2 === 0) ? 12 : -10;
-    const v = R(x, y, 8) * 10 - 5;
-    return [150 + ring + v, 122 + ring + v, 76 + ring + v];
+    const d = Math.hypot(x - 7.5, y - 7.5);
+    const ring = Math.sin(d * 2.2) > 0 ? 10 : -12;
+    const bark = d > 6.6 ? -30 : 0;
+    const v = R(x, y, 8) * 8 - 4;
+    return [152 + ring + bark + v, 124 + ring + bark + v, 78 + ring + bark + v];
   });
   put(8, (x, y, R) => {
     const v = R(x, y, 9);
-    if (v > 0.88) return [0, 0, 0, 0];
-    const s = v * 44 - 22;
-    return [58 + s, 118 + s, 38 + s];
+    if (v > 0.9) return [0, 0, 0, 0];
+    const clump = R(Math.floor(x / 2), Math.floor(y / 2), 29) * 30 - 15;
+    const s = v * 20 - 10 + clump;
+    return [52 + s, 114 + s, 36 + s];
   });
   put(9, (x, y, R) => {
-    const line = (y % 4 === 3) ? -30 : 0;
-    const v = R(x, y, 10) * 14 - 7;
-    return [162 + line + v, 131 + line + v, 79 + line + v];
+    const row = Math.floor(y / 4);
+    const seam = (y % 4 === 3) ? -34 : 0;
+    const grain = ((x + row * 5) % 8 === 0) ? -10 : 0;
+    const nail = (y % 4 === 1) && ((x + row * 4) % 7 === 3) ? 26 : 0;
+    const v = R(x, y, 10) * 10 - 5;
+    return [162 + seam + grain + nail + v, 131 + seam + grain + nail + v, 79 + seam + grain + nail + v];
   });
-  put(10, (x, y, R) => { const v = R(x, y, 11); return [46 + v * 20, 96 + v * 20, 197 + v * 20]; });
+  put(10, (x, y, R) => {
+    const v = R(x, y, 11);
+    const wave = Math.sin((x + y * 2) * 0.8) * 10;
+    return [40 + v * 14 + wave, 92 + v * 14 + wave, 195 + v * 16 + wave];
+  });
   put(11, (x, y, R) => {
     if (x < 1 || y < 1 || x > 14 || y > 14) return [210, 235, 240];
     if ((x === 2 && y < 6) || (y === 2 && x > 9)) return [225, 240, 244];
     return [0, 0, 0, 0];
   });
-  put(12, (x, y, R) => { const v = R(x, y, 12); const g = 40 + v * 50; return [g, g, g]; });
+  put(12, (x, y, R) => {
+    const cell = R(Math.floor(x / 2), Math.floor(y / 2), 12);
+    const g = 30 + cell * 70;
+    return [g, g, g];
+  });
   put(13, (x, y, R) => { const v = R(x, y, 13); return [238 + v * 12, 244 + v * 10, 246 + v * 8]; });
   put(14, (x, y, R) => {
     if (y < 4) { const v = R(x, y, 13); return [238 + v * 12, 244 + v * 10, 246 + v * 8]; }
@@ -6807,8 +6842,9 @@ function updateArrows(dt) {
     a.mesh.position.copy(a.pos);
     a.mesh.lookAt(a.pos.clone().add(a.vel));
     const abx = Math.floor(a.pos.x), aby = Math.floor(a.pos.y), abz = Math.floor(a.pos.z);
-    let hit = SOLID[getBlock(abx, aby, abz)];
-    if (!hit && getBlock(abx, aby, abz) === TARGET) {
+    const aBid = getBlock(abx, aby, abz);
+    let hit = SOLID[aBid];
+    if (aBid === TARGET) {
       targetCharge.set(abx + ',' + aby + ',' + abz, 15);
       queueRedstone();
       burst(a.pos, 0xff4444);
