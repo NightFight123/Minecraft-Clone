@@ -211,7 +211,8 @@ const AIR = 0, GRASS = 1, DIRT = 2, STONE = 3, COBBLE = 4, SAND = 5, LOG = 6, LE
   NETHERBRICK = 62, SOULSAND = 63, EMERALD_ORE = 64, SKULL_BLOCK = 65,
   BREWSTAND = 66, ENCHANTTBL = 67, WART0 = 68, WART1 = 69, WART2 = 70, LAPIS_ORE = 71,
   TERRA1 = 72, TERRA2 = 73, TERRA3 = 74, TERRA4 = 75, REDSAND = 76,
-  CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81;
+  CANE0 = 77, CANE1 = 78, CANE2 = 79, RAIL = 80, POWERED_RAIL = 81,
+  BEACON = 82, IRONBLOCK = 83, GOLDBLOCK = 84, DIAMONDBLOCK = 85, EMERALDBLOCK = 86;
 const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104,
   GOLD_INGOT = 105, DIAMOND_GEM = 106, COOKED_BEEF = 107, FEATHER = 108,
   W_PICK = 110, S_PICK = 111, I_PICK = 112, D_PICK = 113,
@@ -311,6 +312,11 @@ const DEFS = [null,
   { n: 'Sugar Cane', t: [153, 153, 153], cross: true, solid: false, hard: 0.05 },
   { n: 'Rail', t: [157, 157, 157], cross: true, solid: false, hard: 0.7 },
   { n: 'Powered Rail', t: [158, 158, 158], cross: true, solid: false, hard: 0.7 },
+  { n: 'Beacon', t: [161, 161, 161], hard: 3 },
+  { n: 'Block of Iron', t: [162, 162, 162], hard: 5 },
+  { n: 'Block of Gold', t: [163, 163, 163], hard: 3 },
+  { n: 'Block of Diamond', t: [164, 164, 164], hard: 5 },
+  { n: 'Block of Emerald', t: [165, 165, 165], hard: 5 },
 ];
 DEFS[TERRA1] = DEFS[72]; DEFS[TERRA2] = DEFS[73]; DEFS[TERRA3] = DEFS[74]; DEFS[TERRA4] = DEFS[75]; DEFS[REDSAND] = DEFS[76];
 DEFS[APPLE] = { n: 'Apple', item: true, food: 4, t: [33, 33, 33] };
@@ -407,12 +413,14 @@ const BLOCK_CLASS = {
   [ENDSTONE]: 'pick', [RSRPT]: 'pick', [RSRPT_ON]: 'pick',
   [NETHERBRICK]: 'pick', [EMERALD_ORE]: 'pick', [SKULL_BLOCK]: 'axe', [SOULSAND]: 'shovel',
   [BREWSTAND]: 'pick', [ENCHANTTBL]: 'pick', [LAPIS_ORE]: 'pick',
+  [BEACON]: 'pick', [IRONBLOCK]: 'pick', [GOLDBLOCK]: 'pick', [DIAMONDBLOCK]: 'pick', [EMERALDBLOCK]: 'pick',
   [TERRA1]: 'pick', [TERRA2]: 'pick', [TERRA3]: 'pick', [TERRA4]: 'pick', [REDSAND]: 'shovel',
 };
 const REQ_LVL = {
   [STONE]: 1, [COBBLE]: 1, [COAL]: 1, [SANDSTONE]: 1, [STONEBRICK]: 1, [MOSSCOBBLE]: 1, [BRICK]: 1, [FURNACE]: 1,
   [IRON]: 2, [GOLD]: 3, [DIAMOND]: 3, [OBSIDIAN]: 4, [RSORE]: 2, [QUARTZ_ORE]: 1, [ENDSTONE]: 1,
   [NETHERBRICK]: 1, [EMERALD_ORE]: 2, [LAPIS_ORE]: 1, [ENCHANTTBL]: 4,
+  [BEACON]: 1, [IRONBLOCK]: 1, [GOLDBLOCK]: 2, [DIAMONDBLOCK]: 2, [EMERALDBLOCK]: 2,
 };
 
 const ATLAS_COLS = 8, ATLAS_ROWS = 21, TP = 16;
@@ -1227,6 +1235,29 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const v = R(x, y, 160) * 30 - 15;
     return [235 + v, 185 + v, 70 + v];
   });
+  put(161, (x, y, R) => {
+    const v = R(x, y, 161) * 12 - 6;
+    const rim = x === 0 || x === 15 || y === 0 || y === 15;
+    if (rim) return [30 + v, 34 + v, 44 + v];
+    const core = (x - 7.5) * (x - 7.5) + (y - 7.5) * (y - 7.5) < 16;
+    if (core) return [120 + v * 3, 235 + v * 2, 245];
+    if ((x + y) % 4 < 2) return [50 + v, 62 + v, 84 + v];
+    return [36 + v, 44 + v, 62 + v];
+  });
+  const metalTile = (idx, base, dark) => {
+    put(idx, (x, y, R) => {
+      const v = R(x, y, idx) * 10 - 5;
+      const border = x === 0 || x === 15 || y === 0 || y === 15;
+      const in2 = x === 1 || x === 14 || y === 1 || y === 14;
+      if (border) return dark;
+      if (in2) return base.map(c => c - 30 + v);
+      return base.map(c => c + v);
+    });
+  };
+  metalTile(162, [216, 216, 216], [130, 130, 132]);
+  metalTile(163, [246, 208, 61], [160, 120, 20]);
+  metalTile(164, [98, 226, 226], [40, 120, 130]);
+  metalTile(165, [60, 210, 110], [24, 110, 55]);
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
     const v = R(x, y, 148) * 22 - 11;
@@ -1469,7 +1500,7 @@ function genChunkData(cx, cz) {
   }
   if (biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12) buildVillage(cx, cz, put);
   const e = edits.get(key(cx, cz));
-  if (e) for (const [i, id] of e) d[i] = id;
+  if (e) for (const [i, id] of e) { d[i] = id; if (id === BEACON) { const ey = (i / (CS * CS)) | 0, er = i % (CS * CS), elz = (er / CS) | 0, elx = er % CS; addBeacon(cx * CS + elx, ey, cz * CS + elz); } }
   return d;
 }
 
@@ -1532,6 +1563,8 @@ function setBlock(x, y, z, id) {
   const i = (y * CS + lz) * CS + lx;
   const old = c.data[i];
   c.data[i] = id;
+  if (id === BEACON) addBeacon(x, y, z);
+  if (old === BEACON) removeBeacon(x, y, z);
   if (isRS(old) || isRS(id)) {
     const kk = x + ',' + y + ',' + z;
     if (isRS(old)) redstoneComps.delete(kk);
@@ -2668,7 +2701,7 @@ function explode(x, y, z, R = 4) {
 
 function damagePlayer(n, fromPos) {
   if (player.mode === 'creative' || player.health <= 0) return;
-  n = Math.max(1, Math.round(damageAfterArmor(n)));
+  n = Math.max(1, Math.round(damageAfterArmor(n) * (eff('resistance') > 0 ? 0.6 : 1)));
   addExhaustion(0.1);
   player.health -= n;
   tone(150, 0.25, 'sawtooth', 0.15);
@@ -2886,8 +2919,9 @@ function useTool(i) {
 function mineTime(id) {
   const t = TOOL[hotbar[sel]];
   const cls = BLOCK_CLASS[id];
-  if (t && cls === t.type) return HARD[id] * 1.5 / (t.mult * (1 + 0.3 * enchLvl(hotbar[sel], 'Efficiency')));
-  return HARD[id];
+  const haste = eff('haste') > 0 ? 1.3 : 1;
+  if (t && cls === t.type) return HARD[id] * 1.5 / (t.mult * (1 + 0.3 * enchLvl(hotbar[sel], 'Efficiency')) * haste);
+  return HARD[id] / haste;
 }
 function burstBlock(x, y, z, id) {
   const def = DEFS[id];
@@ -3222,6 +3256,7 @@ function doPlace() {
   const hit = raycast(6);
   if (!hit) return;
   if (hit.id === BREWSTAND) { openBrew(); return; }
+  if (hit.id === BEACON) { cycleBeacon(hit.x, hit.y, hit.z); return; }
   if (hit.id === ENCHANTTBL) { openEnchant(hit.x, hit.y, hit.z); return; }
   if (hit.id === FURNACE) { openMenu('smelt'); return; }
   if (hit.id === CRAFT) { openMenu('craft'); return; }
@@ -3593,6 +3628,15 @@ const RECIPES = [
   { out: RAIL, n: 16, need: { [IRON_INGOT]: 6, [STICK]: 1 } },
   { out: POWERED_RAIL, n: 6, need: { [GOLD_INGOT]: 6, [STICK]: 1, [RSDUST]: 1 } },
   { out: GOLD_INGOT, n: 1, need: { [GOLD_NUGGET]: 9 } },
+  { out: IRONBLOCK, n: 1, need: { [IRON_INGOT]: 9 } },
+  { out: IRON_INGOT, n: 9, need: { [IRONBLOCK]: 1 } },
+  { out: GOLDBLOCK, n: 1, need: { [GOLD_INGOT]: 9 } },
+  { out: GOLD_INGOT, n: 9, need: { [GOLDBLOCK]: 1 } },
+  { out: DIAMONDBLOCK, n: 1, need: { [DIAMOND_GEM]: 9 } },
+  { out: DIAMOND_GEM, n: 9, need: { [DIAMONDBLOCK]: 1 } },
+  { out: EMERALDBLOCK, n: 1, need: { [EMERALD]: 9 } },
+  { out: EMERALD, n: 9, need: { [EMERALDBLOCK]: 1 } },
+  { out: BEACON, n: 1, need: { [GLASS]: 5, [OBSIDIAN]: 3, [NETHER_STAR]: 1 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
@@ -3856,6 +3900,73 @@ function toggleMode() {
 }
 
 let playing = false, dayTime = 1000, paused = false, showDebug = false;
+var beacons = [];
+var beaconT = 0;
+const BEACON_POWERS = ['speed', 'haste', 'jump', 'strength', 'regen', 'resistance'];
+const BEACON_POWER_NAMES = { speed: 'Speed', haste: 'Haste', jump: 'Jump Boost', strength: 'Strength', regen: 'Regeneration', resistance: 'Resistance' };
+const BEACON_MATS = new Set([IRONBLOCK, GOLDBLOCK, DIAMONDBLOCK, EMERALDBLOCK]);
+function beaconTier(x, y, z) {
+  for (let t = 1; t <= 4; t++) {
+    for (let dx = -t; dx <= t; dx++) for (let dz = -t; dz <= t; dz++) {
+      if (!BEACON_MATS.has(getBlock(x + dx, y - t, z + dz))) return t - 1;
+    }
+  }
+  return 4;
+}
+function beaconToast(msg) {
+  const nameEl = $('itemname');
+  nameEl.textContent = msg;
+  nameEl.style.opacity = 1;
+  clearTimeout(nameEl._t);
+  nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 2000);
+}
+function addBeacon(x, y, z) {
+  let b = beacons.find(v => v.x === x && v.y === y && v.z === z);
+  if (!b) { b = { x, y, z, power: 0, beam: null }; beacons.push(b); }
+  const tier = refreshBeacon(b);
+  beaconToast(tier > 0 ? 'Beacon activated \u00b7 Tier ' + tier + ' pyramid' : 'Beacon placed \u00b7 build a mineral pyramid below');
+  tone(tier > 0 ? 880 : 300, 0.25, 'sine', 0.14);
+  return b;
+}
+function removeBeacon(x, y, z) {
+  const i = beacons.findIndex(v => v.x === x && v.y === y && v.z === z);
+  if (i < 0) return;
+  if (beacons[i].beam) scene.remove(beacons[i].beam);
+  beacons.splice(i, 1);
+}
+function refreshBeacon(b) {
+  const tier = beaconTier(b.x, b.y, b.z);
+  if (b.beam) { scene.remove(b.beam); b.beam = null; }
+  if (tier > 0) {
+    b.beam = new THREE.Mesh(new THREE.BoxGeometry(0.25, 160, 0.25), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.35 }));
+    b.beam.position.set(b.x + 0.5, b.y + 80, b.z + 0.5);
+    scene.add(b.beam);
+  }
+  return tier;
+}
+function cycleBeacon(x, y, z) {
+  let b = beacons.find(v => v.x === x && v.y === y && v.z === z);
+  if (!b) b = addBeacon(x, y, z);
+  b.power = (b.power + 1) % BEACON_POWERS.length;
+  beaconToast('Beacon power: ' + BEACON_POWER_NAMES[BEACON_POWERS[b.power]]);
+  tone(620, 0.12, 'sine', 0.12);
+}
+function updateBeacons(dt) {
+  beaconT += dt;
+  if (beaconT < 2) return;
+  beaconT = 0;
+  for (let i = beacons.length - 1; i >= 0; i--) {
+    const b = beacons[i];
+    if (getBlock(b.x, b.y, b.z) !== BEACON) { if (b.beam) scene.remove(b.beam); beacons.splice(i, 1); continue; }
+    const tier = refreshBeacon(b);
+    if (tier <= 0) continue;
+    const range = 10 + tier * 10;
+    const dx = player.pos.x - (b.x + 0.5), dz = player.pos.z - (b.z + 0.5), dy = player.pos.y - b.y;
+    if (dx * dx + dz * dz <= range * range && dy > -6 && dy < range) {
+      addEffect(BEACON_POWERS[b.power], 4);
+    }
+  }
+}
 let lastT = performance.now(), fps = 0, fpsC = 0, fpsT = 0;
 
 function serEdits(m) {
@@ -4253,7 +4364,7 @@ function updatePlayer(dt) {
     p.fallStart = null;
   } else {
     p.vel.y -= GRAVITY * dt;
-    if (keys['Space'] && p.onGround) { p.vel.y = JUMP_V; p.onGround = false; addExhaustion(p.sprint ? 0.2 : 0.05); }
+    if (keys['Space'] && p.onGround) { p.vel.y = eff('jump') > 0 ? JUMP_V * 1.4 : JUMP_V; p.onGround = false; addExhaustion(p.sprint ? 0.2 : 0.05); }
   }
   if (!p.fly && p.vel.y < 0 && p.fallStart === null && !p.inWater && !p.inLava) p.fallStart = p.pos.y;
 
@@ -4576,7 +4687,7 @@ function tickEffects(dt) {
     }
   }
 }
-const EFFECT_META = { speed: '\u26a1 Speed', strength: '\ud83d\udcaa Strength', regen: '\u2764 Regeneration', fire: '\ud83d\udd25 Fire Resistance' };
+const EFFECT_META = { speed: '\u26a1 Speed', strength: '\ud83d\udcaa Strength', regen: '\u2764 Regeneration', fire: '\ud83d\udd25 Fire Resistance', haste: '\u26cf Haste', jump: '\ud83e\udeb8 Jump Boost', resistance: '\ud83d\udee1 Resistance' };
 function meleeDamage() {
   const t = TOOL[hotbar[sel]];
   let dmg = t ? t.dmg : 3;
@@ -5147,6 +5258,7 @@ function loop() {
     updateFalling(dt);
     updateBoats(dt);
     updateCarts(dt);
+    updateBeacons(dt);
     updateRain(dt);
     if (bowCharging && mouse.right) bowCharge = Math.min(1, bowCharge + dt);
     updateHeld();
