@@ -227,7 +227,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -380,6 +380,7 @@ DEFS[COOKED_COD] = { n: 'Cooked Cod', item: true, food: 5, t: [150, 150, 150] };
 DEFS[FISHING_ROD] = { n: 'Fishing Rod', item: true, t: [151, 151, 151] };
 DEFS[SUGAR_CANE] = { n: 'Sugar Cane', item: true, t: [154, 154, 154] };
 DEFS[PAPER] = { n: 'Paper', item: true, t: [155, 155, 155] };
+DEFS[BOAT] = { n: 'Boat', item: true, t: [156, 156, 156] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -1182,6 +1183,16 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const fold = y === 7 && x >= 4 && x <= 11;
     if (!sheet) return [0, 0, 0, 0];
     return edge ? [190, 190, 195] : fold ? [215, 215, 222] : [228 + Math.floor(R(x, y, 155) * 8), 228, 232];
+  });
+  put(156, (x, y, R) => {
+    const hull = y >= 7 && y <= 12 && Math.abs(x - 8) <= (y - 4);
+    const inner = y >= 9 && y <= 10 && Math.abs(x - 8) <= (y - 6);
+    const rim = y === 7 || y === 12 || x === 8 - (y - 4) || x === 8 + (y - 4);
+    if (!hull) return [0, 0, 0, 0];
+    const v = R(x, y, 156) * 16 - 8;
+    if (rim) return [104 + v, 76 + v, 44 + v];
+    if (inner) return [70 + v, 50 + v, 30 + v];
+    return [122 + v, 90 + v, 55 + v];
   });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
@@ -2742,6 +2753,16 @@ function attackMob() {
       return true;
     }
   }
+  if (!best) {
+    const b = boatRaycast(3.6);
+    if (b) {
+      b.hp -= meleeDamage();
+      burst(b.pos, 0x7a5a34);
+      noiseBurst(0.08, 0.15);
+      useTool(sel);
+      return true;
+    }
+  }
   if (best) {
     best.hp -= meleeDamage();
     best.hurtT = 0.25;
@@ -2891,6 +2912,96 @@ function doBreak(hit) {
   checkFalling(hit.x, hit.y + 1, hit.z);
 }
 let golemTarget = null;
+const boats = [];
+function makeBoatModel() {
+  const g = new THREE.Group();
+  const woodM = new THREE.MeshLambertMaterial({ color: 0x7a5a34 });
+  const darkM = new THREE.MeshLambertMaterial({ color: 0x4d3820 });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.3, 0.8), woodM);
+  base.position.y = 0.15; g.add(base);
+  for (const s of [-1, 1]) {
+    const side = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.35, 0.1), woodM);
+    side.position.set(0, 0.45, s * 0.4); g.add(side);
+  }
+  const bow = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.35, 0.8), woodM);
+  bow.position.set(0.7, 0.45, 0); g.add(bow);
+  const stern = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.35, 0.8), woodM);
+  stern.position.set(-0.7, 0.45, 0); g.add(stern);
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.1, 0.6), darkM);
+  seat.position.set(0, 0.4, 0); g.add(seat);
+  return g;
+}
+function spawnBoat(x, y, z) {
+  const m = makeBoatModel();
+  m.position.set(x, y, z);
+  scene.add(m);
+  boats.push({ mesh: m, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: 0, hp: 10 });
+  return boats[boats.length - 1];
+}
+function boatRaycast(maxD) {
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const eye = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z);
+  let best = null, bestD = maxD;
+  for (const b of boats) {
+    const to = new THREE.Vector3(b.pos.x, b.pos.y + 0.4, b.pos.z).sub(eye);
+    const d = to.length();
+    if (d < bestD && to.normalize().dot(dir) > 0.9) { best = b; bestD = d; }
+  }
+  return best;
+}
+function mountBoat(b) { player.riding = b; player.vel.set(0, 0, 0); tone(320, 0.1, 'sine', 0.1); }
+function dismountBoat() {
+  const b = player.riding;
+  player.riding = null;
+  player.pos.set(b.pos.x, b.pos.y + 0.6, b.pos.z);
+  player.vel.set(0, 0, 0);
+  player.fallStart = null;
+}
+function updateBoats(dt) {
+  for (let i = boats.length - 1; i >= 0; i--) {
+    const b = boats[i];
+    if (b.hp <= 0) {
+      burst(b.pos, 0x7a5a34);
+      if (player.mode === 'survival') invAdd(BOAT, 1);
+      if (player.riding === b) dismountBoat();
+      scene.remove(b.mesh);
+      boats.splice(i, 1);
+      continue;
+    }
+    if (player.riding === b) {
+      const fwd = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
+      const turn = (keys['KeyA'] ? 1 : 0) - (keys['KeyD'] ? 1 : 0);
+      b.yaw += turn * 1.9 * dt;
+      const sp = 9;
+      b.vel.x += (-Math.sin(b.yaw) * fwd * sp - b.vel.x) * Math.min(1, 3.5 * dt);
+      b.vel.z += (-Math.cos(b.yaw) * fwd * sp - b.vel.z) * Math.min(1, 3.5 * dt);
+      if (keys['ShiftLeft']) dismountBoat();
+    } else {
+      b.vel.x *= Math.pow(0.15, dt);
+      b.vel.z *= Math.pow(0.15, dt);
+    }
+    const inWater = getBlock(Math.floor(b.pos.x), Math.floor(b.pos.y), Math.floor(b.pos.z)) === WATER;
+    if (inWater) {
+      b.pos.y += (WATER_Y + 0.5 - b.pos.y) * Math.min(1, 6 * dt);
+      b.vel.y = 0;
+    } else {
+      b.vel.y -= GRAVITY * dt;
+      b.pos.y += b.vel.y * dt;
+      if (SOLID[getBlock(Math.floor(b.pos.x), Math.floor(b.pos.y), Math.floor(b.pos.z))]) { b.pos.y -= b.vel.y * dt; b.vel.y = 0; }
+    }
+    const nx = b.pos.x + b.vel.x * dt;
+    const nz = b.pos.z + b.vel.z * dt;
+    const hitAt = (x, z) => SOLID[getBlock(Math.floor(x), Math.floor(b.pos.y), Math.floor(z))] || SOLID[getBlock(Math.floor(x), Math.floor(b.pos.y) + 1, Math.floor(z))];
+    if (!hitAt(nx, b.pos.z)) b.pos.x = nx; else b.vel.x = 0;
+    if (!hitAt(b.pos.x, nz)) b.pos.z = nz; else b.vel.z = 0;
+    b.mesh.position.copy(b.pos);
+    b.mesh.rotation.y = b.yaw;
+    if (player.riding !== b) {
+      const d = b.pos.distanceTo(player.pos);
+      if (d > 90) { scene.remove(b.mesh); boats.splice(i, 1); }
+    }
+  }
+}
 function mobRaycast(maxD) {
   const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
   const eye = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z);
@@ -2905,10 +3016,14 @@ function mobRaycast(maxD) {
 function doPlace() {
   const id = hotbar[sel];
   if (id === undefined || id === null) return;
+  if (!player.riding) {
+    const boatHit = boatRaycast(4.5);
+    if (boatHit) { mountBoat(boatHit); return; }
+  }
   if (DEFS[id] && DEFS[id].item) {
     if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
-    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE) return;
+    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT) return;
   }
   const mobHit = mobRaycast(4);
   if (id === SHEARS) {
@@ -3018,6 +3133,16 @@ function doPlace() {
   if (id === WOODEN_HOE && (hit.id === GRASS || hit.id === DIRT) && getBlock(hit.x, hit.y + 1, hit.z) === AIR) {
     setBlock(hit.x, hit.y, hit.z, FARMLAND);
     tone(240, 0.08, 'square', 0.08);
+    return;
+  }
+  if (id === BOAT) {
+    if (!hit) return;
+    let by = hit.y + 1;
+    while (getBlock(hit.x, by, hit.z) === WATER) by++;
+    if (by === hit.y + 1) return;
+    spawnBoat(hit.x + 0.5, by, hit.z + 0.5);
+    if (player.mode === 'survival') { invTake(id, 1); updateHotbar(); }
+    tone(300, 0.15, 'sine', 0.1);
     return;
   }
   if (id === SUGAR_CANE && hit.ny === 1) {
@@ -3279,6 +3404,7 @@ const RECIPES = [
   { out: BOOK, n: 1, need: { [PAPER]: 3, [WOOL]: 1 } },
   { out: SUGAR, n: 1, need: { [SUGAR_CANE]: 1 } },
   { out: PAPER, n: 3, need: { [SUGAR_CANE]: 3 } },
+  { out: BOAT, n: 1, need: { [PLANKS]: 5 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
   { out: SPLASH_SPEED, n: 1, need: { [POTION_SPEED]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
@@ -3856,6 +3982,16 @@ function tryInstantBreak() {
 
 function updatePlayer(dt) {
   const p = player;
+  if (p.riding) {
+    p.pos.x = p.riding.pos.x;
+    p.pos.z = p.riding.pos.z;
+    p.pos.y = p.riding.pos.y + 0.3;
+    p.vel.set(0, 0, 0);
+    p.onGround = false;
+    p.fallStart = null;
+    p.sprint = false;
+    return;
+  }
   const feet = getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y + 0.2), Math.floor(p.pos.z));
   const eyeBlock = getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y + eyeHeight()), Math.floor(p.pos.z));
   p.inWater = feet === WATER || eyeBlock === WATER;
@@ -4808,6 +4944,7 @@ function loop() {
     updateWither(dt);
     updateTNT(dt);
     updateFalling(dt);
+    updateBoats(dt);
     updateRain(dt);
     if (bowCharging && mouse.right) bowCharge = Math.min(1, bowCharge + dt);
     updateHeld();
