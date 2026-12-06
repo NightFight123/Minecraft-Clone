@@ -645,3 +645,36 @@ the entity registry, the light engine's dirty queues, and the scheduled-tick hea
 what makes, e.g., a lightning strike (weather) charge a creeper (AI) whose explosion (physics)
 breaks blocks (world) that update redstone (blocks) that toggles pistons that push an entity
 into lava (fluid damage) that drops XP into a hopper (block entity) saved as NBT (persistence).
+
+---
+
+## 8. Implemented-parity addendum (as built in this engine)
+
+The sections above are the Java Edition specification. The browser engine implements a growing
+subset of it 1:1; this addendum pins down the systems added most recently.
+
+```
+Wither boss (state machine)
+ summon: place 3 SKULL_BLOCK on a soulsand T (center soulsand at y-2, arms at y-1);
+         pattern checked along both horizontal axes when the last skull is placed,
+         structure blocks are consumed, spawn explosion r=3
+ hp 300 (health bar), hover AI: approach player XZ to within 2, vertical converge capped 2.5 m/s
+ skull volley: every 3 s within 48 blocks with line-of-sight; 2 s when hp <= 150 (phase 2)
+ melee: 6 dmg / 1 s within 3.2 blocks; drop: 1 nether star + 300 XP on death
+
+Villagers & trading
+ spawn: overworld surface, day-weighted in the passive spawn table
+ trades: sell-side (20 wheat | 8 wool | 10 raw beef -> 1 emerald),
+         buy-side (1 emerald -> 3 iron | 2 -> 16 arrows | 2 -> iron pick |
+                   3 -> diamond | 5 -> golden apple)
+ trade UI validates inventory count, debits give-side before crediting get-side
+
+Sheep shearing
+ right-click with shears on adult unsheared sheep -> 1-3 wool, fleece hidden, regrow timer 30 s;
+ sheared sheep drop no wool on death (matches Java loot rule)
+
+Blocks added
+ EMERALD_ORE: mountain-band rarity, iron-pick gate, drops emerald item + 5 XP
+ SOULSAND: nether floor patches, movement multiplier 0.4 for entities standing on it
+ SKULL_BLOCK: placeable; placement runs the wither-pattern check
+ WITHER_SKELETON: nether-fortress mob, drops coal + 33% wither skull

@@ -71,6 +71,22 @@ python3 -m http.server 8000
   teleport away when struck. Drop ender pearls (rare night spawns; common in the End)
 - **Blazes** — hovering nether mobs that keep their distance and shoot fireballs; drop blaze rods,
   which craft into blaze powder, which combines with an ender pearl into an Eye of Ender
+- **The Wither boss** — build the soul-sand T, top it with 3 wither skulls (wither skeletons in
+  nether fortresses drop them 1/3 of the time), place the last skull and the structure consumes
+  itself as the boss erupts out of the explosion. 300 HP with a health bar, fires homing wither
+  skulls (double fire rate below half health), melee slams up close, despawns if you run 110+
+  blocks away. Drops a nether star and 300 XP
+- **Villagers & trading** — villagers wander the Overworld; right-click one to open a trade menu:
+  20 wheat, 8 wool or 10 raw beef buy emeralds, and emeralds buy iron ingots, arrows, an iron
+  pickaxe, diamonds, or a golden apple
+- **Nether fortresses** — dark nether-brick corridors generate in the Nether, guarded by wither
+  skeletons (melee, drop coal and wither skulls) alongside the blazes
+- **Emerald ore** — rare ore that needs an iron pick, drops emeralds (+5 XP) to feed the trade
+  economy
+- **Shears** — craft from 2 iron ingots; right-click a sheep to shear it for 1–3 wool (the fleece
+  regrows in 30 seconds); sheared sheep no longer drop wool when killed
+- **Soul sand** — covers parts of the Nether floor and slows anything walking on it to 40% speed
+  (it is also the base of the wither structure)
 - **Animal breeding** — right-click two cows/sheep/pigs with wheat (chickens with seeds) and they
   enter love mode with floating hearts; a baby spawns at half size and grows up over 5 minutes,
   with a 5-minute breed cooldown (real values). Meat drops rebalanced: raw beef/porkchop/chicken
@@ -96,7 +112,7 @@ python3 -m http.server 8000
   glide), zombies (chase at night, burn at dawn), creepers (chase, hiss, flash and explode up
   close — bigger when lightning-charged), skeletons (ranged archers), spiders (night hunters that
   climb) and piglins (group-aggro guardians of the Nether)
-- Crafting menu with 43 recipes + 9 furnace smelting recipes
+- Crafting menu with 53 recipes + 9 furnace smelting recipes
 - Armor bar and XP level readout in the HUD; armor reduces incoming damage using the real
   Java damage formula (armor points + toughness)
 - TNT: punch it to ignite — chain explosions
