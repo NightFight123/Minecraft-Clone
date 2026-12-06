@@ -1614,6 +1614,7 @@ function genChunkData(cx, cz) {
   }
   if (biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12) buildVillage(cx, cz, put);
   if (monumentChunkAt(cx, cz)) buildMonument(cx, cz, put);
+  if (strongholdChunkAt(cx, cz)) buildStronghold(cx, cz, put);
   const e = edits.get(key(cx, cz));
   if (e) for (const [i, id] of e) { d[i] = id; if (id === BEACON) { const ey = (i / (CS * CS)) | 0, er = i % (CS * CS), elz = (er / CS) | 0, elx = er % CS; addBeacon(cx * CS + elx, ey, cz * CS + elz); } }
   return d;
@@ -2829,6 +2830,7 @@ function mobDrop(m) {
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
+  if (m.type === 'creeper') unlockAdv('creeper');
   addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'drowned' || m.type === 'wskeleton' || m.type === 'guardian' || m.type === 'elder' ? 5 : 1);
 }
 function mobSpawning(dt, isNight) {
@@ -3254,6 +3256,9 @@ function doBreak(hit) {
       if (hit.id === DIAMOND) addXP(7);
       if (hit.id === EMERALD_ORE) addXP(5);
       if (hit.id === RSORE) addXP(2);
+      if (hit.id === LOG || hit.id === BIRCH_LOG) unlockAdv('wood');
+      if (hit.id === DIAMOND) unlockAdv('diamonds');
+      if (hit.id === STONE || hit.id === COBBLE) unlockAdv('stone');
       invAdd(dropId, hit.id === RSORE ? 1 + ((Math.random() * 4) | 0) : hit.id === LAPIS_ORE ? 2 + ((Math.random() * 3) | 0) : hit.id === WART2 ? 2 + ((Math.random() * 2) | 0) : 1);
     }
   }
@@ -3474,6 +3479,30 @@ function doPlace() {
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
     if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT && id !== MINECART && id !== RAIL && id !== POWERED_RAIL) return;
   }
+  if (id === EYE) {
+    const fh = raycast(4);
+    if (!fh || fh.id !== ENDPFRAME) {
+      if (player.mode === 'survival') { if (invCount(EYE) <= 0) return; invTake(EYE, 1); updateHotbar(); }
+      unlockAdv('eyespy');
+      const sp = strongholdPos();
+      const tx = sp.cx * CS + 8, tz = sp.cz * CS + 8;
+      const edx = tx - player.pos.x, edz = tz - player.pos.z;
+      if (Math.hypot(edx, edz) < 24) {
+        beaconToast('The eye hovers downward \u00b7 dig straight down!');
+        burst(new THREE.Vector3(player.pos.x, player.pos.y + 1.5, player.pos.z), 0x7fe8c8);
+        tone(900, 0.3, 'sine', 0.1);
+      } else {
+        const from = new THREE.Vector3(player.pos.x, player.pos.y + 1.5, player.pos.z);
+        const evel = new THREE.Vector3(edx, 0, edz).normalize().multiplyScalar(10);
+        evel.y = 7;
+        const emesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.2), new THREE.MeshBasicMaterial({ color: 0x7fe8c8 }));
+        emesh.position.copy(from); scene.add(emesh);
+        arrows.push({ pos: from, vel: evel, mesh: emesh, t: 2.2, eye: true });
+        tone(900, 0.3, 'sine', 0.1);
+      }
+      return;
+    }
+  }
   const mobHit = mobRaycast(4);
   if (id === SHEARS) {
     if (mobHit && mobHit.type === 'sheep' && !mobHit.sheared && !mobHit.baby) {
@@ -3503,6 +3532,7 @@ function doPlace() {
     if (id === SADDLE && mobHit.tamed && !mobHit.saddled) {
       if (player.mode === 'survival') { if (invCount(id) <= 0) return; invTake(id, 1); updateHotbar(); }
       mobHit.saddled = true;
+      unlockAdv('saddle');
       beaconToast('Saddle placed on horse');
       tone(600, 0.15, 'sine', 0.12);
       return;
@@ -3695,6 +3725,40 @@ function useBed(hit) {
   clearTimeout(nameEl._t);
   nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 2000);
 }
+let strongholdCache = null;
+function strongholdPos() {
+  if (strongholdCache) return strongholdCache;
+  const ang = ihash(11, 42, 13) * Math.PI * 2;
+  const dist = 140 + ihash(17, 43, 19) * 160;
+  const scx = Math.round(Math.cos(ang) * dist / CS), scz = Math.round(Math.sin(ang) * dist / CS);
+  const sy = Math.max(8, Math.min(30, heightAt(scx * CS + 8, scz * CS + 8) - 16));
+  strongholdCache = { cx: scx, cz: scz, y: sy };
+  return strongholdCache;
+}
+function strongholdChunkAt(cx, cz) { const sp = strongholdPos(); return sp.cx === cx && sp.cz === cz; }
+function buildStronghold(cx, cz, put) {
+  const sp = strongholdPos();
+  const bx = cx * CS, bz = cz * CS;
+  const y0 = sp.y, y1 = sp.y + 5;
+  for (let x = 2; x <= 13; x++) for (let z = 2; z <= 13; z++) {
+    for (let y = y0; y <= y1; y++) {
+      const edge = x === 2 || x === 13 || z === 2 || z === 13 || y === y0 || y === y1;
+      put(bx + x, y, bz + z, edge ? (ihash(bx + x, y * 7, bz + z) < 0.3 ? MOSSCOBBLE : STONEBRICK) : AIR, true);
+    }
+  }
+  const cxx = bx + 7, czz = bz + 7, fy = y0 + 1;
+  let prefilled = 0;
+  for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+    const ring = Math.max(Math.abs(dx), Math.abs(dz)) === 2 && (Math.abs(dx) !== 2 || Math.abs(dz) !== 2);
+    if (ring) {
+      const pre = ihash(cxx + dx, fy, czz + dz) < 0.2;
+      if (pre) prefilled++;
+      put(cxx + dx, fy, czz + dz, pre ? ENDPFRAME_EYE : ENDPFRAME, true);
+    }
+  }
+  put(cxx, y0 + 4, czz, GLOWSTONE, true);
+  return prefilled;
+}
 function villageChunkAt(cx, cz) { return biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12; }
 let siegeT = 0;
 function siegeTick(dt, isNight) {
@@ -3768,6 +3832,7 @@ function useRod() {
         useTool(sel);
       }
       addXP(1 + ((Math.random() * 2) | 0));
+      if (loot !== null) unlockAdv('fish');
       burst(bobber.mesh.position, 0x88ccff);
       tone(700, 0.15, 'sine', 0.1);
     } else tone(300, 0.12, 'square', 0.08);
@@ -4161,7 +4226,13 @@ function openMenu(kind) {
         const es = hotbar.findIndex(hb => hb === undefined || (inv[hb] || 0) <= 0);
         if (es >= 0) { player.dur = player.dur || {}; player.dur[es] = MAX_DUR[r.out]; }
       }
-      if (kind === 'smelt') addXP(1);
+      if (kind === 'smelt') { addXP(1); if (r.out === IRON_INGOT) unlockAdv('iron'); }
+      else {
+        if (r.out === CRAFT) unlockAdv('bench');
+        else if (r.out === W_PICK) unlockAdv('wpick');
+        else if (r.out === S_PICK) unlockAdv('ipick');
+        else if (r.out === FURNACE) unlockAdv('furnace');
+      }
       if (!hotbar.includes(r.out)) { const empty = hotbar.findIndex(hb => hb === undefined || (inv[hb] || 0) <= 0); if (empty >= 0) hotbar[empty] = r.out; }
       updateHotbar(); openMenu(kind);
     };
@@ -4196,6 +4267,38 @@ function beaconTier(x, y, z) {
   }
   return 4;
 }
+const ADVS = [
+  { id: 'wood', name: 'Getting Wood', desc: 'Punch out a tree trunk', icon: LOG },
+  { id: 'bench', name: 'Benchmarking', desc: 'Craft a crafting table', icon: CRAFT },
+  { id: 'stone', name: 'Stone Age', desc: 'Mine stone with a pickaxe', icon: COBBLE },
+  { id: 'wpick', name: 'Time to Mine!', desc: 'Craft a wooden pickaxe', icon: W_PICK },
+  { id: 'ipick', name: 'Getting an Upgrade', desc: 'Craft a stone pickaxe', icon: S_PICK },
+  { id: 'furnace', name: 'Hot Topic', desc: 'Craft a furnace', icon: FURNACE },
+  { id: 'iron', name: 'Acquire Hardware', desc: 'Smelt an iron ingot', icon: IRON_INGOT },
+  { id: 'diamonds', name: 'DIAMONDS!', desc: 'Mine a diamond', icon: DIAMOND },
+  { id: 'enchant', name: 'Enchanter', desc: 'Enchant an item', icon: ENCHANTTBL },
+  { id: 'brew', name: 'Local Brewery', desc: 'Brew a potion', icon: BREWSTAND },
+  { id: 'fish', name: 'Fishy Business', desc: 'Catch a fish with a rod', icon: FISHING_ROD },
+  { id: 'trade', name: 'What a Deal!', desc: 'Trade with a villager', icon: EMERALD },
+  { id: 'creeper', name: 'That Was Close', desc: 'Kill a creeper', icon: GUNPOWDER },
+  { id: 'tame', name: 'Best Friends Forever', desc: 'Tame a horse', icon: HAY },
+  { id: 'saddle', name: 'Saddle Up', desc: 'Saddle a tamed horse', icon: SADDLE },
+  { id: 'beaconator', name: 'Beaconator', desc: 'Build a full beacon pyramid', icon: BEACON },
+  { id: 'eyespy', name: 'Eye Spy', desc: 'Follow an eye of ender', icon: EYE },
+  { id: 'nether', name: 'We Need to Go Deeper', desc: 'Enter the Nether', icon: OBSIDIAN },
+  { id: 'end', name: 'The End?', desc: 'Enter the End', icon: ENDSTONE },
+  { id: 'dragon', name: 'Free the End', desc: 'Defeat the Ender Dragon', icon: EYE },
+];
+function unlockAdv(id) {
+  player.advancements = player.advancements || [];
+  if (player.advancements.includes(id)) return;
+  const a = ADVS.find(v => v.id === id);
+  if (!a) return;
+  player.advancements.push(id);
+  beaconToast('\u2605 Advancement made! ' + a.name + ' \u00b7 ' + a.desc);
+  tone(1046, 0.12, 'sine', 0.12);
+  setTimeout(() => tone(1568, 0.22, 'sine', 0.12), 130);
+}
 function beaconToast(msg) {
   const nameEl = $('itemname');
   nameEl.textContent = msg;
@@ -4221,6 +4324,7 @@ function refreshBeacon(b) {
   const tier = beaconTier(b.x, b.y, b.z);
   if (b.beam) { scene.remove(b.beam); b.beam = null; }
   if (tier > 0) {
+    unlockAdv('beaconator');
     b.beam = new THREE.Mesh(new THREE.BoxGeometry(0.25, 160, 0.25), new THREE.MeshBasicMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.35 }));
     b.beam.position.set(b.x + 0.5, b.y + 80, b.z + 0.5);
     scene.add(b.beam);
@@ -4278,6 +4382,7 @@ function saveWorld() {
     effects: player.effects || {},
     enchants,
     dur: player.dur || {},
+    advancements: player.advancements || [],
   };
   try { localStorage.setItem('mineclone_world', JSON.stringify(data)); } catch (e) { }
 }
@@ -4296,6 +4401,7 @@ function loadWorld() {
     dragonDead = !!d.dragonDead;
     player.effects = d.effects || {};
     player.dur = d.dur || {};
+    player.advancements = d.advancements || [];
     for (const k in enchants) delete enchants[k];
     Object.assign(enchants, d.enchants || {});
     if (d.editsAll) {
@@ -4383,6 +4489,7 @@ function renderTrades(m) {
       if (invCount(t[0]) < t[1]) return;
       invTake(t[0], t[1]);
       invAdd(t[2], t[3]);
+      unlockAdv('trade');
       updateHotbar();
       tone(800, 0.08, 'sine', 0.1);
     };
@@ -4421,6 +4528,7 @@ function openBrew() {
       if (invCount(WATER_BOTTLE) <= 0 || invCount(r.ing) <= 0 || invCount(BLAZEPOWDER) <= 0) return;
       invTake(WATER_BOTTLE, 1); invTake(r.ing, 1); invTake(BLAZEPOWDER, 1);
       invAdd(r.out, 1);
+      unlockAdv('brew');
       updateHotbar();
       tone(600, 0.12, 'sine', 0.1);
       setTimeout(() => tone(800, 0.12, 'sine', 0.1), 110);
@@ -4469,6 +4577,7 @@ function openEnchant(x, y, z) {
       player.level -= o.lvls;
       invTake(LAPIS, o.lapis);
       enchants[held] = { type, lvl: o.i };
+      unlockAdv('enchant');
       updateHotbar(); updateStats();
       tone(900, 0.2, 'sine', 0.12);
       setTimeout(() => tone(1200, 0.25, 'sine', 0.1), 140);
@@ -4603,6 +4712,7 @@ function updatePlayer(dt) {
       if (h.buckT <= 0) {
         if (Math.random() < 0.45) {
           h.tamed = true;
+          unlockAdv('tame');
           burst(new THREE.Vector3(h.pos.x, h.pos.y + 2, h.pos.z), 0xff69b4);
           beaconToast('Horse tamed! Place a saddle to control it');
           tone(700, 0.2, 'sine', 0.12);
@@ -5133,6 +5243,7 @@ function killDragon() {
   scene.remove(dragon.model.group);
   dragon = null;
   dragonDead = true;
+  unlockAdv('dragon');
   $('bossbar').classList.add('hidden');
   burst(dp, 0xd070ff);
   addXP(500);
@@ -5296,7 +5407,7 @@ function updateArrows(dt) {
   for (let i = arrows.length - 1; i >= 0; i--) {
     const a = arrows[i];
     a.t -= dt;
-    if (!a.fire) a.vel.y -= 18 * dt;
+    if (!a.fire) a.vel.y -= (a.eye ? 9 : 18) * dt;
     a.pos.addScaledVector(a.vel, dt);
     a.mesh.position.copy(a.pos);
     a.mesh.lookAt(a.pos.clone().add(a.vel));
@@ -5348,7 +5459,7 @@ function updateArrows(dt) {
     if (hit && a.ghast) { explode(Math.floor(a.pos.x), Math.floor(a.pos.y), Math.floor(a.pos.z), 3); }
     if (hit && a.splashPotion) { splashImpact(a.splashPotion, a.pos.clone()); burst(a.pos, 0xaaddff); }
     if (hit && a.wither) { noiseBurst(0.4, 0.35); burst(a.pos, 0x2a1a2e); }
-    if (hit || a.t <= 0 || a.pos.y < -5) { scene.remove(a.mesh); arrows.splice(i, 1); }
+    if (hit || a.t <= 0 || a.pos.y < -5) { if (a.eye) { burst(a.pos, 0x7fe8c8); tone(600, 0.2, 'sine', 0.1); } scene.remove(a.mesh); arrows.splice(i, 1); }
   }
 }
 
@@ -5554,6 +5665,8 @@ function switchDimension(target, buildPortal = true) {
   edits.clear();
   for (const [k, v] of editsStore[target]) edits.set(k, v);
   dimension = target;
+  if (target === 'nether') unlockAdv('nether');
+  else if (target === 'end') unlockAdv('end');
   for (const [, c] of chunks) if (c.group) scene.remove(c.group);
   chunks.clear();
   meshQueue.length = 0;
