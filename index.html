@@ -225,7 +225,8 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   POTION_REGEN = 165, POTION_FIRE = 166, SUGAR = 167, MAGMA_CREAM = 168, SLIMEBALL = 169,
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
-  SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178;
+  SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -370,6 +371,9 @@ DEFS[SPLASH_SPEED] = { n: 'Splash Potion of Speed', item: true, splash: 'speed',
 DEFS[SPLASH_STRENGTH] = { n: 'Splash Potion of Strength', item: true, splash: 'strength', t: [141, 141, 141] };
 DEFS[SPLASH_REGEN] = { n: 'Splash Potion of Regeneration', item: true, splash: 'regen', t: [142, 142, 142] };
 DEFS[SPLASH_FIRE] = { n: 'Splash Potion of Fire Resistance', item: true, splash: 'fire', t: [143, 143, 143] };
+DEFS[RAW_COD] = { n: 'Raw Cod', item: true, food: 2, t: [149, 149, 149] };
+DEFS[COOKED_COD] = { n: 'Cooked Cod', item: true, food: 5, t: [150, 150, 150] };
+DEFS[FISHING_ROD] = { n: 'Fishing Rod', item: true, t: [151, 151, 151] };
 
 const SOLID = [], TRANS = [], CROSS = [], HARD = [];
 for (let i = 0; i < DEFS.length; i++) {
@@ -1131,6 +1135,20 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
   terracotta(144, [150, 98, 62]);
   terracotta(145, [216, 127, 51]);
   terracotta(146, [222, 178, 82]);
+  const fishTile = (tile, base) => put(tile, (x, y, R) => {
+    const v = R(x, y, tile) * 20 - 10;
+    const body = x >= 4 && x <= 11 && Math.abs(y - 7.5) < 2.6;
+    const tail = x <= 3 && Math.abs(y - 7.5) < (x === 3 ? 1.5 : 3);
+    if (x === 10 && y === 6) return [20, 20, 30];
+    return body || tail ? [base[0] + v, base[1] + v, base[2] + v] : [0, 0, 0, 0];
+  });
+  fishTile(149, [100, 140, 170]);
+  fishTile(150, [160, 110, 70]);
+  put(151, (x, y, R) => {
+    const line = Math.abs((13 - x) - (14 - y)) < 1 && x > 2 && x < 13 && y > 1 && y < 13;
+    const hook = y >= 11 && x >= 10 && x <= 12;
+    return line || hook ? [130, 95, 55] : [0, 0, 0, 0];
+  });
   terracotta(147, [142, 60, 46]);
   put(148, (x, y, R) => {
     const v = R(x, y, 148) * 22 - 11;
@@ -2004,6 +2022,44 @@ function makeChicken() {
   }
   return { group: g, legs };
 }
+function makeCod() {
+  const g = new THREE.Group();
+  const scale = new THREE.MeshLambertMaterial({ color: 0x8aa8bc });
+  const fin = new THREE.MeshLambertMaterial({ color: 0x6d8ca0 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 0.8), scale);
+  body.position.y = 0.2; g.add(body);
+  const tail = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.3), fin);
+  tail.position.set(0, 0.2, -0.5); g.add(tail);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x101418 });
+  for (const s of [-1, 1]) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 0.06), eyeM);
+    e.position.set(s * 0.14, 0.28, 0.32); g.add(e);
+  }
+  return { group: g, legs: [], tail };
+}
+function makeDrowned() {
+  const g = new THREE.Group();
+  const skin = new THREE.MeshLambertMaterial({ color: 0x3f7d6d });
+  const cloth = new THREE.MeshLambertMaterial({ color: 0x2c5a50 });
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.5, 0.5), skin);
+  head.position.y = 1.65; g.add(head);
+  const eyeM = new THREE.MeshBasicMaterial({ color: 0x9fe8d8 });
+  for (const s of [-1, 1]) {
+    const e = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.03), eyeM);
+    e.position.set(s * 0.12, 1.7, 0.26); g.add(e);
+  }
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.7, 0.28), cloth);
+  body.position.y = 1.05; g.add(body);
+  const legs = [];
+  for (const s of [-1, 1]) {
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.65, 0.18), skin);
+    arm.position.set(s * 0.34, 1.35, 0.2); arm.rotation.x = -Math.PI / 2;
+    g.add(arm);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.7, 0.2), cloth);
+    leg.position.set(s * 0.13, 0.35, 0); g.add(leg); legs.push(leg);
+  }
+  return { group: g, legs };
+}
 function makeGhast() {
   const g = new THREE.Group();
   const white = new THREE.MeshLambertMaterial({ color: 0xf0f0f0 });
@@ -2044,14 +2100,14 @@ function makeCreeper() {
 }
 function spawnMob(type, x, y, z) {
   const slimeSize = type !== 'slime' ? 0 : arguments.length > 4 && arguments[4] !== undefined ? arguments[4] : (Math.random() < 0.2 ? 2 : Math.random() < 0.65 ? 1 : 0);
-  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'villager' ? makeVillager() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
+  const model = type === 'pig' ? makePig() : type === 'zombie' ? makeZombie() : type === 'skeleton' ? makeSkeleton() : type === 'spider' ? makeSpider() : type === 'piglin' ? makePiglin() : type === 'enderman' ? makeEnderman() : type === 'blaze' ? makeBlaze() : type === 'ghast' ? makeGhast() : type === 'cod' ? makeCod() : type === 'drowned' ? makeDrowned() : type === 'villager' ? makeVillager() : type === 'wskeleton' ? makeWitherSkeleton() : type === 'sheep' ? makeSheep() : type === 'cow' ? makeCow() : type === 'chicken' ? makeChicken() : type === 'slime' ? makeSlime(slimeSize) : makeCreeper();
   model.group.position.set(x, y, z);
   scene.add(model.group);
-  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize });
+  mobs.push({ type, model, pos: new THREE.Vector3(x, y, z), vel: new THREE.Vector3(), yaw: Math.random() * Math.PI * 2, hp: type === 'pig' ? 10 : type === 'enderman' ? 40 : type === 'wskeleton' ? 20 : type === 'blaze' ? 20 : type === 'ghast' ? 10 : type === 'cod' ? 3 : type === 'drowned' ? 20 : type === 'slime' ? [4, 8, 16][slimeSize] : 20, timer: 0, walk: 0, hurtT: 0, atkT: 0, burnT: 0, baby: false, love: 0, breedCd: 0, slimeSize });
   return mobs[mobs.length - 1];
 }
 function mobHeight(t) {
-  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'slime' ? 0.9 : 1.9;
+  return t === 'pig' ? 0.9 : t === 'sheep' ? 1.2 : t === 'creeper' ? 1.65 : t === 'cow' ? 1.4 : t === 'chicken' ? 0.75 : t === 'spider' ? 0.85 : t === 'enderman' ? 2.9 : t === 'wskeleton' ? 2.4 : t === 'blaze' ? 1.8 : t === 'ghast' ? 2.7 : t === 'cod' ? 0.4 : t === 'drowned' ? 1.9 : t === 'slime' ? 0.9 : 1.9;
 }
 const doorOpenCells = new Set();
 function solidAt(x, y, z) {
@@ -2084,6 +2140,7 @@ function updateMob(m, dt, isNight) {
     || (m.type === 'spider' && (m.angry || isNight))
     || (m.type === 'piglin' && m.angry)
     || (m.type === 'enderman' && m.angry)
+    || (m.type === 'drowned' && distP < 20)
     || m.type === 'slime';
   if (m.type === 'enderman' && !m.angry && distP < 32) {
     const to = new THREE.Vector3(m.pos.x - camera.position.x, m.pos.y + 2.4 - camera.position.y, m.pos.z - camera.position.z);
@@ -2111,6 +2168,55 @@ function updateMob(m, dt, isNight) {
   if (m.type === 'sheep' && m.sheared) {
     m.regrowT -= dt;
     if (m.regrowT <= 0) { m.sheared = false; m.model.woolMats.forEach(mm => mm.color.setHex(0xeeeae2)); }
+  }
+  const inWater = getBlock(Math.floor(m.pos.x), Math.floor(m.pos.y + 0.1), Math.floor(m.pos.z)) === WATER;
+  if (m.type === 'cod') {
+    if (inWater) {
+      m.vel.y = 0;
+      if (m.timer <= 0) { m.timer = 2 + Math.random() * 3; m.walk = Math.random() < 0.7 ? 1 : 0; m.yaw = Math.random() * Math.PI * 2; }
+      const csp = m.walk ? 1.2 : 0.2;
+      const above = getBlock(Math.floor(m.pos.x), Math.floor(m.pos.y + 0.8), Math.floor(m.pos.z));
+      const below = getBlock(Math.floor(m.pos.x), Math.floor(m.pos.y - 0.3), Math.floor(m.pos.z));
+      const cvy = above === WATER ? (below === WATER ? Math.sin((m.walkT || 0) * 0.5) * 0.3 : 0.3) : -0.8;
+      entityTryMove(m, Math.sin(m.yaw) * csp * dt, cvy * dt, Math.cos(m.yaw) * csp * dt, 0.25, 0.4);
+      m.model.group.position.copy(m.pos);
+      m.model.group.rotation.y = m.yaw;
+      m.walkT = (m.walkT || 0) + csp * dt * 8;
+      if (m.model.tail) m.model.tail.rotation.y = Math.sin(m.walkT * 2) * 0.5;
+      return;
+    }
+    m.suffT = (m.suffT || 0) + dt;
+    m.vel.y -= GRAVITY * dt;
+    const fres = entityTryMove(m, Math.sin(m.yaw) * 0.3 * dt, m.vel.y * dt, Math.cos(m.yaw) * 0.3 * dt, 0.25, 0.4);
+    if (fres.ground) {
+      m.vel.y = 0;
+      m.flpT = (m.flpT || 0) - dt;
+      if (m.flpT <= 0) { m.flpT = 0.7 + Math.random() * 0.8; m.vel.y = JUMP_V * 0.45; m.yaw = Math.random() * Math.PI * 2; }
+    }
+    m.model.group.position.copy(m.pos);
+    if (m.suffT > 5) {
+      m.hp -= dt * 2;
+      if (m.hp <= 0) { burst(m.pos, 0x99aabb); mobDrop(m); removeMob(m); return; }
+    }
+    return;
+  }
+  if (m.type === 'drowned' && inWater) {
+    m.atkT -= dt;
+    if (distP < 30 && player.mode === 'survival') {
+      m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
+      const dy = player.pos.y - m.pos.y;
+      entityTryMove(m, Math.sin(m.yaw) * 2.0 * dt, Math.max(-1.5, Math.min(1.5, dy)) * dt, Math.cos(m.yaw) * 2.0 * dt, 0.3, 1.9);
+      if (distP < 1.9 && m.atkT <= 0) { damagePlayer(3, m.pos); m.atkT = 1; }
+    } else {
+      if (m.timer <= 0) { m.timer = 2 + Math.random() * 3; m.walk = Math.random() < 0.6 ? 1 : 0; m.yaw = Math.random() * Math.PI * 2; }
+      const dsp = m.walk ? 0.8 : 0;
+      entityTryMove(m, Math.sin(m.yaw) * dsp * dt, 0, Math.cos(m.yaw) * dsp * dt, 0.3, 1.9);
+    }
+    m.model.group.position.copy(m.pos);
+    m.model.group.rotation.y = m.yaw;
+    m.walkT = (m.walkT || 0) + 6 * dt;
+    m.model.legs.forEach((l, i) => l.rotation.x = Math.sin(m.walkT + (i % 2) * Math.PI) * 0.6);
+    return;
   }
   if (m.type === 'ghast') {
     m.yaw = Math.atan2(player.pos.x - m.pos.x, player.pos.z - m.pos.z);
@@ -2156,8 +2262,9 @@ function updateMob(m, dt, isNight) {
     } else {
     const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
     m.yaw = Math.atan2(dx, dz);
-    speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : m.type === 'enderman' ? 3.0 : m.type === 'wskeleton' ? 2.0 : m.type === 'slime' ? 2.0 : 1.9;
+    speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : m.type === 'enderman' ? 3.0 : m.type === 'wskeleton' ? 2.0 : m.type === 'slime' ? 2.0 : m.type === 'drowned' ? 1.1 : 1.9;
     if ((m.type === 'zombie' || m.type === 'spider' || m.type === 'piglin') && distP < 1.7 && m.atkT <= 0) { damagePlayer(m.type === 'piglin' ? 3 : 2, m.pos); m.atkT = 1; }
+    if (m.type === 'drowned' && distP < 1.7 && m.atkT <= 0) { damagePlayer(3, m.pos); m.atkT = 1; }
     if (m.type === 'slime' && distP < 1.6 && m.atkT <= 0) { damagePlayer(2, m.pos); m.atkT = 1; }
     if (m.type === 'wskeleton' && distP < 2.0 && m.atkT <= 0) { damagePlayer(5, m.pos); m.atkT = 1; }
     if (m.type === 'enderman' && distP < 1.9 && m.atkT <= 0) { damagePlayer(4, m.pos); m.atkT = 1; }
@@ -2236,6 +2343,8 @@ function mobDrop(m) {
   if (m.type === 'sheep' && !m.sheared) invAdd(WOOL, 1);
   else if (m.type === 'creeper') invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0));
   else if (m.type === 'ghast') { if (Math.random() < 0.65) invAdd(GUNPOWDER, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.5) invAdd(GHAST_TEAR, 1); }
+  else if (m.type === 'cod') invAdd(RAW_COD, 1);
+  else if (m.type === 'drowned') invAdd(RAW_COD, 1 + (Math.random() < 0.5 ? 1 : 0));
   else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'cow') invAdd(RAW_BEEF, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'chicken') { invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(RAW_CHICK, 1); }
@@ -2246,7 +2355,7 @@ function mobDrop(m) {
   else if (m.type === 'blaze') invAdd(BLAZEROD, 1);
   else if (m.type === 'wskeleton') { invAdd(COAL, 1); if (Math.random() < 0.33) invAdd(WSKULL, 1); }
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
-  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'wskeleton' ? 5 : 1);
+  addXP(m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'enderman' || m.type === 'blaze' || m.type === 'ghast' || m.type === 'drowned' || m.type === 'wskeleton' ? 5 : 1);
 }
 function mobSpawning(dt, isNight) {
   spawnTimer -= dt;
@@ -2256,7 +2365,19 @@ function mobSpawning(dt, isNight) {
   const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 26;
   const x = Math.floor(player.pos.x + Math.cos(a) * d), z = Math.floor(player.pos.z + Math.sin(a) * d);
   const h = surfaceY(x, z);
-  if (h < 0 || (dimension === 'overworld' && h <= WATER_Y)) return;
+  if (h < 0) return;
+  if (dimension === 'overworld' && h <= WATER_Y) {
+    let wy = -1;
+    for (let yy = WATER_Y - 1; yy > 5; yy--) {
+      if (getBlock(x, yy, z) === WATER && getBlock(x, yy - 1, z) === WATER) { wy = yy; break; }
+    }
+    if (wy < 0) return;
+    const wroll = Math.random();
+    const wtype = isNight ? (wroll < 0.3 ? 'drowned' : 'cod') : (wroll < 0.55 ? 'cod' : null);
+    if (!wtype) return;
+    spawnMob(wtype, x + 0.5, wy - 1, z + 0.5);
+    return;
+  }
   const y = h + 1;
   if (getBlock(x, y, z) !== AIR || getBlock(x, y + 1, z) !== AIR) return;
   const roll = Math.random();
@@ -2531,7 +2652,7 @@ function endermanTeleport(m) {
     return;
   }
 }
-const MAX_DUR = { [W_PICK]: 59, [S_PICK]: 131, [I_PICK]: 250, [D_PICK]: 1561, [W_SWORD]: 59, [S_SWORD]: 131, [I_SWORD]: 250, [D_SWORD]: 1561, [BOW]: 384, [SHEARS]: 238 };
+const MAX_DUR = { [W_PICK]: 59, [S_PICK]: 131, [I_PICK]: 250, [D_PICK]: 1561, [W_SWORD]: 59, [S_SWORD]: 131, [I_SWORD]: 250, [D_SWORD]: 1561, [BOW]: 384, [SHEARS]: 238, [FISHING_ROD]: 64 };
 function slotDur(i) { return player.dur && player.dur[i] !== undefined ? player.dur[i] : MAX_DUR[hotbar[i]]; }
 function useTool(i) {
   const id = hotbar[i];
@@ -2651,7 +2772,7 @@ function doPlace() {
   if (DEFS[id] && DEFS[id].item) {
     if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
-    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART) return;
+    if (id !== FLINT_STEEL && id !== EYE && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD) return;
   }
   if (id === WHEAT_ITEM || id === SEEDS) {
     const m = mobRaycast(4);
@@ -2811,6 +2932,38 @@ function useBed(hit) {
   clearTimeout(nameEl._t);
   nameEl._t = setTimeout(() => nameEl.style.opacity = 0, 2000);
 }
+function villageChunkAt(cx, cz) { return biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12; }
+let siegeT = 0;
+function siegeTick(dt, isNight) {
+  if (!isNight || dimension !== 'overworld' || player.mode !== 'survival') { siegeT = 0; return; }
+  siegeT += dt;
+  if (siegeT < 30) return;
+  siegeT = 0;
+  if (mobs.length >= 14) return;
+  const pcx = Math.floor(player.pos.x / CS), pcz = Math.floor(player.pos.z / CS);
+  let near = false;
+  for (let dx = -2; dx <= 2 && !near; dx++) for (let dz = -2; dz <= 2; dz++) if (villageChunkAt(pcx + dx, pcz + dz)) { near = true; break; }
+  if (!near) return;
+  const n = 4 + ((Math.random() * 3) | 0);
+  let spawned = 0;
+  for (let i = 0; i < n * 3 && spawned < n; i++) {
+    const a = Math.random() * Math.PI * 2, d = 18 + Math.random() * 10;
+    const sx = Math.floor(player.pos.x + Math.cos(a) * d), sz = Math.floor(player.pos.z + Math.sin(a) * d);
+    let placed = false;
+    for (let ox = -3; ox <= 3 && !placed; ox++) for (let oz = -3; oz <= 3 && !placed; oz++) {
+      const tx = sx + ox, tz = sz + oz;
+      let ty = -1;
+      for (let yy = Math.min(CH - 9, WATER_Y + 12); yy > 4; yy--) {
+        const b = getBlock(tx, yy, tz);
+        if ((b === GRASS || b === SAND || b === DIRT || b === SNOWGRASS) && getBlock(tx, yy + 1, tz) === AIR && getBlock(tx, yy + 2, tz) === AIR) { ty = yy; break; }
+        if (SOLID[b]) break;
+      }
+      if (ty > 0) { spawnMob('zombie', tx + 0.5, ty + 1, tz + 0.5); placed = true; }
+    }
+    if (placed) spawned++;
+  }
+  if (spawned > 0) tone(60, 0.8, 'sawtooth', 0.12);
+}
 function throwSplash() {
   const id = hotbar[sel];
   const name = DEFS[id].splash;
@@ -2834,6 +2987,72 @@ function splashImpact(name, p) {
   for (const m of mobs) if (m.pos.distanceTo(p) < R + 1) m.angry = m.type === 'zombie' || m.type === 'spider' || m.type === 'piglin' ? true : m.angry;
   burst(p, 0xaaddff);
   noiseBurst(0.2, 0.15);
+}
+let bobber = null;
+function rodLoot() {
+  const roll = Math.random();
+  if (roll < 0.7) return RAW_COD;
+  if (roll < 0.9) return STICK;
+  return null;
+}
+function useRod() {
+  if (bobber) {
+    if (bobber.biting) {
+      const loot = rodLoot();
+      if (player.mode === 'survival') {
+        if (loot !== null) invAdd(loot, loot === RAW_COD && Math.random() < 0.2 ? 2 : 1);
+        useTool(sel);
+      }
+      addXP(1 + ((Math.random() * 2) | 0));
+      burst(bobber.mesh.position, 0x88ccff);
+      tone(700, 0.15, 'sine', 0.1);
+    } else tone(300, 0.12, 'square', 0.08);
+    scene.remove(bobber.mesh);
+    bobber = null;
+    updateHotbar();
+    return;
+  }
+  const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+  const from = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z).addScaledVector(dir, 0.5);
+  const vel = dir.clone().multiplyScalar(9); vel.y += 2.5;
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.15), new THREE.MeshBasicMaterial({ color: 0xdd4444 }));
+  mesh.position.copy(from); scene.add(mesh);
+  bobber = { mesh, pos: from.clone(), vel, landed: false, t: 20, biteT: 2.5 + Math.random() * 5, biting: false, biteWin: 0, bobT: 0, baseY: 0 };
+  tone(400, 0.1, 'square', 0.07);
+}
+function updateBobber(dt) {
+  if (!bobber) return;
+  bobber.t -= dt;
+  if (bobber.t <= 0) { scene.remove(bobber.mesh); bobber = null; return; }
+  if (!bobber.landed) {
+    bobber.vel.y -= 11 * dt;
+    bobber.pos.addScaledVector(bobber.vel, dt);
+    bobber.mesh.position.copy(bobber.pos);
+    const b = getBlock(Math.floor(bobber.pos.x), Math.floor(bobber.pos.y), Math.floor(bobber.pos.z));
+    if (b === WATER) {
+      bobber.landed = true;
+      bobber.baseY = Math.floor(bobber.pos.y) + 0.85;
+      bobber.vel.set(0, 0, 0);
+      tone(500, 0.08, 'sine', 0.06);
+    } else if (SOLID[b]) { bobber.landed = true; bobber.baseY = bobber.pos.y; bobber.vel.set(0, 0, 0); }
+  } else {
+    bobber.bobT += dt;
+    const inW = getBlock(Math.floor(bobber.pos.x), Math.floor(bobber.pos.y - 0.1), Math.floor(bobber.pos.z)) === WATER;
+    if (!inW) { bobber.mesh.position.set(bobber.pos.x, bobber.baseY, bobber.pos.z); return; }
+    if (!bobber.biting) {
+      bobber.biteT -= dt;
+      bobber.mesh.position.set(bobber.pos.x, bobber.baseY + Math.sin(bobber.bobT * 3) * 0.03, bobber.pos.z);
+      if (bobber.biteT <= 0) {
+        bobber.biting = true; bobber.biteWin = 2;
+        burst(bobber.mesh.position, 0x66aaff);
+        tone(800, 0.1, 'square', 0.09);
+      }
+    } else {
+      bobber.biteWin -= dt;
+      bobber.mesh.position.set(bobber.pos.x, bobber.baseY - 0.12 + Math.sin(bobber.bobT * 20) * 0.05, bobber.pos.z);
+      if (bobber.biteWin <= 0) { bobber.biting = false; bobber.biteT = 2.5 + Math.random() * 5; }
+    }
+  }
 }
 function eat() {
   const id = hotbar[sel];
@@ -2921,6 +3140,7 @@ const RECIPES = [
   { out: SPLASH_STRENGTH, n: 1, need: { [POTION_STRENGTH]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_REGEN, n: 1, need: { [POTION_REGEN]: 1, [GUNPOWDER]: 1 } },
   { out: SPLASH_FIRE, n: 1, need: { [POTION_FIRE]: 1, [GUNPOWDER]: 1 } },
+  { out: FISHING_ROD, n: 1, need: { [STICK]: 3, [STRING]: 2 } },
 ];
 const SMELT = [
   { out: IRON_INGOT, n: 1, need: { [RAW_IRON]: 1, [COAL]: 1 } },
@@ -2932,6 +3152,7 @@ const SMELT = [
   { out: COOKED_BEEF, n: 1, need: { [RAW_BEEF]: 1, [COAL]: 1 } },
   { out: COOKED_PORK, n: 1, need: { [RAW_PORK]: 1, [COAL]: 1 } },
   { out: COOKED_CHICK, n: 1, need: { [RAW_CHICK]: 1, [COAL]: 1 } },
+  { out: COOKED_COD, n: 1, need: { [RAW_COD]: 1, [COAL]: 1 } },
 ];
 
 const $ = id => document.getElementById(id);
@@ -3437,6 +3658,7 @@ document.addEventListener('mousedown', e => {
   if (e.button === 2) {
     mouse.right = true; swingT = 1;
     if (hotbar[sel] === BOW && (player.mode === 'creative' || invCount(ARROW) > 0)) { bowCharging = true; bowCharge = 0; }
+    else if (hotbar[sel] === FISHING_ROD) { useRod(); }
     else { mouse.placeTimer = 0.25; doPlace(); }
   }
 });
@@ -4433,6 +4655,8 @@ function loop() {
     updateCamera();
     updateChunks(player.pos.x, player.pos.z);
     mobSpawning(dt, isNight);
+    siegeTick(dt, isNight);
+    updateBobber(dt);
     for (let i = mobs.length - 1; i >= 0; i--) updateMob(mobs[i], dt, isNight);
     updateDragon(dt);
     updateWither(dt);

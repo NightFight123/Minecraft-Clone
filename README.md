@@ -83,6 +83,15 @@ python3 -m http.server 8000
   skeletons (melee, drop coal and wither skulls) alongside the blazes
 - **Emerald ore** — rare ore that needs an iron pick, drops emeralds (+5 XP) to feed the trade
   economy
+- **Ocean life** — cod schools swim through the seas (and flop, then suffocate if beached), and at
+  night **drowned** rise from the deep: they swim after you underwater, drag themselves ashore, and
+  hit for 3. Both drop raw cod, which cooks into cooked cod
+- **Fishing** — craft a fishing rod (3 sticks + 2 string, 64 durability), right-click to cast the
+  bobber, and wait for the splash: reel in during the 2-second bite window for raw cod (sometimes
+  doubled), the occasional stick, junk, and a little XP. The bobber dips under when something bites
+- **Zombie sieges** — camp near a village at night in survival and every so often a pack of 4–6
+  zombies spawns at the edge and closes in (they pick real walkable land, so coastal villages don't
+  spawn sea zombies)
 - **Ghasts** — huge white flying terrors of the Nether: they hover above you, wail, and lob
   explosive fireballs that crater the netherrack (and chain-ignite TNT). Kill one for gunpowder
   and ghast tears — tears brew into Regeneration potions
@@ -143,7 +152,7 @@ python3 -m http.server 8000
   glide), zombies (chase at night, burn at dawn), creepers (chase, hiss, flash and explode up
   close — bigger when lightning-charged), skeletons (ranged archers), spiders (night hunters that
   climb) and piglins (group-aggro guardians of the Nether)
-- Crafting menu with 54 recipes + 9 furnace smelting recipes
+- Crafting menu with 55 recipes + 10 furnace smelting recipes
 - Armor bar and XP level readout in the HUD; armor reduces incoming damage using the real
   Java damage formula (armor points + toughness)
 - TNT: punch it to ignite — chain explosions

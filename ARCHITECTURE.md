@@ -769,3 +769,35 @@ Biomes: swamp + badlands
    r in (0.0285, 0.031); tree probability 0
  blocks: TERRA1-4 (id 72-75, tiles 144-147, pick class, hard 1.25), REDSAND (id 76, tile 148,
    shovel class); atlas expanded to 19 rows (152 tiles)
+
+Ocean life: cod + drowned
+ cod: hp 3, mobHeight 0.4, tail-fin model; spawns in open water columns (2 stacked WATER blocks,
+   scan from WATER_Y-1 down), 55% of day water rolls / 70% at night
+ swim AI: wander yaw every 2-5 s at 1.2 m/s; vertical steer: above not water -> sink 0.8,
+   below not water -> rise 0.3, else sine drift; moves via entityTryMove so it cannot leave water
+ beached: gravity + flop hops (JUMP_V * 0.45, random yaw); suffT accumulates, damage 2/s after
+   5 s out of water, death burst + drop
+ drowned: hp 20, zombie-shaped with teal skin; spawns 30% of night water rolls
+ in water: chases player within 30 at 2.0 m/s with clamped vertical (+/-1.5); melee 3 dmg
+ on land: joins the chaser list at distP < 20, speed 1.1, melee 3; excluded from dawn burning
+ drops: cod 1, drowned 1-2 raw cod, 5 XP
+
+Fishing rod (durability 64, recipe 3 sticks + 2 string)
+ cast: mousedown routes to useRod() (not doPlace, which auto-repeats every 0.25 s while held);
+   bobber entity: 11 m/s^2 gravity, 9 m/s initial, lands when its block is WATER (baseY =
+   blockY + 0.85) or any SOLID block
+ idle bob: sin(t*3) * 0.03; bite: after biteT (2.5-7.5 s) the bobber dips 0.12 with a fast
+   wiggle for a 2 s window; expired window re-arms biteT (fish may bite again)
+ reel during bite: rodLoot() -> 70% raw cod (20% chance of 2), 20% stick, 10% nothing; costs
+   1 durability, grants 1-2 XP; reel without bite: no loot, no durability cost
+ bobber despawns after 20 s; loot roll extracted as rodLoot() for testability
+
+Zombie sieges
+ villageChunkAt(cx, cz) replicates the buildVillage trigger (plains at chunk center +
+   ihash(cx, 909, cz) < 0.12) so sieges only trigger near real villages
+ siegeTick(dt, isNight): accumulates siegeT; every 30 s of accumulated night-time in a survival
+   overworld game it checks village chunks within 2 chunks of the player, then attempts up to
+   3x the pack size (4-6) ring points at radius 18-28
+ each attempt scans a +/-3 spiral column for a walkable top (GRASS/SAND/DIRT/SNOWGRASS with 2
+   air above, descending from WATER_Y+12, stopping at the first solid) so coastal villages do
+   not spawn zombies in the ocean and house roofs (planks) are rejected
