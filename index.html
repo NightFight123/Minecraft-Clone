@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286, JUKEBOX = 287, MUSIC_DISC = 288, MUSIC_DISC2 = 289, PHANTOM_MEMBRANE = 290;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286, JUKEBOX = 287, MUSIC_DISC = 288, MUSIC_DISC2 = 289, PHANTOM_MEMBRANE = 290, DRAGONEGG = 291;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -512,6 +512,7 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[MUSIC_DISC] = { n: 'Music Disc (13)', item: true, t: [282, 282, 282] };
   DEFS[MUSIC_DISC2] = { n: 'Music Disc (Cat)', item: true, t: [283, 283, 283] };
   DEFS[PHANTOM_MEMBRANE] = { n: 'Phantom Membrane', item: true, t: [284, 284, 284] };
+  DEFS[DRAGONEGG] = { n: 'Dragon Egg', t: [285, 285, 285], hard: 3 };
   DEFS[BOWL] = { n: 'Bowl', item: true, t: [274, 274, 274] };
   DEFS[MUSHROOM_STEW] = { n: 'Mushroom Stew', item: true, food: 6, bowlReturn: true, t: [275, 275, 275] };
   DEFS[RAW_RABBIT] = { n: 'Raw Rabbit', item: true, food: 3, t: [276, 276, 276] };
@@ -2172,6 +2173,15 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (!mem) return [0, 0, 0, 0];
     if (vein) return [110 + v, 120 + v, 145 + v];
     return [160 + v, 172 + v, 195 + v];
+  });
+  put(285, (x, y, R) => {
+    const dx = x - 7.5, dy = (y - 8) * 1.35, r = Math.sqrt(dx * dx + dy * dy);
+    const v = R(x, y, 306) * 10 - 5;
+    if (r > 6.2) return [0, 0, 0, 0];
+    if (r > 5.2) return [20 + v, 12 + v, 30 + v];
+    const spot = ((x * 5 + y * 3) % 11) < 2;
+    if (spot) return [120 + v, 60 + v, 190 + v];
+    return [70 + v, 34 + v, 110 + v];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -4985,6 +4995,7 @@ function doBreak(hit) {
     if (hit.id === DEADBUSH) { dropId = null; invAdd(STICK, 2); }
     if (hit.id === SNOW_LAYER) { dropId = null; invAdd(SNOWBALL, 2); }
     if (hit.id === BEEHIVE) { hives.delete(hit.x + ',' + hit.y + ',' + hit.z); angerBees(hit.x, hit.y, hit.z); }
+    if (hit.id === DRAGONEGG) { dropId = null; if (enchLvl(hotbar[sel], 'Silk Touch') > 0) { dropId = DRAGONEGG; } else teleportEgg(hit); }
     if (hit.id === RSLAMP_ON) dropId = RSLAMP;
     if (hit.id === RSRPT_ON) dropId = RSRPT;
     if (hit.id === RSWIRE) dropId = RSDUST;
@@ -5496,6 +5507,7 @@ function doPlace() {
   }
   if (hit.id === BELL) { tone(880, 0.5, 'triangle', 0.2); setTimeout(() => tone(660, 0.4, 'triangle', 0.15), 180); beaconToast('The bell rings out!'); return; }
   if (hit.id === JUKEBOX) { toggleJukebox(); return; }
+  if (hit.id === DRAGONEGG) { setBlock(hit.x, hit.y, hit.z, AIR); teleportEgg(hit); return; }
   if (hit.id === LOOM) { useLoom(hit, id); return; }
   if (hit.id === CAKE) { eatCake(hit); return; }
   if (hit.id === CAULDRON || hit.id === WATER_CAULDRON) { useCauldron(hit, id); return; }
@@ -7598,6 +7610,21 @@ function shootFireballAt(d, targetPos) {
   arrows.push({ pos: from.clone(), vel: dir, mesh, t: 8, fire: true, dmg: 6 });
   tone(160, 0.4, 'sawtooth', 0.14);
 }
+function teleportEgg(hit) {
+  for (let i = 0; i < 12; i++) {
+    const nx = hit.x + Math.floor((Math.random() - 0.5) * 17);
+    const ny = hit.y + Math.floor((Math.random() - 0.5) * 9);
+    const nz = hit.z + Math.floor((Math.random() - 0.5) * 17);
+    if (ny > 0 && ny < CH && getBlock(nx, ny, nz) === AIR && SOLID[getBlock(nx, ny - 1, nz)]) {
+      setBlock(nx, ny, nz, DRAGONEGG);
+      beaconToast('The dragon egg teleports away!');
+      burst(new THREE.Vector3(nx + 0.5, ny + 0.5, nz + 0.5), 0xd070ff);
+      tone(120, 0.4, 'sine', 0.12);
+      return;
+    }
+  }
+  beaconToast('The dragon egg vanished into the void!');
+}
 function killDragon() {
   const dp = dragon.pos.clone();
   scene.remove(dragon.model.group);
@@ -7608,6 +7635,7 @@ function killDragon() {
   burst(dp, 0xd070ff);
   addXP(500);
   const ty = endTopAt(0, 0);
+  setBlock(0, ty + 4, 0, DRAGONEGG);
   for (let dy = 1; dy <= 3; dy++) setBlock(0, ty + dy, 0, BEDROCK);
   for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
     if (dx === 0 && dz === 0) continue;
