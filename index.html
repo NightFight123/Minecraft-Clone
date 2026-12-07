@@ -3712,17 +3712,49 @@ function endermanTeleport(m) {
   burst(m.pos, 0x7b2fbe);
   tone(1200, 0.15, 'sine', 0.08);
 }
+const ENDERMAN_PICKABLE = [GRASS, DIRT, SAND, GRAVEL, MELON, TNT, SNOWB, HAY, JUNGLE_LOG];
+function endermanGrief(m, dt) {
+  m.griefT = (m.griefT || 8 + Math.random() * 12) - dt;
+  if (m.griefT > 0) return;
+  m.griefT = 8 + Math.random() * 12;
+  const bx = Math.floor(m.pos.x), by = Math.floor(m.pos.y) - 1, bz = Math.floor(m.pos.z);
+  if (!m.carry) {
+    const bl = getBlock(bx, by, bz);
+    if (!ENDERMAN_PICKABLE.includes(bl)) return;
+    setBlock(bx, by, bz, AIR);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.3), new THREE.MeshLambertMaterial({ color: 0x8a6a4a }));
+    mesh.position.set(0, 1.55, 0.45);
+    m.model.group.add(mesh);
+    m.carry = { id: bl, mesh };
+    tone(900, 0.08, 'sine', 0.05);
+    return;
+  }
+  if (getBlock(bx, by, bz) === AIR && getBlock(bx, by + 1, bz) === AIR) {
+    setBlock(bx, by, bz, m.carry.id);
+    m.model.group.remove(m.carry.mesh);
+    m.carry = null;
+    tone(700, 0.08, 'sine', 0.05);
+  }
+}
+function endermanDropCarry(m) {
+  if (!m.carry) return;
+  const bx = Math.floor(m.pos.x), by = Math.floor(m.pos.y), bz = Math.floor(m.pos.z);
+  if (getBlock(bx, by, bz) === AIR) setBlock(bx, by, bz, m.carry.id);
+  m.model.group.remove(m.carry.mesh);
+  m.carry = null;
+}
 function endermanHurt(m, dt, inWater) {
   if (m.type !== 'enderman') return false;
   const wet = inWater || (weather !== 'clear' && dimension === 'overworld');
   if (!wet) return false;
   m.hp -= dt * 2;
   if (Math.random() < dt * 0.5) endermanTeleport(m);
-  if (m.hp <= 0) { burst(m.pos, 0x7b2fbe); mobDrop(m); removeMob(m); return true; }
+  if (m.hp <= 0) { endermanDropCarry(m); burst(m.pos, 0x7b2fbe); mobDrop(m); removeMob(m); return true; }
   return false;
 }
 function updateMob(m, dt, isNight) {
   m.timer -= dt;
+  if (m.type === 'enderman') endermanGrief(m, dt);
   if (m.type === 'fox' && !m.hunt) {
     for (const o of mobs) if (o.type === 'chicken' && o.pos.distanceTo(m.pos) < 6) { m.hunt = o; break; }
   }
