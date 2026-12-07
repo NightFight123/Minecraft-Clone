@@ -5,67 +5,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MineClone — a browser Minecraft</title>
 <style>
+  @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
   * { margin:0; padding:0; box-sizing:border-box; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#000; font-family:'Segoe UI',monospace; user-select:none; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#000; font-family:'VT323',monospace; user-select:none; }
   #game { position:fixed; inset:0; display:block; }
-  .overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(10,10,20,.82); color:#eee; z-index:20; text-align:center; }
+  .overlay { position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,.6); color:#eee; z-index:20; text-align:center; }
   .hidden { display:none !important; }
-  h1 { font-size:52px; letter-spacing:3px; color:#fff; text-shadow:3px 3px 0 #3a3a3a; margin-bottom:8px; }
-  h2 { margin-bottom:14px; }
-  .sub { color:#9fd06a; margin-bottom:24px; font-size:14px; }
-  button { font-family:inherit; font-size:17px; padding:10px 34px; margin:6px; background:#6b6b6b; border:2px solid #000; box-shadow:inset 2px 2px 0 #a5a5a5, inset -2px -2px 0 #3f3f3f; color:#fff; cursor:pointer; }
-  button:hover { background:#7d8f5a; }
-  input { font-family:inherit; font-size:16px; padding:8px 12px; background:#111; color:#eee; border:2px solid #555; width:230px; text-align:center; }
-  .controls { font-size:13px; color:#bbb; line-height:1.7; margin-top:22px; max-width:560px; }
-  .controls b { color:#ffd76a; }
+  h1 { font-size:64px; letter-spacing:4px; color:#fff; text-shadow:4px 4px 0 #3f3f3f; margin-bottom:8px; font-weight:normal; }
+  h2 { margin-bottom:14px; font-weight:normal; }
+  .sub { color:#ffff55; margin-bottom:24px; font-size:20px; text-shadow:2px 2px 0 #3f3f00; }
+  button { font-family:inherit; font-size:20px; padding:8px 30px; margin:5px; background:#6f6f6f; border:2px solid; border-color:#aaa #565656 #565656 #aaa; box-shadow:0 0 0 2px #000; color:#fff; cursor:pointer; text-shadow:2px 2px 0 #383838; min-width:220px; }
+  button:hover { background:#7d89b0; border-color:#c3cbe8 #4a5270 #4a5270 #c3cbe8; }
+  button:disabled { background:#4c4c4c; color:#a0a0a0; border-color:#707070 #303030 #303030 #707070; cursor:default; text-shadow:2px 2px 0 #2a2a2a; }
+  input { font-family:inherit; font-size:20px; padding:6px 12px; background:#000; color:#e0e0e0; border:2px solid #a0a0a0; box-shadow:0 0 0 2px #000; width:240px; text-align:center; }
+  .controls { font-size:17px; color:#ccc; line-height:1.6; margin-top:22px; max-width:620px; text-shadow:2px 2px 0 #2a2a2a; }
+  .controls b { color:#ffff55; }
+  #splash { position:absolute; transform:rotate(-18deg); color:#ffff55; font-size:24px; text-shadow:2px 2px 0 #3f3f00; animation:splashpulse .5s infinite alternate; margin-left:340px; margin-top:-90px; pointer-events:none; }
+  @keyframes splashpulse { from { scale:1; } to { scale:1.08; } }
   #crosshair { position:fixed; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); z-index:10; pointer-events:none; }
   #crosshair::before, #crosshair::after { content:''; position:absolute; background:rgba(255,255,255,.85); mix-blend-mode:difference; }
   #crosshair::before { left:50%; top:0; width:2px; height:100%; transform:translateX(-50%); }
   #crosshair::after { top:50%; left:0; height:2px; width:100%; transform:translateY(-50%); }
-  #hotbar { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:3px; z-index:10; pointer-events:none; }
-  .slot { width:50px; height:50px; background:rgba(20,20,20,.65); border:2px solid #555; position:relative; }
-  .slot.sel { border:3px solid #fff; }
+  #hotbar { position:fixed; bottom:8px; left:50%; transform:translateX(-50%); display:flex; gap:0; z-index:10; pointer-events:none; border:2px solid #000; }
+  .slot { width:52px; height:52px; background:rgba(28,28,28,.78); border:2px solid #565656; position:relative; }
+  .slot.sel { border:2px solid #fff; box-shadow:0 0 0 2px #fff, inset 0 0 0 1px #d0d0d0; z-index:1; }
   .slot canvas { position:absolute; inset:4px; width:40px; height:40px; image-rendering:pixelated; }
-  .slot .cnt { position:absolute; right:3px; bottom:1px; color:#fff; font-size:13px; font-weight:bold; text-shadow:1px 1px 0 #000; }
-  #stats { position:fixed; bottom:66px; left:50%; transform:translateX(-50%); width:470px; display:flex; justify-content:space-between; z-index:10; pointer-events:none; font-size:17px; }
-  #bossbar { position:fixed; top:14px; left:50%; transform:translateX(-50%); width:420px; height:10px; background:rgba(40,0,40,.65); border:1px solid #d070ff; z-index:10; pointer-events:none; display:none; }
+  .slot .cnt { position:absolute; right:3px; bottom:1px; color:#fff; font-size:16px; font-weight:bold; text-shadow:2px 2px 0 #3f3f3f; }
+  #stats { position:fixed; bottom:66px; left:50%; transform:translateX(-50%); width:474px; display:flex; justify-content:space-between; z-index:10; pointer-events:none; font-size:19px; }
+  #bossbar { position:fixed; top:14px; left:50%; transform:translateX(-50%); width:440px; height:12px; background:#3a0d3a; border:2px solid #000; box-shadow:0 0 0 1px #804080; z-index:10; pointer-events:none; display:none; }
   #bossbar:not(.hidden) { display:block; }
-  #bossfill { height:100%; width:100%; background:linear-gradient(90deg,#a040ff,#d070ff); }
-  #hearts { color:#ff3b3b; text-shadow:1px 1px 0 #300; letter-spacing:1px; }
-  #hunger { color:#d98a3d; text-shadow:1px 1px 0 #311; letter-spacing:1px; }
-  #air { color:#7fd0ff; text-shadow:1px 1px 0 #024; letter-spacing:1px; }
-  #armor { color:#c8c8c8; text-shadow:1px 1px 0 #222; letter-spacing:1px; }
-  #xp { color:#7fe83a; text-shadow:1px 1px 0 #031; letter-spacing:1px; font-size:14px; }
+  #bossfill { height:100%; width:100%; background:linear-gradient(90deg,#a040ff,#e070ff); }
+  #hearts { color:#ff3b3b; text-shadow:2px 2px 0 #3f0000; letter-spacing:1px; }
+  #hunger { color:#d98a3d; text-shadow:2px 2px 0 #3f1f00; letter-spacing:1px; }
+  #air { color:#7fd0ff; text-shadow:2px 2px 0 #00283f; letter-spacing:1px; }
+  #armor { color:#d8d8d8; text-shadow:2px 2px 0 #2a2a2a; letter-spacing:1px; }
+  #xp { color:#7fe83a; text-shadow:2px 2px 0 #0f3f00; letter-spacing:1px; font-size:15px; }
   #flash { position:fixed; inset:0; background:#fff; opacity:0; z-index:12; pointer-events:none; }
-  #debug { position:fixed; top:8px; left:8px; color:#fff; font-size:12px; text-shadow:1px 1px 0 #000; z-index:10; white-space:pre; pointer-events:none; }
-  #itemname { position:fixed; bottom:110px; left:50%; transform:translateX(-50%); color:#fff; font-size:16px; text-shadow:1px 1px 0 #000; z-index:10; pointer-events:none; opacity:0; transition:opacity .5s; }
-  #breakbar { position:fixed; left:50%; top:56%; transform:translateX(-50%); width:120px; height:8px; background:rgba(0,0,0,.5); z-index:10; display:none; }
+  #debug { position:fixed; top:8px; left:8px; color:#e0e0e0; font-size:16px; text-shadow:2px 2px 0 #222; z-index:10; white-space:pre; pointer-events:none; background:rgba(16,16,16,.35); padding:2px 6px; }
+  #itemname { position:fixed; bottom:112px; left:50%; transform:translateX(-50%); color:#fff; font-size:20px; text-shadow:2px 2px 0 #3f3f3f; z-index:10; pointer-events:none; opacity:0; transition:opacity .5s; }
+  #breakbar { position:fixed; left:50%; top:56%; transform:translateX(-50%); width:120px; height:8px; background:rgba(0,0,0,.6); border:1px solid #000; z-index:10; display:none; }
   #breakfill { height:100%; width:0%; background:#e8e8e8; }
   #vignette { position:fixed; inset:0; background:radial-gradient(ellipse at center, transparent 55%, rgba(120,0,0,.55) 100%); opacity:0; z-index:9; pointer-events:none; transition:opacity .15s; }
   #waterfx { position:fixed; inset:0; background:rgba(20,60,180,.32); z-index:8; pointer-events:none; display:none; }
-  .panel { background:rgba(25,25,30,.96); border:3px solid #000; box-shadow:inset 2px 2px 0 #6f6f6f, inset -2px -2px 0 #2c2c2c; padding:20px 26px; max-height:80vh; overflow-y:auto; }
-  #invgrid { display:grid; grid-template-columns:repeat(8, 52px); gap:5px; margin-top:12px; }
-  #chestgrid, #chestinv { display:grid; grid-template-columns:repeat(9, 52px); gap:5px; margin-top:10px; }
-  .invslot { width:52px; height:52px; background:#3a3a3a; border:2px solid #222; position:relative; cursor:pointer; }
-  .invslot:hover { border-color:#fff; }
+  .panel { background:#c6c6c6; border:3px solid; border-color:#ffffff #555555 #555555 #ffffff; box-shadow:0 0 0 3px #000; padding:18px 24px; max-height:82vh; overflow-y:auto; color:#3f3f3f; }
+  .panel h2 { color:#3f3f3f; text-shadow:none; }
+  #invgrid { display:grid; grid-template-columns:repeat(8, 54px); gap:2px; margin-top:12px; }
+  #chestgrid, #chestinv { display:grid; grid-template-columns:repeat(9, 54px); gap:2px; margin-top:10px; }
+  .invslot { width:54px; height:54px; background:#8b8b8b; border:2px solid; border-color:#373737 #ffffff #ffffff #373737; position:relative; cursor:pointer; }
+  .invslot:hover { background:#a8a8a8; }
+  .invslot.equipped { background:#a5c6d6; }
   .invslot canvas { position:absolute; inset:5px; width:40px; height:40px; image-rendering:pixelated; }
-  .invslot .cnt { position:absolute; right:2px; bottom:0; color:#fff; font-size:12px; text-shadow:1px 1px 0 #000; }
-  .recipe { display:flex; align-items:center; gap:14px; padding:7px 4px; border-bottom:1px solid #444; }
-  .recipe .out { color:#9fd06a; min-width:190px; text-align:left; }
-  .recipe .need { color:#bbb; flex:1; text-align:left; font-size:13px; }
-  .recipe button { font-size:13px; padding:5px 14px; margin:0; }
-  .recipe button:disabled { opacity:.4; cursor:default; }
+  .invslot .cnt { position:absolute; right:2px; bottom:0; color:#fff; font-size:15px; text-shadow:2px 2px 0 #3f3f3f; }
+  .recipe { display:flex; align-items:center; gap:14px; padding:7px 4px; border-bottom:2px solid #8b8b8b; }
+  .recipe .out { color:#2f7a2f; min-width:190px; text-align:left; font-size:19px; }
+  .recipe .need { color:#5a5a5a; flex:1; text-align:left; font-size:16px; }
+  .recipe button { font-size:16px; padding:4px 14px; margin:0; min-width:90px; }
   .row { display:flex; gap:10px; align-items:center; justify-content:center; }
-  #tradegrid, #brewgrid, #enchgrid { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
-  .traderow { display:flex; align-items:center; gap:10px; background:#2a2a2a; border:1px solid #555; padding:5px 10px; cursor:pointer; color:#eee; font-size:13px; }
-  .traderow:hover { background:#3a4a3a; }
-  #effects { margin-left:10px; color:#aaf; font-size:12px; }
-  #deathscreen { background:rgba(120,10,10,.55); }
+  #tradegrid, #brewgrid, #enchgrid { display:flex; flex-direction:column; gap:4px; margin-top:10px; }
+  .traderow { display:flex; align-items:center; gap:10px; background:#8b8b8b; border:2px solid; border-color:#373737 #ffffff #ffffff #373737; padding:5px 10px; cursor:pointer; color:#3f3f3f; font-size:17px; }
+  .traderow:hover { background:#a8b8a8; }
+  .traderow button { font-size:15px; padding:3px 12px; min-width:80px; }
+  #effects { margin-left:10px; color:#3f3f8f; font-size:15px; }
+  #deathscreen { background:rgba(160,20,20,.5); }
+  #deathscreen h1 { text-shadow:4px 4px 0 #3f0000; }
   .seedrow { margin:12px 0 18px; }
+  #mctooltip { position:fixed; z-index:30; pointer-events:none; background:rgba(16,0,16,.95); border:2px solid #2a0a5e; box-shadow:0 0 0 2px rgba(16,0,16,.95); color:#fff; font-size:17px; padding:4px 8px; display:none; text-align:left; }
+  #mctooltip .ttsub { color:#a0a0a0; font-size:15px; }
+  #advtoasts { position:fixed; top:12px; right:12px; z-index:25; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+  .advtoast { background:#c6c6c6; border:3px solid; border-color:#ffffff #555555 #555555 #ffffff; box-shadow:0 0 0 2px #000; color:#3f3f3f; padding:10px 18px; min-width:280px; text-align:left; animation:advin .4s ease-out; }
+  .advtoast .advtitle { color:#8f8f00; font-size:19px; text-shadow:none; }
+  .advtoast .advname { color:#ffff55; font-size:18px; text-shadow:2px 2px 0 #3f3f00; }
+  .advtoast.out { animation:advout .4s ease-in forwards; }
+  @keyframes advin { from { transform:translateX(120%); } to { transform:translateX(0); } }
+  @keyframes advout { from { transform:translateX(0); } to { transform:translateX(120%); } }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<div id="mctooltip"></div>
+<div id="advtoasts"></div>
 <div id="crosshair" class="hidden"></div>
 <div id="waterfx"></div>
 <div id="vignette"></div>
@@ -79,6 +97,7 @@
 
 <div id="title" class="overlay">
   <h1>MINECLONE</h1>
+  <div id="splash">Also try Terraria!</div>
   <div class="sub">A voxel world in your browser</div>
   <div class="seedrow">Seed: <input id="seedinput" placeholder="leave empty for random"></div>
   <button id="btn-play">New World</button>
@@ -6820,6 +6839,50 @@ RECIPES.push({ out: BEETROOT_SOUP, n: 1, need: { [BEETROOT]: 6, [BOWL]: 1 } });
 RECIPES.push({ out: CLOCK, n: 1, need: { [GOLD_INGOT]: 4, [RSDUST]: 1 } });
 
 const $ = id => document.getElementById(id);
+
+const SPLASHES = [
+  'Also try Terraria!', '100% pure!', 'Now with dolphins!', 'Punch a tree!',
+  'As seen on TV!', 'Awesome!', '100% blocks!', 'Watch out for creepers!',
+  'Diamonds!', 'Dont dig straight down!', 'Notch approved-ish!', 'Free hugs!',
+  'Creeper-safe!', 'Blocktastic!', 'Made with voxels!', 'Redstone inside!',
+  'Try the Nether!', 'Ender Dragon boss!', 'Villagers rate it 5 emeralds!',
+];
+(function initSplash() {
+  if (typeof document === 'undefined') return;
+  const el = document.getElementById('splash');
+  if (el) el.textContent = SPLASHES[Math.floor(Math.random() * SPLASHES.length)];
+})();
+
+(function initTooltip() {
+  if (typeof document === 'undefined') return;
+  const tt = document.getElementById('mctooltip');
+  document.addEventListener('mouseover', e => {
+    const t = e.target.closest && e.target.closest('[data-id],[data-tip]');
+    if (!t) { tt.style.display = 'none'; return; }
+    let html = '';
+    if (t.dataset.id !== undefined) {
+      const def = DEFS[+t.dataset.id];
+      if (def) {
+        html = def.n;
+        if (def.armor) html += '<div class="ttsub">+' + def.armor.points + ' Armor</div>';
+        if (def.horseArmor) html += '<div class="ttsub">Horse Armor: ' + def.horseArmor + '</div>';
+        if (def.food) html += '<div class="ttsub">Restores ' + def.food + ' hunger</div>';
+        if (def.potion || def.splash) html += '<div class="ttsub">Potion</div>';
+      }
+    } else html = t.dataset.tip || '';
+    if (!html) { tt.style.display = 'none'; return; }
+    tt.innerHTML = html;
+    tt.style.display = 'block';
+  });
+  document.addEventListener('mousemove', e => {
+    if (tt.style.display !== 'block') return;
+    tt.style.left = Math.min(window.innerWidth - 220, e.clientX + 14) + 'px';
+    tt.style.top = (e.clientY + 10) + 'px';
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest && e.target.closest('[data-id],[data-tip]')) tt.style.display = 'none';
+  });
+})();
 const hotbarEl = $('hotbar');
 
 function drawIcon(canvas, id) {
@@ -6941,7 +7004,7 @@ function renderChest() {
       const c = document.createElement('canvas'); c.width = 32; c.height = 32;
       drawIcon(c, s.id); d.appendChild(c);
       const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = s.n;
-      d.appendChild(cnt); d.title = DEFS[s.id].n;
+      d.appendChild(cnt); d.dataset.id = s.id;
       d.onclick = () => { invAdd(s.id, s.n); slots[i] = null; updateHotbar(); renderChest(); };
     }
     grid.appendChild(d);
@@ -6956,7 +7019,7 @@ function renderChest() {
     const c = document.createElement('canvas'); c.width = 32; c.height = 32;
     drawIcon(c, id); d.appendChild(c);
     const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = inv[id];
-    d.appendChild(cnt); d.title = DEFS[id].n;
+    d.appendChild(cnt); d.dataset.id = id;
     d.onclick = () => {
       const n = inv[id];
       const e = slots.findIndex(s => !s);
@@ -6981,7 +7044,7 @@ function openInv() {
       d.className = 'invslot';
       const c = document.createElement('canvas'); c.width = 32; c.height = 32;
       drawIcon(c, id); d.appendChild(c);
-      d.title = DEFS[id].n;
+      d.dataset.id = id;
       d.onclick = () => { hotbar[sel] = id; updateHotbar(); selectSlot(sel); };
       grid.appendChild(d);
     }
@@ -6997,12 +7060,12 @@ function openInv() {
       if (aid !== null && aid !== undefined) {
         const c = document.createElement('canvas'); c.width = 32; c.height = 32;
         drawIcon(c, aid); d.appendChild(c);
-        d.title = 'Equipped: ' + DEFS[aid].n + ' (click to remove)';
+        d.dataset.tip = 'Equipped: ' + DEFS[aid].n + ' (click to remove)';
         d.onclick = () => { invAdd(aid, 1); player.armor[s] = null; updateStats(); openInv(); };
       } else {
         d.textContent = slots[s];
         d.style.color = '#888'; d.style.fontSize = '11px';
-        d.title = 'Empty ' + slots[s] + ' slot';
+        d.dataset.tip = 'Empty ' + slots[s] + ' slot';
       }
       grid.appendChild(d);
     }
@@ -7015,7 +7078,7 @@ function openInv() {
       drawIcon(c, id); d.appendChild(c);
       const cnt = document.createElement('span'); cnt.className = 'cnt'; cnt.textContent = inv[id];
       d.appendChild(cnt);
-      d.title = DEFS[id].n;
+      d.dataset.id = id;
       d.onclick = () => {
         const def = DEFS[id];
         if (def.armor) {
@@ -7136,6 +7199,15 @@ function unlockAdv(id) {
   if (!a) return;
   player.advancements.push(id);
   beaconToast('\u2605 Advancement made! ' + a.name + ' \u00b7 ' + a.desc);
+  if (typeof document === 'undefined') { tone(1046, 0.12, 'sine', 0.12); return; }
+  const box = document.createElement('div');
+  box.className = 'advtoast';
+  box.innerHTML = '<div class="advtitle">Advancement Made!</div><div class="advname">' + a.name + '</div><div class="ttsub">' + a.desc + '</div>';
+  const stack = document.getElementById('advtoasts');
+  if (stack) {
+    stack.appendChild(box);
+    setTimeout(() => { box.classList.add('out'); setTimeout(() => box.remove(), 450); }, 4500);
+  }
   tone(1046, 0.12, 'sine', 0.12);
   setTimeout(() => tone(1568, 0.22, 'sine', 0.12), 130);
 }
