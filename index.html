@@ -500,7 +500,7 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[WATER_CAULDRON] = { n: 'Water Cauldron', t: [264, 264, 264], hard: 2.2, drop: CAULDRON };
   DEFS[CAKE] = { n: 'Cake', t: [265, 265, 265], hard: 0.5, drop: 0 };
   DEFS[EGG] = { n: 'Egg', item: true, t: [266, 266, 266] };
-  DEFS[MILK] = { n: 'Milk', item: true, t: [267, 267, 267] };
+  DEFS[MILK] = { n: 'Milk', item: true, milk: true, t: [267, 267, 267] };
   DEFS[PUMPKIN_PIE] = { n: 'Pumpkin Pie', item: true, food: 8, t: [268, 268, 268] };
   DEFS[DEADBUSH] = { n: 'Dead Bush', t: [269, 269, 269], cross: true, solid: false, hard: 0.1 };
   DEFS[BROWN_MUSHROOM] = { n: 'Brown Mushroom', t: [270, 270, 270], cross: true, solid: false, hard: 0.1 };
@@ -4973,7 +4973,7 @@ function doPlace() {
     if (DEFS[id].splash) { throwSplash(); return; }
     if (DEFS[id].food || DEFS[id].potion) { eat(); return; }
     if (id === MAP) { openMap(); return; }
-    if (id !== FLINT_STEEL && id !== EYE && id !== BONE && id !== RAW_COD && id !== SNOWBALL && id !== CROSSBOW && id !== TRIDENT && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT && id !== MINECART && id !== RAIL && id !== POWERED_RAIL) return;
+    if (id !== FLINT_STEEL && id !== EYE && id !== BONE && id !== RAW_COD && id !== SNOWBALL && id !== EGG && id !== CROSSBOW && id !== TRIDENT && id !== WHEAT_ITEM && id !== SEEDS && id !== GLASSBOTTLE && id !== NETHERWART && id !== FISHING_ROD && id !== SUGAR_CANE && id !== BOAT && id !== MINECART && id !== RAIL && id !== POWERED_RAIL) return;
   }
   if (id === EYE) {
     const fh = raycast(4);
@@ -4998,6 +4998,16 @@ function doPlace() {
       }
       return;
     }
+  }
+  if (id === EGG) {
+    if (player.mode === 'survival') { if (invCount(EGG) <= 0) return; invTake(EGG, 1); updateHotbar(); }
+    const dir = new THREE.Vector3(); camera.getWorldDirection(dir);
+    const from = new THREE.Vector3(player.pos.x, player.pos.y + eyeHeight(), player.pos.z).addScaledVector(dir, 0.5);
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.18), new THREE.MeshBasicMaterial({ color: 0xf0e4c8 }));
+    mesh.position.copy(from); scene.add(mesh);
+    arrows.push({ pos: from, vel: dir.clone().multiplyScalar(20), mesh, t: 3, fromPlayer: true, egg: true, dmg: 0 });
+    tone(800, 0.06, 'sine', 0.06);
+    return;
   }
   if (id === SNOWBALL) {
     if (player.mode === 'survival') { if (invCount(SNOWBALL) <= 0) return; invTake(SNOWBALL, 1); updateHotbar(); }
@@ -5659,6 +5669,18 @@ function eat() {
     addEffect(def.potion, dur);
     tone(400, 0.15, 'sine', 0.1);
     setTimeout(() => tone(300, 0.22, 'sine', 0.1), 130);
+    return;
+  }
+  if (def.milk) {
+    if (player.mode === 'survival') {
+      if (invCount(id) <= 0) return;
+      invTake(id, 1);
+      invAdd(GLASSBOTTLE, 1);
+      updateHotbar();
+    }
+    player.effects = {};
+    beaconToast('Milk cleared all effects');
+    tone(300, 0.2, 'sine', 0.1);
     return;
   }
   if (!def.food) return;
@@ -7499,6 +7521,12 @@ function updateArrows(dt) {
         const m = mobs[mi];
         const dx = a.pos.x - m.pos.x, dy = a.pos.y - (m.pos.y + mobHeight(m.type) * 0.5), dz = a.pos.z - m.pos.z;
         if (dx * dx + dy * dy + dz * dz < 0.7) {
+          if (a.egg) {
+            burst(a.pos, 0xf0e4c8);
+            if (Math.random() < 0.125) { spawnMob('chicken', a.pos.x, a.pos.y, a.pos.z); tone(600, 0.1, 'sine', 0.08); }
+            hit = true;
+            break;
+          }
           if (m.type === 'enderman') {
             endermanTeleport(m);
             if ((a.pierce || 0) > 0) { a.pierce--; continue; }
@@ -7529,7 +7557,7 @@ function updateArrows(dt) {
     if (hit && a.wither) { noiseBurst(0.4, 0.35); burst(a.pos, 0x2a1a2e); }
     if (hit && a.slow && player.mode === 'survival') { addEffect('slow', 8); burst(a.pos, 0x9fd8d0); }
     if (hit && a.witchpot) { addEffect('poison', 8); burst(a.pos, 0x9a6ad8); }
-    if (hit || a.t <= 0 || a.pos.y < -5) { if (a.eye) { burst(a.pos, 0x7fe8c8); tone(600, 0.2, 'sine', 0.1); } if (a.snow) burst(a.pos, 0xffffff); if (a.trident && player.mode === 'survival') { invAdd(TRIDENT, 1); updateHotbar(); } scene.remove(a.mesh); arrows.splice(i, 1); }
+    if (hit || a.t <= 0 || a.pos.y < -5) { if (a.eye) { burst(a.pos, 0x7fe8c8); tone(600, 0.2, 'sine', 0.1); } if (a.snow) burst(a.pos, 0xffffff); if (a.egg) burst(a.pos, 0xf0e4c8); if (a.trident && player.mode === 'survival') { invAdd(TRIDENT, 1); updateHotbar(); } scene.remove(a.mesh); arrows.splice(i, 1); }
   }
 }
 
