@@ -6058,6 +6058,7 @@ const RECIPES = [
   { out: PRISMARINE_BRICKS, n: 4, need: { [PRISMARINE]: 4 } },
   { out: SEA_LANTERN, n: 1, need: { [PRISMARINE_SHARD]: 4, [PRISMARINE_CRYSTAL]: 5 } },
   { out: ELYTRA, n: 1, need: { [STRING]: 5, [SLIMEBALL]: 2 } },
+  { out: ELYTRA, n: 1, need: { [ELYTRA]: 1, [PHANTOM_MEMBRANE]: 2 } },
   { out: PURPUR, n: 4, need: { [ENDSTONE]: 2, [QUARTZ]: 1 } },
   { out: HAY, n: 1, need: { [WHEAT_ITEM]: 9 } },
   { out: MAGMA_CREAM, n: 1, need: { [BLAZEPOWDER]: 1, [SLIMEBALL]: 1 } },
@@ -6516,6 +6517,7 @@ function saveWorld() {
     sensorInv: [...sensorInv],
     dragonDead,
     effects: player.effects || {},
+    elytraDur: player.elytraDur,
     enchants,
     dur: player.dur || {},
     advancements: player.advancements || [],
@@ -6528,7 +6530,7 @@ function loadWorld() {
     if (!raw) return false;
     const d = JSON.parse(raw);
     SEED = d.seed; dayTime = d.dayTime < 1 ? Math.round(d.dayTime * 24000) : Math.round(d.dayTime); player.mode = d.mode || 'creative';
-    player.armor = d.armor || [null, null, null, null]; player.xp = d.xp || 0; player.level = d.level || 0;
+    player.armor = d.armor || [null, null, null, null]; player.elytraDur = d.elytraDur; player.xp = d.xp || 0; player.level = d.level || 0;
     player.exhaustion = d.exhaustion || 0; player.saturation = d.saturation || 5;
     player.pos.set(d.pos[0], d.pos[1], d.pos[2]);
     player.yaw = d.yaw; player.pitch = d.pitch;
@@ -6595,7 +6597,7 @@ function startGame(newWorld) {
     for (const [, c] of chunks) if (c.group) scene.remove(c.group);
     chunks.clear();
     dayTime = 1000;
-    player.armor = [null, null, null, null]; player.xp = 0; player.level = 0; player.exhaustion = 0; player.saturation = 5; player.dur = {};
+    player.armor = [null, null, null, null]; player.elytraDur = undefined; player.xp = 0; player.level = 0; player.exhaustion = 0; player.saturation = 5; player.dur = {};
     inv = {}; hotbar = [GRASS, DIRT, STONE, PLANKS, GLASS, TORCH, GLOWSTONE, TNT, APPLE]; sel = 0;
     const sx = 8, sz = 8;
     const sy = heightAt(sx, sz);
@@ -7010,6 +7012,21 @@ function updatePlayer(dt) {
     p.vel.z = dir.z * hs;
     p.vel.y = dir.y * hs * 0.9 - 1.1;
     p.fallStart = null;
+    p.elytraT = (p.elytraT || 0) + dt;
+    if (p.elytraT >= 1) {
+      p.elytraT -= 1;
+      if (player.elytraDur === undefined) player.elytraDur = MAX_DUR[ELYTRA];
+      player.elytraDur--;
+      if (player.elytraDur <= 0) {
+        player.armor[1] = null;
+        p.gliding = false;
+        p.glideHS = 0;
+        player.elytraDur = undefined;
+        beaconToast('Your elytra broke!');
+        burst(p.pos, 0xdddddd);
+        tone(200, 0.3, 'square', 0.15);
+      }
+    }
   } else if (p.inWater || p.inLava) {
     p.vel.y -= 5 * dt;
     p.vel.y = Math.max(p.vel.y, -3);
