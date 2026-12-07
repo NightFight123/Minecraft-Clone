@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286, JUKEBOX = 287, MUSIC_DISC = 288, MUSIC_DISC2 = 289;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -508,6 +508,9 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[RABBIT_HIDE] = { n: 'Rabbit Hide', item: true, t: [272, 272, 272] };
   DEFS[OAK_SAPLING] = { n: 'Oak Sapling', t: [279, 279, 279], cross: true, solid: false, hard: 0.05 };
   DEFS[BIRCH_SAPLING] = { n: 'Birch Sapling', t: [280, 280, 280], cross: true, solid: false, hard: 0.05 };
+  DEFS[JUKEBOX] = { n: 'Jukebox', t: [281, 281, 281], hard: 1.2 };
+  DEFS[MUSIC_DISC] = { n: 'Music Disc (13)', item: true, t: [282, 282, 282] };
+  DEFS[MUSIC_DISC2] = { n: 'Music Disc (Cat)', item: true, t: [283, 283, 283] };
   DEFS[BOWL] = { n: 'Bowl', item: true, t: [274, 274, 274] };
   DEFS[MUSHROOM_STEW] = { n: 'Mushroom Stew', item: true, food: 6, bowlReturn: true, t: [275, 275, 275] };
   DEFS[RAW_RABBIT] = { n: 'Raw Rabbit', item: true, food: 3, t: [276, 276, 276] };
@@ -2136,6 +2139,30 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (stem) return [190 + v, 178 + v, 130 + v];
     if (leafL || leafR) return [110 + v, 165 + v, 70 + v];
     return [0, 0, 0, 0];
+  });
+  put(281, (x, y, R) => {
+    const v = R(x, y, 302) * 10 - 5;
+    const edge = x <= 1 || x >= 14 || y <= 1 || y >= 14;
+    const hole = x >= 6 && x <= 9 && y >= 6 && y <= 9;
+    if (edge) return [88 + v, 62 + v, 34 + v];
+    if (hole) return [30 + v, 24 + v, 18 + v];
+    return [140 + v, 100 + v, 58 + v];
+  });
+  put(282, (x, y, R) => {
+    const v = R(x, y, 303) * 10 - 5;
+    const dx = x - 7.5, dy = y - 7.5, r = Math.sqrt(dx * dx + dy * dy);
+    if (r > 6.5) return [0, 0, 0, 0];
+    if (r > 5.2) return [30 + v, 30 + v, 34 + v];
+    if (Math.abs(r - 3.5) < 0.6) return [190 + v, 160 + v, 60 + v];
+    return [45 + v, 45 + v, 50 + v];
+  });
+  put(283, (x, y, R) => {
+    const v = R(x, y, 304) * 10 - 5;
+    const dx = x - 7.5, dy = y - 7.5, r = Math.sqrt(dx * dx + dy * dy);
+    if (r > 6.5) return [0, 0, 0, 0];
+    if (r > 5.2) return [30 + v, 30 + v, 34 + v];
+    if (Math.abs(r - 3.5) < 0.6) return [90 + v, 170 + v, 200 + v];
+    return [45 + v, 45 + v, 50 + v];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -4854,6 +4881,7 @@ function doBreak(hit) {
     tone(900, 0.3, 'sine', 0.15);
   }
   if (hit.id === MOBSPAWNER) { spawners.delete(hit.x + ',' + hit.y + ',' + hit.z); addXP(15); beaconToast('Spawner destroyed! +15 XP'); }
+  if (hit.id === JUKEBOX && jukebox.playing) stopJukebox(false);
   if (hit.id === RESPAWN_ANCHOR) anchorCharge.delete(hit.x + ',' + hit.y + ',' + hit.z);
   if ((hit.id === CHEST || hit.id === FORTCHEST) && player.mode === 'survival') {
     const ck = hit.x + ',' + hit.y + ',' + hit.z;
@@ -5386,6 +5414,7 @@ function doPlace() {
     return;
   }
   if (hit.id === BELL) { tone(880, 0.5, 'triangle', 0.2); setTimeout(() => tone(660, 0.4, 'triangle', 0.15), 180); beaconToast('The bell rings out!'); return; }
+  if (hit.id === JUKEBOX) { toggleJukebox(); return; }
   if (hit.id === LOOM) { useLoom(hit, id); return; }
   if (hit.id === CAKE) { eatCake(hit); return; }
   if (hit.id === CAULDRON || hit.id === WATER_CAULDRON) { useCauldron(hit, id); return; }
@@ -5871,6 +5900,7 @@ const RECIPES = [
   { out: PUMPKIN_PIE, n: 1, need: { [PUMPKIN]: 1, [SUGAR]: 1, [EGG]: 1 } },
   { out: CAKE, n: 1, need: { [MILK]: 1, [SUGAR]: 2, [EGG]: 1, [WHEAT_ITEM]: 3 } },
   { out: CAULDRON, n: 1, need: { [IRON_INGOT]: 7 } },
+  { out: JUKEBOX, n: 1, need: { [PLANKS]: 8, [DIAMOND_GEM]: 1 } },
   { out: BOWL, n: 1, need: { [PLANKS]: 3 } },
   { out: MUSHROOM_STEW, n: 1, need: { [BOWL]: 1, [BROWN_MUSHROOM]: 1, [RED_MUSHROOM]: 1 } },
   { out: RABBIT_STEW, n: 1, need: { [BOWL]: 1, [COOKED_RABBIT]: 1, [BROWN_MUSHROOM]: 1 } },
@@ -6115,7 +6145,7 @@ function openFortChest(x, y, z) {
   const k = x + ',' + y + ',' + z;
   if (!chests.has(k)) {
     const loot = new Array(27).fill(null);
-    const pool = [[GOLD_INGOT, 2, 5], [GOLD_NUGGET, 3, 9], [OBSIDIAN, 1, 4], [NETHERWART, 2, 6], [DIAMOND_GEM, 1, 2], [SADDLE, 1, 1], [FLINT_STEEL, 1, 1]];
+    const pool = [[GOLD_INGOT, 2, 5], [GOLD_NUGGET, 3, 9], [OBSIDIAN, 1, 4], [NETHERWART, 2, 6], [DIAMOND_GEM, 1, 2], [SADDLE, 1, 1], [FLINT_STEEL, 1, 1], [MUSIC_DISC, 1, 1], [MUSIC_DISC2, 1, 1]];
     for (let i = 0; i < 5; i++) {
       const e = pool[Math.floor(ihash(x + i * 7, 4246, z) * pool.length)];
       const n = e[1] + Math.floor(ihash(x + i * 13, 4247, z) * (e[2] - e[1] + 1));
@@ -7876,6 +7906,36 @@ function useBonemeal(hit) {
     burst(new THREE.Vector3(hit.x + 0.5, hit.y + 1.5, hit.z + 0.5), 0x9ade6a);
     tone(600, 0.1, 'sine', 0.08);
   }
+}
+const jukebox = { playing: null, timers: [] };
+function stopJukebox(back) {
+  for (const t of jukebox.timers) clearTimeout(t);
+  jukebox.timers = [];
+  if (back && jukebox.playing) invAdd(jukebox.playing, 1);
+  const was = jukebox.playing;
+  jukebox.playing = null;
+  return was;
+}
+function toggleJukebox() {
+  if (jukebox.playing) {
+    const disc = stopJukebox(true);
+    beaconToast('Jukebox ejected ' + DEFS[disc].n);
+    updateHotbar();
+    return;
+  }
+  const disc = hotbar[sel];
+  if (disc !== MUSIC_DISC && disc !== MUSIC_DISC2) { beaconToast('Use a music disc on the jukebox'); return; }
+  if (player.mode === 'survival') { if (invCount(disc) <= 0) return; invTake(disc, 1); updateHotbar(); }
+  jukebox.playing = disc;
+  const seq = disc === MUSIC_DISC
+    ? [220, 0, 262, 0, 220, 196, 0, 175, 0, 196, 220, 0, 0, 0]
+    : [330, 392, 0, 330, 262, 0, 294, 0, 247, 0, 262, 294, 0, 0];
+  const step = 420;
+  seq.forEach((f, i) => {
+    jukebox.timers.push(setTimeout(() => { if (jukebox.playing === disc && f) tone(f, 0.32, 'triangle', 0.14); }, i * step));
+  });
+  jukebox.timers.push(setTimeout(() => { if (jukebox.playing === disc) { jukebox.playing = null; invAdd(disc, 1); beaconToast('Music disc finished'); updateHotbar(); } }, seq.length * step));
+  beaconToast('Now playing: ' + DEFS[disc].n);
 }
 const notePitch = new Map();
 const notePlayed = new Set();
