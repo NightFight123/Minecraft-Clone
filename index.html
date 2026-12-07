@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -506,6 +506,8 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[BROWN_MUSHROOM] = { n: 'Brown Mushroom', t: [270, 270, 270], cross: true, solid: false, hard: 0.1 };
   DEFS[RED_MUSHROOM] = { n: 'Red Mushroom', t: [271, 271, 271], cross: true, solid: false, hard: 0.1 };
   DEFS[RABBIT_HIDE] = { n: 'Rabbit Hide', item: true, t: [272, 272, 272] };
+  DEFS[OAK_SAPLING] = { n: 'Oak Sapling', t: [279, 279, 279], cross: true, solid: false, hard: 0.05 };
+  DEFS[BIRCH_SAPLING] = { n: 'Birch Sapling', t: [280, 280, 280], cross: true, solid: false, hard: 0.05 };
   DEFS[BOWL] = { n: 'Bowl', item: true, t: [274, 274, 274] };
   DEFS[MUSHROOM_STEW] = { n: 'Mushroom Stew', item: true, food: 6, bowlReturn: true, t: [275, 275, 275] };
   DEFS[RAW_RABBIT] = { n: 'Raw Rabbit', item: true, food: 3, t: [276, 276, 276] };
@@ -2116,6 +2118,24 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     if (rim) return [150 + v, 110 + v, 62 + v];
     if (carrot) return [225 + v, 140 + v, 55 + v];
     return [160 + v, 92 + v, 60 + v];
+  });
+  put(279, (x, y, R) => {
+    const v = R(x, y, 300) * 12 - 6;
+    const stem = x >= 7 && x <= 8 && y >= 8 && y <= 13;
+    const leafL = (x >= 4 && x <= 6 && y >= 9 && y <= 11) || (x >= 3 && x <= 4 && y === 8);
+    const leafR = (x >= 9 && x <= 11 && y >= 10 && y <= 12) || (x >= 11 && x <= 12 && y === 13);
+    if (stem) return [104 + v, 78 + v, 48 + v];
+    if (leafL || leafR) return [60 + v, 130 + v, 50 + v];
+    return [0, 0, 0, 0];
+  });
+  put(280, (x, y, R) => {
+    const v = R(x, y, 301) * 12 - 6;
+    const stem = x >= 7 && x <= 8 && y >= 8 && y <= 13;
+    const leafL = (x >= 4 && x <= 6 && y >= 9 && y <= 11) || (x >= 3 && x <= 4 && y === 8);
+    const leafR = (x >= 9 && x <= 11 && y >= 10 && y <= 12) || (x >= 11 && x <= 12 && y === 13);
+    if (stem) return [190 + v, 178 + v, 130 + v];
+    if (leafL || leafR) return [110 + v, 165 + v, 70 + v];
+    return [0, 0, 0, 0];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -4836,7 +4856,7 @@ function doBreak(hit) {
   setBlock(hit.x, hit.y, hit.z, AIR);
   noiseBurst(0.09, 0.16);
   if (player.mode === 'survival') useTool(sel);
-  if (player.mode === 'survival' && def.drop !== 0) {
+  if (player.mode === 'survival' && (def.drop !== 0 || hit.id === LEAVES || hit.id === BIRCH_LEAVES)) {
     let dropId = hit.id;
     if (hit.id === STONE) dropId = COBBLE;
     if (hit.id === GRASS || hit.id === SNOWGRASS) dropId = DIRT;
@@ -4851,7 +4871,8 @@ function doBreak(hit) {
     if (hit.id === RSLAMP_ON) dropId = RSLAMP;
     if (hit.id === RSRPT_ON) dropId = RSRPT;
     if (hit.id === RSWIRE) dropId = RSDUST;
-    if (hit.id === LEAVES && Math.random() < 0.05) dropId = APPLE;
+    if (hit.id === LEAVES) { dropId = null; const lr = Math.random(); if (lr < 0.05) dropId = APPLE; else if (lr < 0.13) dropId = OAK_SAPLING; }
+    if (hit.id === BIRCH_LEAVES) dropId = Math.random() < 0.08 ? BIRCH_SAPLING : null;
     if (hit.id === RSORE) dropId = RSDUST;
     if (hit.id === QUARTZ_ORE) dropId = QUARTZ;
     if (hit.id === GRAVEL && Math.random() < 0.3) dropId = FLINT;
@@ -7788,7 +7809,52 @@ function useComposter(hit, heldId) {
   }
   beaconToast('Composter: ' + (compostLevel.get(ck) || 0) + '/7');
 }
+function growTreeAt(x, y, z, birch) {
+  const logId = birch ? BIRCH_LOG : LOG, leafId = birch ? BIRCH_LEAVES : LEAVES;
+  const trunkH = 4 + ((Math.random() * 2) | 0);
+  if (y + trunkH + 2 >= CH) return false;
+  for (let i = 0; i < trunkH; i++) {
+    const bl = getBlock(x, y + i, z);
+    if (bl !== AIR && bl !== OAK_SAPLING && bl !== BIRCH_SAPLING) return false;
+  }
+  for (let i = 0; i < trunkH; i++) setBlock(x, y + i, z, logId);
+  for (let dy = trunkH - 2; dy <= trunkH + 1; dy++) {
+    const rad = dy >= trunkH ? 1 : 2;
+    for (let ox = -rad; ox <= rad; ox++) for (let oz = -rad; oz <= rad; oz++) {
+      if (ox === 0 && oz === 0 && dy < trunkH) continue;
+      if (Math.abs(ox) === rad && Math.abs(oz) === rad && Math.random() < 0.5) continue;
+      if (getBlock(x + ox, y + dy, z + oz) === AIR) setBlock(x + ox, y + dy, z + oz, leafId);
+    }
+  }
+  return true;
+}
 function useBonemeal(hit) {
+  if (hit.id === OAK_SAPLING || hit.id === BIRCH_SAPLING) {
+    if (player.mode === 'survival') { if (invCount(BONEMEAL) <= 0) return; invTake(BONEMEAL, 1); updateHotbar(); }
+    burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5), 0x9ade6a);
+    if (Math.random() < 0.45) growTreeAt(hit.x, hit.y, hit.z, hit.id === BIRCH_SAPLING);
+    tone(600, 0.1, 'sine', 0.08);
+    return;
+  }
+  if (hit.id === CANE0 || hit.id === CANE1) {
+    if (player.mode === 'survival') { if (invCount(BONEMEAL) <= 0) return; invTake(BONEMEAL, 1); updateHotbar(); }
+    setBlock(hit.x, hit.y, hit.z, CANE2);
+    burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5), 0x9ade6a);
+    tone(600, 0.1, 'sine', 0.08);
+    return;
+  }
+  if (hit.id === KELP) {
+    if (player.mode === 'survival') { if (invCount(BONEMEAL) <= 0) return; invTake(BONEMEAL, 1); updateHotbar(); }
+    let base = hit.y;
+    while (getBlock(hit.x, base - 1, hit.z) === KELP) base--;
+    const room = 8 - (hit.y - base);
+    for (let i = 1; i <= Math.min(room, 1 + ((Math.random() * 2) | 0)); i++) {
+      if (getBlock(hit.x, hit.y + i, hit.z) === WATER) setBlock(hit.x, hit.y + i, hit.z, KELP); else break;
+    }
+    burst(new THREE.Vector3(hit.x + 0.5, hit.y + 0.5, hit.z + 0.5), 0x9ade6a);
+    tone(600, 0.1, 'sine', 0.08);
+    return;
+  }
   if (hit.id >= WHEAT0 && hit.id < WHEAT3) {
     if (player.mode === 'survival') { if (invCount(BONEMEAL) <= 0) return; invTake(BONEMEAL, 1); updateHotbar(); }
     setBlock(hit.x, hit.y, hit.z, hit.id + 1);
