@@ -4733,8 +4733,16 @@ function attackMob() {
     }
   }
   if (best) {
-    best.hp -= meleeDamage();
+    let md = meleeDamage();
+    const undead = ['zombie', 'skeleton', 'stray', 'wskeleton', 'drowned', 'zpiglin'].includes(best.type);
+    const arthro = best.type === 'spider' || best.type === 'bee';
+    if (undead) md += 2.5 * enchLvl(hotbar[sel], 'Smite');
+    if (arthro) md += 2.5 * enchLvl(hotbar[sel], 'Bane of Arthropods');
+    let crit = false;
+    if (!player.fly && !player.onGround && player.vel.y < 0) { md *= 1.5; crit = true; }
+    best.hp -= md;
     best.hurtT = 0.25;
+    if (crit) burst(best.pos.clone().setY(best.pos.y + 1), 0xffee88);
     if (player.mode === 'survival') useTool(sel);
     if (best.type === 'enderman' && Math.random() < 0.5) endermanTeleport(best);
     if (best.type === 'wolf' && !best.tamed) best.angry = true;
@@ -7344,7 +7352,7 @@ function enchPoolFor(id) {
   if (id === CROSSBOW) return ['Multishot', 'Piercing', 'Quick Charge'];
   if (id === IRON_BOOTS) return ['Feather Falling', 'Protection'];
   if (d.armor) return ['Protection', 'Unbreaking', 'Thorns'];
-  if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting'];
+  if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting', 'Smite', 'Bane of Arthropods'];
   if (d.tool && d.tool.type === 'pick') return ['Efficiency', 'Silk Touch', 'Unbreaking'];
   return null;
 }
