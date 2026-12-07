@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286, JUKEBOX = 287, MUSIC_DISC = 288, MUSIC_DISC2 = 289, PHANTOM_MEMBRANE = 290, DRAGONEGG = 291, SPIDER_EYE = 292, LEAD = 293, XPBOTTLE = 294, BERRYBUSH = 295, BERRIES = 296, POISONARROW = 297, MUSIC_DISC3 = 298, POWDERSNOW = 299;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284, OAK_SAPLING = 285, BIRCH_SAPLING = 286, JUKEBOX = 287, MUSIC_DISC = 288, MUSIC_DISC2 = 289, PHANTOM_MEMBRANE = 290, DRAGONEGG = 291, SPIDER_EYE = 292, LEAD = 293, XPBOTTLE = 294, BERRYBUSH = 295, BERRIES = 296, POISONARROW = 297, MUSIC_DISC3 = 298, POWDERSNOW = 299, TOTEM = 300, SHIELD = 301;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -521,6 +521,8 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[POISONARROW] = { n: 'Poison Arrow', item: true, t: [291, 291, 291] };
   DEFS[MUSIC_DISC3] = { n: 'Music Disc (Blocks)', item: true, t: [292, 292, 292] };
   DEFS[POWDERSNOW] = { n: 'Powder Snow', t: [293, 293, 293], solid: false, hard: 0.3 };
+  DEFS[TOTEM] = { n: 'Totem of Undying', item: true, t: [294, 294, 294] };
+  DEFS[SHIELD] = { n: 'Shield', item: true, t: [295, 295, 295] };
   DEFS[BOWL] = { n: 'Bowl', item: true, t: [274, 274, 274] };
   DEFS[MUSHROOM_STEW] = { n: 'Mushroom Stew', item: true, food: 6, bowlReturn: true, t: [275, 275, 275] };
   DEFS[RAW_RABBIT] = { n: 'Raw Rabbit', item: true, food: 3, t: [276, 276, 276] };
@@ -2257,6 +2259,25 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const v = R(x, y, 322) * 14 - 7;
     const clump = R(x, y, 91) < 0.35;
     return clump ? [235 + v, 242 + v, 250] : [205 + v, 216 + v, 232 + v];
+  });
+  put(294, (x, y, R) => {
+    const v = R(x, y, 344) * 16 - 8;
+    const face = x >= 3 && x <= 12 && y >= 3 && y <= 12;
+    if (!face) return [0, 0, 0, 0];
+    const eye = ((x >= 5 && x <= 6) || (x >= 9 && x <= 10)) && y >= 6 && y <= 8;
+    if (eye) return [30 + v, 40 + v, 90 + v];
+    const mouth = x >= 6 && x <= 9 && y >= 10 && y <= 12;
+    if (mouth) return [240, 200 + v, 60 + v];
+    return [235 + v, 190 + v, 50 + v];
+  });
+  put(295, (x, y, R) => {
+    const v = R(x, y, 355) * 14 - 7;
+    const cx = Math.abs(x - 7.5), cy = Math.abs(y - 7.5);
+    const d = Math.max(cx, cy);
+    if (d > 6.5) return [0, 0, 0, 0];
+    const boss = cx < 1 && cy < 4;
+    if (boss) return [150 + v, 150 + v, 155 + v];
+    return [110 + v, 80 + v, 55 + v];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -4504,7 +4525,7 @@ function updateMob(m, dt, isNight) {
     const dx = player.pos.x - m.pos.x, dz = player.pos.z - m.pos.z;
     m.yaw = Math.atan2(dx, dz);
     speed = m.type === 'creeper' ? 1.6 : m.type === 'spider' ? 2.3 : m.type === 'piglin' ? 2.1 : m.type === 'enderman' ? 3.0 : m.type === 'wskeleton' ? 2.0 : m.type === 'slime' ? 2.0 : m.type === 'drowned' ? 1.1 : 1.9;
-    if ((m.type === 'zombie' || m.type === 'zvillager' || m.type === 'husk' || m.type === 'spider' || m.type === 'silverfish' || ((m.type === 'piglin' || m.type === 'zpiglin') && m.angry)) && distP < 1.7 && m.atkT <= 0) { damagePlayer(m.type === 'silverfish' ? 1 : m.type === 'piglin' || m.type === 'zpiglin' ? 3 : 2, m.pos); m.atkT = 1; }
+    if ((m.type === 'zombie' || m.type === 'zvillager' || m.type === 'husk' || m.type === 'spider' || m.type === 'silverfish' || ((m.type === 'piglin' || m.type === 'zpiglin') && m.angry)) && distP < 1.7 && m.atkT <= 0) { damagePlayer(m.type === 'silverfish' ? 1 : m.type === 'piglin' || m.type === 'zpiglin' ? 3 : 2, m.pos); m.atkT = 1; if (m.type === 'husk') player.hunger = Math.max(0, (player.hunger || 20) - 1); }
     if (m.type === 'drowned' && distP < 1.7 && m.atkT <= 0) { damagePlayer(3, m.pos); m.atkT = 1; }
     if (m.type === 'slime' && distP < 1.6 && m.atkT <= 0) { damagePlayer(2, m.pos); m.atkT = 1; }
     if (m.type === 'wskeleton' && distP < 2.0 && m.atkT <= 0) { damagePlayer(5, m.pos); m.atkT = 1; }
@@ -4638,7 +4659,7 @@ function mobDrop(m) {
   else if (m.type === 'slime') { if (m.slimeSize === 0) invAdd(SLIMEBALL, 1 + ((Math.random() * 2) | 0)); else if (Math.random() < 0.4) invAdd(SLIMEBALL, 1); }
   if (m.type === 'pillager') {
     if (m.captain) { player.effects = player.effects || {}; player.effects.badomen = 300; unlockAdv('exile'); beaconToast('Bad Omen! Enter a village to trigger a raid'); }
-    if (player.mode === 'survival') { invAdd(ARROW, (Math.random() * 3) | 0); if (m.captain) invAdd(EMERALD, 1 + ((Math.random() * 2) | 0)); }
+    if (player.mode === 'survival') { invAdd(ARROW, (Math.random() * 3) | 0); if (m.captain) { invAdd(EMERALD, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.3) invAdd(TOTEM, 1); } }
     return;
   }
   if (m.type === 'creeper') unlockAdv('creeper');
@@ -4782,6 +4803,16 @@ function explode(x, y, z, R = 4) {
 
 function damagePlayer(n, fromPos) {
   if (player.mode === 'creative' || player.health <= 0) return;
+  if (fromPos && player.sneak && invCount(SHIELD) > 0 && (player.shieldCd || 0) <= 0) {
+    const sdir = new THREE.Vector3(); camera.getWorldDirection(sdir);
+    const sto = new THREE.Vector3().subVectors(fromPos, player.pos).setY(0).normalize();
+    if (sdir.setY(0).normalize().dot(sto) > 0.2) {
+      player.shieldCd = 0.4;
+      burst(player.pos, 0xcccccc);
+      tone(300, 0.08, 'square', 0.1);
+      return;
+    }
+  }
   n = Math.max(1, Math.round(damageAfterArmor(n) * (eff('resistance') > 0 ? 0.6 : 1)));
   addExhaustion(0.1);
   player.health -= n;
@@ -4805,6 +4836,18 @@ function damagePlayer(n, fromPos) {
   if (fromPos) {
     const kb = new THREE.Vector3().subVectors(player.pos, fromPos).setY(0).normalize().multiplyScalar(0.4);
     player.vel.add(kb); player.vel.y = Math.max(player.vel.y, 4);
+  }
+  if (player.health <= 0 && invCount(TOTEM) > 0) {
+    invTake(TOTEM, 1);
+    updateHotbar();
+    player.health = 1;
+    addEffect('regen', 10);
+    burst(player.pos, 0xffd75e);
+    tone(880, 0.5, 'triangle', 0.2);
+    beaconToast('The Totem of Undying saves your life!');
+    unlockAdv('totem');
+    updateStats();
+    return;
   }
   if (player.health <= 0) { player.health = 0; die(); }
   updateStats();
@@ -6199,6 +6242,7 @@ const RECIPES = [
   { out: JUKEBOX, n: 1, need: { [PLANKS]: 8, [DIAMOND_GEM]: 1 } },
   { out: LEAD, n: 1, need: { [STRING]: 4, [SLIMEBALL]: 1 } },
   { out: POWDERSNOW, n: 1, need: { [SNOWBALL]: 4 } },
+  { out: SHIELD, n: 1, need: { [PLANKS]: 6, [IRON_INGOT]: 1 } },
   { out: POISONARROW, n: 4, need: { [ARROW]: 4, [SPIDER_EYE]: 1 } },
   { out: BOWL, n: 1, need: { [PLANKS]: 3 } },
   { out: MUSHROOM_STEW, n: 1, need: { [BOWL]: 1, [BROWN_MUSHROOM]: 1, [RED_MUSHROOM]: 1 } },
@@ -6650,6 +6694,7 @@ const ADVS = [
   { id: 'end', name: 'The End?', desc: 'Enter the End', icon: ENDSTONE },
   { id: 'dragon', name: 'Free the End', desc: 'Defeat the Ender Dragon', icon: EYE },
   { id: 'exile', name: 'Voluntary Exile', desc: 'Kill a pillager captain', icon: EMERALD },
+  { id: 'totem', name: 'Postmortem', desc: 'Cheat death with a Totem of Undying', icon: TOTEM },
   { id: 'hero', name: 'Hero of the Village', desc: 'Win a village raid', icon: EMERALD },
 ];
 function unlockAdv(id) {
@@ -7215,6 +7260,8 @@ function updatePlayer(dt) {
   const forward = (keys['KeyW'] ? 1 : 0) - (keys['KeyS'] ? 1 : 0);
   const strafe = (keys['KeyD'] ? 1 : 0) - (keys['KeyA'] ? 1 : 0);
   const sneaking = keys['ShiftLeft'] && !p.fly;
+  p.sneak = !!sneaking;
+  if (p.shieldCd > 0) p.shieldCd -= dt;
   let speed = p.fly ? 11 : sneaking ? 1.4 : 4.3;
   if (feet === POWDERSNOW) speed *= 0.5;
   if (!p.fly && getBlock(Math.floor(p.pos.x), Math.floor(p.pos.y - 0.2), Math.floor(p.pos.z)) === SOULSAND) speed *= 0.4;
@@ -7658,6 +7705,11 @@ function gameTick() {
 function xpToNext(lvl) { return lvl < 16 ? 2 * lvl + 7 : lvl < 31 ? 5 * lvl - 38 : 9 * lvl - 158; }
 function addXP(n) {
   if (player.mode !== 'survival') return;
+  const heldId = hotbar[sel];
+  if (heldId !== undefined && heldId !== null && MAX_DUR[heldId] && enchLvl(heldId, 'Mending') > 0 && player.dur && player.dur[sel] !== undefined && player.dur[sel] < MAX_DUR[heldId]) {
+    player.dur[sel] = Math.min(MAX_DUR[heldId], player.dur[sel] + Math.min(2, n));
+    updateHotbar();
+  }
   player.xp = (player.xp || 0) + n;
   while (player.xp >= xpToNext(player.level || 0)) {
     player.xp -= xpToNext(player.level || 0);
@@ -7705,8 +7757,8 @@ function enchPoolFor(id) {
   if (id === CROSSBOW) return ['Multishot', 'Piercing', 'Quick Charge'];
   if (id === IRON_BOOTS) return ['Feather Falling', 'Protection'];
   if (d.armor) return ['Protection', 'Unbreaking', 'Thorns'];
-  if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting', 'Smite', 'Bane of Arthropods'];
-  if (d.tool && d.tool.type === 'pick') return ['Efficiency', 'Silk Touch', 'Unbreaking'];
+  if (d.tool && d.tool.type === 'sword') return ['Sharpness', 'Knockback', 'Fire Aspect', 'Looting', 'Smite', 'Bane of Arthropods', 'Mending'];
+  if (d.tool && d.tool.type === 'pick') return ['Efficiency', 'Silk Touch', 'Unbreaking', 'Mending'];
   return null;
 }
 function enchLvl(id, type) {
