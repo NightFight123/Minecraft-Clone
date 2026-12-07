@@ -245,7 +245,7 @@ const APPLE = 100, STICK = 101, RAW_IRON = 102, IRON_INGOT = 103, RAW_GOLD = 104
   LAPIS = 170, BOOK = 171, NETHERWART = 172,
   GUNPOWDER = 173, GHAST_TEAR = 174,
   SPLASH_SPEED = 175, SPLASH_STRENGTH = 176, SPLASH_REGEN = 177, SPLASH_FIRE = 178,
-  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279;
+  RAW_COD = 179, COOKED_COD = 180, FISHING_ROD = 181, SUGAR_CANE = 182, PAPER = 183, BOAT = 184, MINECART = 185, GOLD_NUGGET = 186, PRISMARINE_SHARD = 187, PRISMARINE_CRYSTAL = 188, ELYTRA = 189, SADDLE = 190, BONE = 191, SNOWBALL = 192, CROSSBOW = 193, TRIDENT = 194, HONEYBOTTLE = 195, NETHERITE_SCRAP = 198, NETHERITE_INGOT = 199, N_SWORD = 200, N_PICK = 201, MAP = 202, MELON_SLICE = 203, G_HELM = 207, G_CHEST = 208, G_LEGS = 209, G_BOOTS = 210, D_HELM = 211, D_CHEST = 212, D_LEGS = 213, D_BOOTS = 214, ARMORSTAND = 215, COMPASS = 222, BONEMEAL = 226, SCUTE = 228, T_SHELL = 229, RED_DYE = 231, GREEN_DYE = 232, BLUE_DYE = 233, BLACK_DYE = 234, WHITE_DYE = 235, DRIED_KELP = 250, RAW_COPPER = 255, COPPER_INGOT = 256, POTION_NVIS = 257, POTION_WBREATH = 258, POTION_SFALL = 259, POTION_LEAP = 260, SPLASH_NVIS = 261, SPLASH_WBREATH = 262, SPLASH_SFALL = 263, SPLASH_LEAP = 264, ZOMBIE_HEAD = 265, SKELETON_HEAD = 266, CREEPER_HEAD = 267, ICE = 268, CAULDRON = 269, WATER_CAULDRON = 270, CAKE = 271, EGG = 272, MILK = 273, PUMPKIN_PIE = 274, DEADBUSH = 275, BROWN_MUSHROOM = 276, RED_MUSHROOM = 277, RABBIT_HIDE = 278, SNOW_LAYER = 279, BOWL = 280, MUSHROOM_STEW = 281, RAW_RABBIT = 282, COOKED_RABBIT = 283, RABBIT_STEW = 284;
 
 const DEFS = [null,
   { n: 'Grass Block', t: [0, 2, 1] },
@@ -506,6 +506,11 @@ DEFS[HONEYBOTTLE] = { n: 'Honey Bottle', item: true, food: 6, t: [183, 183, 183]
   DEFS[BROWN_MUSHROOM] = { n: 'Brown Mushroom', t: [270, 270, 270], cross: true, solid: false, hard: 0.1 };
   DEFS[RED_MUSHROOM] = { n: 'Red Mushroom', t: [271, 271, 271], cross: true, solid: false, hard: 0.1 };
   DEFS[RABBIT_HIDE] = { n: 'Rabbit Hide', item: true, t: [272, 272, 272] };
+  DEFS[BOWL] = { n: 'Bowl', item: true, t: [274, 274, 274] };
+  DEFS[MUSHROOM_STEW] = { n: 'Mushroom Stew', item: true, food: 6, bowlReturn: true, t: [275, 275, 275] };
+  DEFS[RAW_RABBIT] = { n: 'Raw Rabbit', item: true, food: 3, t: [276, 276, 276] };
+  DEFS[COOKED_RABBIT] = { n: 'Cooked Rabbit', item: true, food: 5, t: [277, 277, 277] };
+  DEFS[RABBIT_STEW] = { n: 'Rabbit Stew', item: true, food: 10, bowlReturn: true, t: [278, 278, 278] };
   DEFS[SNOW_LAYER] = { n: 'Snow Layer', t: [273, 273, 273], cross: true, solid: false, hard: 0.1, drop: 0 };
   DEFS[MOBSPAWNER] = { n: 'Monster Spawner', t: [188, 188, 188], hard: 5, drop: 0 };
   DEFS[ANCIENT_DEBRIS] = { n: 'Ancient Debris', t: [189, 189, 189], hard: 6 };
@@ -2069,6 +2074,48 @@ atlasCanvas.width = ATLAS_COLS * TP; atlasCanvas.height = ATLAS_ROWS * TP;
     const flake = (x + y * 3) % 4 === 0 || (x * 5 + y) % 7 === 0;
     if (flake) return [250 + v, 252 + v, 255 + v];
     return [225 + v, 230 + v, 240 + v];
+  });
+  put(274, (x, y, R) => {
+    const v = R(x, y, 295) * 12 - 6;
+    const rim = x <= 2 || x >= 13 || y <= 3 || y >= 12;
+    const inner = x >= 4 && x <= 11 && y >= 5 && y <= 10;
+    if (rim) return [150 + v, 110 + v, 62 + v];
+    if (inner) return [120 + v, 85 + v, 48 + v];
+    return [168 + v, 126 + v, 74 + v];
+  });
+  put(275, (x, y, R) => {
+    const v = R(x, y, 296) * 12 - 6;
+    const rim = x <= 2 || x >= 13 || y <= 3 || y >= 12;
+    const bit = (x * 7 + y * 3) % 5 === 0;
+    if (rim) return [150 + v, 110 + v, 62 + v];
+    if (bit) return [150 + v, 55 + v, 45 + v];
+    return [172 + v, 96 + v, 66 + v];
+  });
+  put(276, (x, y, R) => {
+    const v = R(x, y, 297) * 12 - 6;
+    const meat = x >= 3 && x <= 12 && y >= 4 && y <= 12;
+    const bone = x >= 11 && y >= 3 && y <= 5;
+    if (bone) return [235 + v, 230 + v, 218 + v];
+    if (meat) return [215 + v, 120 + v, 115 + v];
+    return [0, 0, 0, 0];
+  });
+  put(277, (x, y, R) => {
+    const v = R(x, y, 298) * 12 - 6;
+    const meat = x >= 3 && x <= 12 && y >= 4 && y <= 12;
+    const bone = x >= 11 && y >= 3 && y <= 5;
+    const crust = y >= 4 && y <= 6 && meat;
+    if (bone) return [235 + v, 230 + v, 218 + v];
+    if (crust) return [150 + v, 88 + v, 60 + v];
+    if (meat) return [175 + v, 105 + v, 70 + v];
+    return [0, 0, 0, 0];
+  });
+  put(278, (x, y, R) => {
+    const v = R(x, y, 299) * 12 - 6;
+    const rim = x <= 2 || x >= 13 || y <= 3 || y >= 12;
+    const carrot = (x >= 5 && x <= 7 && y >= 5 && y <= 9) || (x >= 9 && x <= 10 && y >= 7 && y <= 8);
+    if (rim) return [150 + v, 110 + v, 62 + v];
+    if (carrot) return [225 + v, 140 + v, 55 + v];
+    return [160 + v, 92 + v, 60 + v];
   });
   put(259, (x, y, R) => {
     const v = R(x, y, 280) * 12 - 6;
@@ -4248,7 +4295,7 @@ function mobDrop(m) {
   else if (m.type === 'pig') invAdd(RAW_PORK, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'cow') invAdd(RAW_BEEF, 1 + ((Math.random() * 3) | 0));
   else if (m.type === 'chicken') { invAdd(FEATHER, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(RAW_CHICK, 1); }
-  else if (m.type === 'rabbit') { if (Math.random() < 0.6) invAdd(RABBIT_HIDE, 1); }
+  else if (m.type === 'rabbit') { invAdd(RAW_RABBIT, 1); if (Math.random() < 0.6) invAdd(RABBIT_HIDE, 1); }
   else if (m.type === 'fox') { if (Math.random() < 0.3) invAdd(RABBIT_HIDE, 1); }
   else if (m.type === 'frog') { if (Math.random() < 0.5) invAdd(SLIMEBALL, 1); }
   else if (m.type === 'skeleton') { invAdd(COAL, 1 + (Math.random() < 0.5 ? 1 : 0)); invAdd(ARROW, (Math.random() * 3) | 0); if (Math.random() < 0.5) invAdd(BONE, 1 + ((Math.random() * 2) | 0)); if (Math.random() < 0.05) invAdd(SKELETON_HEAD, 1); }
@@ -5694,6 +5741,7 @@ function eat() {
   player.health = Math.min(20, player.health + (id === GAPPLE ? 8 : 1));
   if (id === GAPPLE) player.saturation = Math.min(20, (player.saturation || 0) + 10);
   if (id === HONEYBOTTLE && player.effects) delete player.effects.poison;
+  if (def.bowlReturn) invAdd(BOWL, 1);
   tone(500, 0.06, 'square', 0.1); setTimeout(() => tone(600, 0.06, 'square', 0.1), 90); setTimeout(() => tone(700, 0.08, 'square', 0.1), 180);
   updateStats();
 }
@@ -5715,6 +5763,9 @@ const RECIPES = [
   { out: PUMPKIN_PIE, n: 1, need: { [PUMPKIN]: 1, [SUGAR]: 1, [EGG]: 1 } },
   { out: CAKE, n: 1, need: { [MILK]: 1, [SUGAR]: 2, [EGG]: 1, [WHEAT_ITEM]: 3 } },
   { out: CAULDRON, n: 1, need: { [IRON_INGOT]: 7 } },
+  { out: BOWL, n: 1, need: { [PLANKS]: 3 } },
+  { out: MUSHROOM_STEW, n: 1, need: { [BOWL]: 1, [BROWN_MUSHROOM]: 1, [RED_MUSHROOM]: 1 } },
+  { out: RABBIT_STEW, n: 1, need: { [BOWL]: 1, [COOKED_RABBIT]: 1, [BROWN_MUSHROOM]: 1 } },
   { out: SNOWBALL, n: 4, need: { [SNOWB]: 1 } },
   { out: W_PICK, n: 1, need: { [PLANKS]: 3, [STICK]: 2 } },
   { out: S_PICK, n: 1, need: { [COBBLE]: 3, [STICK]: 2 } },
@@ -5837,6 +5888,7 @@ const SMELT = [
   { out: COOKED_CHICK, n: 1, need: { [RAW_CHICK]: 1, [COAL]: 1 } },
   { out: COOKED_COD, n: 1, need: { [RAW_COD]: 1, [COAL]: 1 } },
   { out: NETHERITE_SCRAP, n: 1, need: { [ANCIENT_DEBRIS]: 1, [COAL]: 1 } },
+  { out: COOKED_RABBIT, n: 1, need: { [RAW_RABBIT]: 1, [COAL]: 1 } },
 ];
 
 RECIPES.push({ out: NETHERITE_INGOT, n: 1, need: { [NETHERITE_SCRAP]: 4, [GOLD_INGOT]: 4 } });
