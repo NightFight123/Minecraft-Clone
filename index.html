@@ -3908,7 +3908,7 @@ for (let i = 0; i < 8; i++) {
   END_PILLARS.push([Math.round(Math.cos(a) * 34), Math.round(Math.sin(a) * 34), 66 + ((ihash(i, 7, 13) * 18) | 0)]);
 }
 function genChunkData(cx, cz) {
-  const d = new Uint8Array(CS * CH * CS);
+  const d = new Uint16Array(CS * CH * CS);
   const put = (wx, y, wz, id, force) => {
     const lx = wx - cx * CS, lz = wz - cz * CS;
     if (lx < 0 || lx > 15 || lz < 0 || lz > 15 || y < 0 || y >= CH) return;
@@ -4070,8 +4070,8 @@ function genChunkData(cx, cz) {
         }
       }
       else if (y <= h - 1) id = h >= 58 ? STONE : biome === 'desert' ? SAND : biome === 'badlands' ? (Math.floor(y / 2) % 4 === 0 ? TERRA2 : Math.floor(y / 2) % 4 === 1 ? TERRA3 : Math.floor(y / 2) % 4 === 2 ? TERRA4 : TERRA1) : (h <= WATER_Y + 1 ? SAND : DIRT);
-      else if (y === h) id = h >= 58 ? SNOWGRASS : biome === 'desert' || biome === 'badlands' ? (biome === 'badlands' ? REDSAND : SAND) : biome === 'snow' ? SNOWGRASS : ihash(x >> 3, 455, z >> 3) < 0.015 ? MYCELIUM : (h < WATER_Y ? SAND : GRASS);
-      else if (y === WATER_Y && biome === 'snow') id = ihash(x, 454, z) < 0.3 ? PACKED_ICE : ICE;
+      else if (y === h) id = h >= 58 ? SNOWGRASS : biome === 'desert' || biome === 'badlands' ? (biome === 'badlands' ? REDSAND : SAND) : biome === 'snow' ? SNOWGRASS : ihash(wx >> 3, 455, wz >> 3) < 0.015 ? MYCELIUM : (h < WATER_Y ? SAND : GRASS);
+      else if (y === WATER_Y && biome === 'snow') id = ihash(wx, 454, wz) < 0.3 ? PACKED_ICE : ICE;
       else if (y <= WATER_Y) id = WATER;
       if (id !== AIR) d[(y * CS + lz) * CS + lx] = id;
     }
