@@ -4573,6 +4573,7 @@ function buildChunkMesh(c) {
     else if (id === SOUL_CAMPFIRE) lv = 10;
     else if (id === END_ROD) lv = 14;
     else if (id === CANDLE) lv = 9;
+    else if (id === CONDUIT && conduitPower.has((c.cx * CS + lx) + ',' + y + ',' + (c.cz * CS + lz))) lv = 15;
     else if (id === SOUL_TORCH) lv = 10;
     else if (id === RSTORCH) lv = 7;
     else if (id === SEA_PICKLE) lv = 6;
@@ -7442,6 +7443,7 @@ function doBreak(hit) {
   if (hit.id === JUKEBOX && jukebox.playing) stopJukebox(false);
   if ((hit.id === STONEBRICK || hit.id === MOSSCOBBLE) && dimension === 'overworld' && mobs.length < 14 && Math.random() < 0.12 && strongholdChunkAt(Math.floor(hit.x / CS), Math.floor(hit.z / CS))) spawnMob('silverfish', hit.x + 0.5, hit.y, hit.z + 0.5);
   if (hit.id === RESPAWN_ANCHOR) anchorCharge.delete(hit.x + ',' + hit.y + ',' + hit.z);
+  if (hit.id === CONDUIT) conduitPower.delete(hit.x + ',' + hit.y + ',' + hit.z);
   if ((hit.id === CHEST || hit.id === FORTCHEST || hit.id === SHULKER_BOX) && player.mode === 'survival') {
     const ck = hit.x + ',' + hit.y + ',' + hit.z;
     const slots = chests.get(ck);
@@ -8096,6 +8098,18 @@ function doPlace() {
       burst(hit.mesh ? hit.mesh.position.clone().add(new THREE.Vector3(0, 1.2, 0)) : player.pos.clone(), 0xffd080);
       tone(500, 0.15, 'square', 0.12);
     } else beaconToast('Hold diamond gear to smith it into netherite!');
+    return;
+  }
+  if (hit.id === CONDUIT) {
+    const k = hit.x + ',' + hit.y + ',' + hit.z;
+    if (conduitPower.has(k)) { beaconToast('This conduit is already active!'); return; }
+    if (id === HEART_OF_THE_SEA) {
+      if (player.mode === 'survival') { if (invCount(HEART_OF_THE_SEA) < 1) { beaconToast('You need a Heart of the Sea to activate it!'); return; } invTake(HEART_OF_THE_SEA, 1); updateHotbar(); }
+      conduitPower.add(k);
+      beaconToast('The conduit hums to life! Night vision + hostile-repelling power.');
+      burst(hit.mesh ? hit.mesh.position.clone().add(new THREE.Vector3(0.5, 0.5, 0.5)) : player.pos.clone(), 0x60d0ff);
+      tone(700, 0.4, 'sine', 0.15);
+    } else beaconToast('Use a Heart of the Sea to activate the conduit.');
     return;
   }
   if (hit.id === BLAST_FURNACE) { openMenu('blast', true); return; }
@@ -9343,6 +9357,7 @@ const hives = new Map();
 const CUTTABLE = { [STONE]: CHISELED_STONE_BRICKS, [STONEBRICK]: CHISELED_STONE_BRICKS, [DEEPSLATE]: POLISHED_DEEPSLATE, [COBBLED_DEEPSLATE]: DEEPSLATE_BRICKS, [DEEPSLATE_BRICKS]: DEEPSLATE_TILES, [SANDSTONE]: CUT_SANDSTONE, [RED_SANDSTONE]: CUT_RED_SANDSTONE, [QUARTZ_BLOCK]: QUARTZ_BRICKS, [PURPUR]: PURPUR_PILLAR, [BLACKSTONE]: POLISHED_BLACKSTONE, [POLISHED_BLACKSTONE]: POLISHED_BLACKSTONE_BRICKS, [BASALT]: POLISHED_BASALT, [TUFF_BRICKS]: CHISELED_TUFF_BRICKS, [GRANITE]: POLISHED_GRANITE, [DIORITE]: POLISHED_DIORITE, [ANDESITE]: POLISHED_ANDESITE, [ENDSTONE]: ENDSTONE_BRICKS, [ENDSTONE_BRICKS]: CHISELED_ENDSTONE };
 const waxedCopper = new Set();
 const CONCRETE_FROM = { [CONCRETE_POWDER_RED]: CONCRETE_RED, [CONCRETE_POWDER_GREEN]: CONCRETE_GREEN, [CONCRETE_POWDER_BLUE]: CONCRETE_BLUE, [CONCRETE_POWDER_YELLOW]: CONCRETE_YELLOW, [CONCRETE_POWDER_BLACK]: CONCRETE_BLACK };
+const conduitPower = new Set();
 const vaultUsed = new Set();
 const chiseledBooks = new Map();
 const potStorage = new Map();
@@ -11088,6 +11103,18 @@ function conduitCheck(dt) {
   const px = Math.floor(player.pos.x), py = Math.floor(player.pos.y), pz = Math.floor(player.pos.z);
   for (let dx = -8; dx <= 8 && !conduitNear; dx++) for (let dy = -4; dy <= 4 && !conduitNear; dy++) for (let dz = -8; dz <= 8 && !conduitNear; dz++) {
     if (getBlock(px + dx, py + dy, pz + dz) === CONDUIT) conduitNear = true;
+  }
+  let conduitPoweredNear = false, conduitPoweredPos = null;
+  for (const k of conduitPower) {
+    const [kx, ky, kz] = k.split(',').map(Number);
+    if (Math.hypot(player.pos.x - (kx + 0.5), player.pos.y - (ky + 0.5), player.pos.z - (kz + 0.5)) < 16) { conduitPoweredNear = true; conduitPoweredPos = new THREE.Vector3(kx + 0.5, ky + 0.5, kz + 0.5); break; }
+  }
+  if (conduitPoweredNear) {
+    addEffect('nvis', 3);
+    for (const m of mobs) {
+      if (m.hp <= 0) continue;
+      if ((m.type === 'zombie' || m.type === 'skeleton' || m.type === 'creeper' || m.type === 'wskeleton' || m.type === 'spider' || m.type === 'drowned' || m.type === 'husk' || m.type === 'phantom' || m.type === 'bogged' || m.type === 'zpiglin') && conduitPoweredPos && m.pos.distanceTo(conduitPoweredPos) < 16) { m.hp -= 3; m.hurtT = 0.25; }
+    }
   }
 }
 const COMPOSTABLES = [SEEDS, WHEAT_ITEM, LEAVES, BIRCH_LEAVES, JUNGLE_LEAVES, TALLGRASS, FLOWER, BAMBOO, MELON_SLICE, DEADBUSH, BROWN_MUSHROOM, RED_MUSHROOM, BERRIES];
