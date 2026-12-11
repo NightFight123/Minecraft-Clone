@@ -4264,6 +4264,7 @@ function genChunkData(cx, cz) {
   }
   if (biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12) buildVillage(cx, cz, put);
   if (monumentChunkAt(cx, cz)) buildMonument(cx, cz, put);
+  if (shipwreckChunkAt(cx, cz)) buildShipwreck(cx, cz, put);
   if (strongholdChunkAt(cx, cz)) buildStronghold(cx, cz, put);
   if (ihash(cx, cz, 777) < 0.05) {
     const gx = cx * CS + 4 + ((ihash(cx, 778, cz) * 8) | 0);
@@ -4403,6 +4404,30 @@ function getChunk(cx, cz) {
 function monumentChunkAt(cx, cz) {
   const h = heightAt(cx * CS + 8, cz * CS + 8);
   return h <= WATER_Y - 5 && h + 10 < CH && ihash(cx, 707, cz) < 0.05;
+}
+function shipwreckChunkAt(cx, cz) {
+  const h = heightAt(cx * CS + 8, cz * CS + 8);
+  return h <= WATER_Y - 3 && h > 4 && ihash(cx, 9013, cz) < 0.03;
+}
+function buildShipwreck(cx, cz, put) {
+  const fh = heightAt(cx * CS + 8, cz * CS + 8);
+  const bx = cx * CS + 2, bz = cz * CS + 5;
+  for (let x = 0; x <= 11; x++) {
+    const bow = x === 0 || x === 11;
+    for (let z = 0; z <= 4; z++) {
+      if (bow && (z === 0 || z === 4)) continue;
+      put(bx + x, fh, bz + z, PLANKS, true);
+      if (z === 0 || z === 4) {
+        put(bx + x, fh + 1, bz + z, LOG, true);
+        put(bx + x, fh + 2, bz + z, LOG, true);
+        if (x % 3 === 1) put(bx + x, fh + 3, bz + z, LOG, true);
+      }
+      for (let y = fh + 1; y <= fh + 5; y++) if (z > 0 && z < 4) put(bx + x, y, bz + z, y === fh + 1 ? AIR : AIR, true);
+    }
+  }
+  for (let y = fh + 1; y <= fh + 6; y++) put(bx + 5, y, bz + 2, LOG, true);
+  put(bx + 2, fh + 1, bz + 2, CHEST, true);
+  put(bx + 8, fh + 1, bz + 2, BARREL, true);
 }
 function buildMonument(cx, cz, put) {
   const mg = heightAt(cx * CS + 8, cz * CS + 8);
