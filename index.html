@@ -4327,6 +4327,25 @@ function genChunkData(cx, cz) {
     d[((gy + 2) * CS + 2) * CS + 3] = NETHERITE_UPGRADE;
     d[((gy + 2) * CS + 12) * CS + 12] = DISC_FRAGMENT;
   }
+  if (ihash(cx, cz, 9003) < 0.012) {
+    const oh = heightAt(cx * CS + 8, cz * CS + 8);
+    if (oh > WATER_Y && oh + 12 < CH) {
+      for (let lx = 4; lx <= 12; lx++) for (let lz = 4; lz <= 12; lz++) {
+        const hh = heightAt(cx * CS + lx, cz * CS + lz);
+        const inTower = Math.abs(lx - 8) <= 1 && Math.abs(lz - 8) <= 1;
+        d[((hh + 1) * CS + lz) * CS + lx] = DARK_OAK_PLANKS;
+        for (let y = hh + 2; y <= oh + 9; y++) {
+          const li = (y * CS + lz) * CS + lx;
+          if (inTower && y <= oh + 7) d[li] = (lx === 8 && lz === 8 && y < oh + 6) ? AIR : DARK_OAK_LOG;
+          else d[li] = AIR;
+        }
+      }
+      for (let lx = 6; lx <= 10; lx++) for (let lz = 6; lz <= 10; lz++) d[((oh + 8) * CS + lz) * CS + lx] = DARK_OAK_PLANKS;
+      for (const [px, pz] of [[6, 6], [6, 10], [10, 6], [10, 10]]) { d[((oh + 9) * CS + pz) * CS + px] = SPRUCE_LOG; d[((oh + 10) * CS + pz) * CS + px] = SPRUCE_LOG; }
+      d[((oh + 9) * CS + 10) * CS + 8] = FORTCHEST;
+      d[((oh + 10) * CS + 8) * CS + 8] = SPRUCE_LOG;
+    }
+  }
   for (let x = cx * CS; x < cx * CS + CS; x++) for (let z = cz * CS; z < cz * CS + CS; z++) {
     if (ihash(x >> 2, 456, z >> 2) > 0.012) continue;
     for (let y = 6; y < 28; y++) {
@@ -6982,6 +7001,7 @@ function mobSpawning(dt, isNight) {
   else if (isNight && biomeAt(x, z) === 'desert' && roll < 0.4) type = 'husk';
   else if (isNight) type = roll < 0.06 ? 'slime' : roll < 0.34 ? (villageChunkAt(x >> 4, z >> 4) && Math.random() < 0.3 ? 'zvillager' : 'zombie') : roll < 0.52 ? 'skeleton' : roll < 0.63 ? 'creeper' : roll < 0.76 ? 'spider' : roll < 0.82 ? 'enderman' : roll < 0.91 ? 'drowned' : 'sheep';
   else type = roll < 0.10 ? 'horse' : roll < 0.12 ? 'bee' : roll < 0.26 ? 'wolf' : roll < 0.42 ? 'pig' : roll < 0.56 ? 'sheep' : roll < 0.68 ? 'cow' : roll < 0.79 ? 'chicken' : roll < 0.86 ? 'spider' : roll < 0.91 ? 'villager' : roll < 0.925 ? 'irongolem' : roll < 0.94 ? 'wanderer' : biomeAt(x, z) === 'jungle' && roll < 0.962 ? 'panda' : biomeAt(x, z) === 'jungle' && roll < 0.97 ? 'parrot' : (biomeAt(x, z) === 'forest' || biomeAt(x, z) === 'jungle') && roll < 0.97 ? 'ocelot' : biomeAt(x, z) === 'forest' && roll < 0.973 ? 'fox' : biomeAt(x, z) === 'desert' && roll < 0.976 ? 'rabbit' : biomeAt(x, z) === 'desert' && roll < 0.9775 ? 'camel' : biomeAt(x, z) === 'badlands' && roll < 0.9785 ? 'armadillo' : biomeAt(x, z) === 'badlands' && roll < 0.981 ? 'llama' : biomeAt(x, z) === 'swamp' && roll < 0.979 ? 'frog' : biomeAt(x, z) === 'snow' && roll < 0.9775 ? 'polarbear' : biomeAt(x, z) === 'snow' && roll < 0.9795 ? 'goat' : getBlock(x, h, z) === MYCELIUM && roll < 0.982 ? 'mooshroom' : villageChunkAt(x >> 4, z >> 4) && roll < 0.984 ? 'cat' : null;
+  if (!type && outpostChunkAt(x >> 4, z >> 4) && Math.random() < 0.35) type = 'pillager';
   if (!type) return;
   if (type === 'villager') { spawnVillager(x + 0.5, y, z + 0.5); return; }
   spawnMob(type, x + 0.5, y, z + 0.5);
@@ -8574,6 +8594,7 @@ function buildStronghold(cx, cz, put) {
   return prefilled;
 }
 function villageChunkAt(cx, cz) { return biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, 909, cz) < 0.12; }
+function outpostChunkAt(cx, cz) { return biomeAt(cx * CS + 8, cz * CS + 8) === 'plains' && ihash(cx, cz, 9003) < 0.012; }
 let patrolT = 45;
 function patrolTick(dt) {
   if (dimension !== 'overworld') return;
